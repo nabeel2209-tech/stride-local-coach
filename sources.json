@@ -169,5 +169,802 @@
         60
       ]
     }
+  },
+  {
+    "id": "fatigue",
+    "title": "Influence of Proximity to Failure, Relative Intensity, and Volume on Voluntary Performance and Fatigue Symptoms After Resistance Training: A Systematic Review. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40644670/",
+    "section": "Abstract · results and conclusions",
+    "population": "Resistance training studies",
+    "finding": "High training volume combined with near-failure effort increased short-term fatigue.",
+    "topics": [
+      "strength",
+      "arms"
+    ],
+    "values": {}
+  },
+  {
+    "id": "failure",
+    "title": "Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36334240/",
+    "section": "Abstract · results and conclusions",
+    "population": "People undertaking resistance training",
+    "finding": "Training closer to failure did not consistently produce more muscle growth.",
+    "topics": [
+      "shoulders",
+      "glutes",
+      "arms"
+    ],
+    "values": {}
+  },
+  {
+    "id": "recovery",
+    "title": "Effects of Resistance Training to Muscle Failure on Acute Fatigue: A Systematic Review and Meta-Analysis. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34881412/",
+    "section": "Abstract · results and conclusions",
+    "population": "Resistance training participants",
+    "finding": "Sets to failure can increase acute fatigue and extend recovery time.",
+    "topics": [
+      "strength",
+      "pushing",
+      "pulling"
+    ],
+    "values": {}
+  },
+  {
+    "id": "frequency",
+    "title": "Effects of Variations in Resistance Training Frequency on Strength Development in Well-Trained Populations and Implications for In-Season Athlete Training: A Systematic Review and Meta-analysis. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33886099/",
+    "section": "Abstract · results and conclusions",
+    "population": "Well-trained athletes",
+    "finding": "Shorter, more frequent bouts can help distribute strength work around competition.",
+    "topics": [
+      "strength",
+      "power"
+    ],
+    "values": {}
+  },
+  {
+    "id": "spacing",
+    "title": "How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency. (2019)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30558493/",
+    "section": "Abstract · results and conclusions",
+    "population": "Muscle-building resistance programs",
+    "finding": "When weekly volume was equal, frequency had little independent effect on muscle growth.",
+    "topics": [
+      "strength",
+      "shoulders",
+      "arms",
+      "glutes"
+    ],
+    "values": {}
+  },
+  {
+    "id": "rests",
+    "title": "The effects of short versus long inter-set rest intervals in resistance training on measures of muscle hypertrophy: A systematic review. (2017)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28641044/",
+    "section": "Abstract · results and conclusions",
+    "population": "Resistance training studies",
+    "finding": "Growth occurred with both shorter and longer rests. The review found limited directly comparable evidence.",
+    "topics": [
+      "strength",
+      "arms"
+    ],
+    "values": {}
+  },
+  {
+    "id": "loads",
+    "title": "Muscle hypertrophy and strength gains after resistance training with different volume-matched loads: a systematic review and meta-analysis. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35015560/",
+    "section": "Abstract · results and conclusions",
+    "population": "Volume-matched training studies",
+    "finding": "Higher loads improved maximal strength more, while muscle growth was similar across loads.",
+    "topics": [
+      "strength",
+      "pushing",
+      "pulling"
+    ],
+    "values": {}
+  },
+  {
+    "id": "loadRange",
+    "title": "Effects of Resistance Training Performed with Different Loads in Untrained and Trained Male Adult Individuals on Maximal Strength and Muscle Hypertrophy: A Systematic Review. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34769755/",
+    "section": "Abstract · results and conclusions",
+    "population": "Healthy adult men",
+    "finding": "Muscle growth was observed over a broad range of relative loads in these studies.",
+    "topics": [
+      "shoulders",
+      "pushing",
+      "arms"
+    ],
+    "values": {}
+  },
+  {
+    "id": "flexLoad",
+    "title": "Resistance Training Induces Improvements in Range of Motion: A Systematic Review and Meta-Analysis. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36622555/",
+    "section": "Abstract · results and conclusions",
+    "population": "Resistance training participants",
+    "finding": "Loaded resistance exercise can also improve joint range of motion.",
+    "topics": [
+      "mobility",
+      "posture"
+    ],
+    "values": {}
+  },
+  {
+    "id": "eccentric",
+    "title": "Effects of Eccentric Resistance Training on Lower-Limb Passive Joint Range of Motion: A Systematic Review and Meta-analysis. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36730587/",
+    "section": "Abstract · results and conclusions",
+    "population": "Lower-limb training studies",
+    "finding": "Eccentric work may improve passive range of motion. The optimal intensity remains uncertain.",
+    "topics": [
+      "legs",
+      "calves"
+    ],
+    "values": {}
+  },
+  {
+    "id": "range",
+    "title": "Effects of range of motion on resistance training adaptations: A systematic review and meta-analysis. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34170576/",
+    "section": "Abstract · results and conclusions",
+    "population": "Resistance training participants",
+    "finding": "Full-range training favored strength and lower-body muscle growth compared with partial movements.",
+    "topics": [
+      "legs",
+      "glutes"
+    ],
+    "values": {}
+  },
+  {
+    "id": "specificity",
+    "title": "Effects of range of motion on muscle development during resistance training interventions: A systematic review. (2020)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32030125/",
+    "section": "Abstract · results and conclusions",
+    "population": "Muscle development studies",
+    "finding": "The response to different movement ranges may vary by muscle. Evidence for trunk muscles was limited.",
+    "topics": [
+      "pushing",
+      "arms"
+    ],
+    "values": {}
+  },
+  {
+    "id": "unilateral",
+    "title": "Comparison of Muscle Growth and Dynamic Strength Adaptations Induced by Unilateral and Bilateral Resistance Training: A Systematic Review and Meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39794667/",
+    "section": "Abstract · results and conclusions",
+    "population": "Single- and two-limb resistance studies",
+    "finding": "Strength gains favored the practiced movement pattern. The limited evidence found no clear growth difference.",
+    "topics": [
+      "legs",
+      "glutes",
+      "balance"
+    ],
+    "values": {}
+  },
+  {
+    "id": "split",
+    "title": "Efficacy of Split Versus Full-Body Resistance Training on Strength and Muscle Growth: A Systematic Review With Meta-Analysis. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38595233/",
+    "section": "Abstract · results and conclusions",
+    "population": "Volume-matched resistance programs",
+    "finding": "Full-body and split routines produced comparable strength and growth when weekly work was matched.",
+    "topics": [
+      "strength",
+      "general"
+    ],
+    "values": {}
+  },
+  {
+    "id": "periods",
+    "title": "Effects of Periodization on Strength and Muscle Hypertrophy in Volume-Equated Resistance Training Programs: A Systematic Review and Meta-analysis. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35044672/",
+    "section": "Abstract · results and conclusions",
+    "population": "Volume-matched resistance programs",
+    "finding": "Periodizing volume and intensity did not clearly improve hypertrophy at equal volume.",
+    "topics": [
+      "strength",
+      "power"
+    ],
+    "values": {}
+  },
+  {
+    "id": "energy",
+    "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34623696/",
+    "section": "Abstract · results and conclusions",
+    "population": "Adults doing resistance training",
+    "finding": "A prolonged energy shortfall can impair lean mass gains during resistance training.",
+    "topics": [
+      "nutrition",
+      "strength"
+    ],
+    "values": {}
+  },
+  {
+    "id": "runStrength",
+    "title": "Effects of Strength Training on Running Economy in Highly Trained Runners: A Systematic Review With Meta-Analysis of Controlled Trials. (2016)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26694507/",
+    "section": "Abstract · results and conclusions",
+    "population": "Highly trained distance runners",
+    "finding": "Adding strength work improved running economy in the trained runners studied.",
+    "topics": [
+      "running"
+    ],
+    "values": {}
+  },
+  {
+    "id": "swimStrength",
+    "title": "Effect of Different Types of Strength Training on Swimming Performance in Competitive Swimmers: A Systematic Review. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35099631/",
+    "section": "Abstract · results and conclusions",
+    "population": "Competitive swimmers",
+    "finding": "Swimming combined with strength practice generally outperformed swimming alone. No single strength method clearly won.",
+    "topics": [
+      "swimming"
+    ],
+    "values": {}
+  },
+  {
+    "id": "plyometrics",
+    "title": "Plyometric training enhances jump, sprint, and agility performance across different surface types: a systematic review and meta-analysis. (2026)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41369729/",
+    "section": "Abstract · results and conclusions",
+    "population": "Athletes in jump-training studies",
+    "finding": "Plyometric programs improved jumping, sprinting and agility on multiple surface types.",
+    "topics": [
+      "power",
+      "sprint"
+    ],
+    "values": {}
+  },
+  {
+    "id": "jumpSpecific",
+    "title": "Effect of unilateral and bilateral plyometric training on jumping, sprinting, and change of direction abilities: a meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40281589/",
+    "section": "Abstract · results and conclusions",
+    "population": "Plyometric training studies",
+    "finding": "The jump pattern practiced mattered. Two-leg training favored two-leg jumping performance.",
+    "topics": [
+      "power",
+      "sprint"
+    ],
+    "values": {}
+  },
+  {
+    "id": "direction",
+    "title": "The Effects of Plyometric Training on Change-of-Direction Ability: A Meta-Analysis. (2016)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27139591/",
+    "section": "Abstract · results and conclusions",
+    "population": "Change-of-direction studies",
+    "finding": "Jump training can improve direction changes. Program loading varied across studies.",
+    "topics": [
+      "coordination",
+      "sprint"
+    ],
+    "values": {}
+  },
+  {
+    "id": "taskBalance",
+    "title": "Specificity of Balance Training in Healthy Individuals: A Systematic Review and Meta-Analysis. (2016)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26993132/",
+    "section": "Abstract · results and conclusions",
+    "population": "Healthy participants",
+    "finding": "Balance gains transfer unevenly. Measure the specific task you practice.",
+    "topics": [
+      "balance"
+    ],
+    "values": {}
+  },
+  {
+    "id": "sportCore",
+    "title": "The impact of core training on overall athletic performance in different sports: a comprehensive meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40319291/",
+    "section": "Abstract · results and conclusions",
+    "population": "Athletes across sports",
+    "finding": "Core work can complement sport practice. Outcomes varied considerably across the included studies.",
+    "topics": [
+      "core",
+      "coordination"
+    ],
+    "values": {}
+  },
+  {
+    "id": "basketCore",
+    "title": "Effect of core training on athletic and skill performance of basketball players: A systematic review. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37347733/",
+    "section": "Abstract · results and conclusions",
+    "population": "Basketball players",
+    "finding": "Core programs improved some basketball skills, with limited evidence for endurance or defensive performance.",
+    "topics": [
+      "power",
+      "core"
+    ],
+    "values": {}
+  },
+  {
+    "id": "climb",
+    "title": "Effects of climbing- and resistance-training on climbing-specific performance: a systematic review and meta-analysis. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36636194/",
+    "section": "Abstract · results and conclusions",
+    "population": "Climbers",
+    "finding": "Resistance training may improve climbing-specific test performance. Intervention studies were scarce.",
+    "topics": [
+      "grip",
+      "pulling"
+    ],
+    "values": {}
+  },
+  {
+    "id": "climbVariety",
+    "title": "Strength Training in Climbing: A Systematic Review. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36820707/",
+    "section": "Abstract · results and conclusions",
+    "population": "Climbers",
+    "finding": "The review favored combining static and moving exercises that resemble climbing demands.",
+    "topics": [
+      "grip"
+    ],
+    "values": {}
+  },
+  {
+    "id": "retention",
+    "title": "Detraining Effects Following Chronic Stretching Training on Range of Motion: A Systematic Review and Meta-Analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41269471/",
+    "section": "Abstract · results and conclusions",
+    "population": "Stretch-training studies",
+    "finding": "Some range of motion gains persisted after stopping, with small losses after several weeks.",
+    "topics": [
+      "mobility"
+    ],
+    "values": {}
+  },
+  {
+    "id": "stretch",
+    "title": "Chronic effects of stretching on range of motion with consideration of potential moderating variables: A systematic review with meta-analysis. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37301370/",
+    "section": "Abstract · results and conclusions",
+    "population": "Long-term stretching studies",
+    "finding": "For long-term flexibility, static and facilitated stretching generally outperformed ballistic or dynamic methods.",
+    "topics": [
+      "mobility",
+      "posture"
+    ],
+    "values": {}
+  },
+  {
+    "id": "soreness",
+    "title": "Effects of post-exercise stretching versus no stretching on lower limb muscle recovery and performance: a meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41103301/",
+    "section": "Abstract · results and conclusions",
+    "population": "Lower-limb recovery studies",
+    "finding": "Stretching after exercise did not reliably improve soreness or subsequent performance.",
+    "topics": [
+      "mobility",
+      "legs"
+    ],
+    "values": {}
+  },
+  {
+    "id": "dynamic",
+    "title": "Examining the Influence of Warm-Up Static and Dynamic Stretching, as well as Post-Activation Potentiation Effects, on the Acute Enhancement of Gymnastic Performance: A Systematic Review with Meta-Analysis. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38455430/",
+    "section": "Abstract · results and conclusions",
+    "population": "Gymnasts",
+    "finding": "Dynamic preparation appeared helpful for power tasks, while static stretching helped some flexibility skills.",
+    "topics": [
+      "coordination"
+    ],
+    "values": {}
+  },
+  {
+    "id": "rolling",
+    "title": "Foam Rolling Training Effects on Range of Motion: A Systematic Review and Meta-Analysis. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35616852/",
+    "section": "Abstract · results and conclusions",
+    "population": "Foam rolling studies",
+    "finding": "Repeated foam rolling may improve mobility, with effects varying by joint and muscle.",
+    "topics": [
+      "mobility",
+      "calves"
+    ],
+    "values": {}
+  },
+  {
+    "id": "swimWarm",
+    "title": "Effects of Warm-Up on Sprint Swimming Performance, Rating of Perceived Exertion, and Blood Lactate Concentration: A Systematic Review. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34698232/",
+    "section": "Abstract · results and conclusions",
+    "population": "Sprint swimmers",
+    "finding": "Warm-up effects on sprint performance were small and varied between swimmers.",
+    "topics": [
+      "swimming"
+    ],
+    "values": {}
+  },
+  {
+    "id": "orderCardio",
+    "title": "Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36776981/",
+    "section": "Abstract · results and conclusions",
+    "population": "People combining cardio and lifting",
+    "finding": "Strength before endurance favored some lower-limb strength measures. Aerobic capacity changed similarly in both orders.",
+    "topics": [
+      "strength",
+      "legs"
+    ],
+    "values": {}
+  },
+  {
+    "id": "polarized",
+    "title": "Comparison of Polarized Versus Other Types of Endurance Training Intensity Distribution on Athletes' Endurance Performance: A Systematic Review with Meta-analysis. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38717713/",
+    "section": "Abstract · results and conclusions",
+    "population": "Endurance athletes",
+    "finding": "Polarized training improved aerobic power more than some alternatives, without a consistent advantage for other performance measures.",
+    "topics": [
+      "cycling",
+      "running"
+    ],
+    "values": {}
+  },
+  {
+    "id": "enduranceFood",
+    "title": "Effects of carbohydrate supplementation on the performance of endurance athletes: A systematic review. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40311929/",
+    "section": "Abstract · results and conclusions",
+    "population": "Endurance athletes",
+    "finding": "Carbohydrate strategies should reflect the duration and circumstances of the event.",
+    "topics": [
+      "enduranceFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "carbPerformance",
+    "title": "The ergogenic effects of acute carbohydrate feeding on endurance performance: a systematic review, meta-analysis and meta-regression. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37449467/",
+    "section": "Abstract · results and conclusions",
+    "population": "Endurance participants",
+    "finding": "Carbohydrate intake improved performance particularly in longer tests to exhaustion.",
+    "topics": [
+      "enduranceFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "carbRestriction",
+    "title": "Performance effects of periodized carbohydrate restriction in endurance trained athletes - a systematic review and meta-analysis. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34001184/",
+    "section": "Abstract · results and conclusions",
+    "population": "Endurance-trained athletes",
+    "finding": "Scheduling periods of carbohydrate restriction did not independently improve performance.",
+    "topics": [
+      "enduranceFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "proteinEndurance",
+    "title": "Effects of protein in combination with carbohydrate supplements on acute or repeat endurance exercise performance: a systematic review. (2014)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24343835/",
+    "section": "Abstract · results and conclusions",
+    "population": "Endurance exercise studies",
+    "finding": "When carbohydrate delivery was already adequate, extra protein did not directly enhance endurance performance.",
+    "topics": [
+      "enduranceFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "aerobicBody",
+    "title": "Aerobic Exercise and Weight Loss in Adults: A Systematic Review and Dose-Response Meta-Analysis. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39724371/",
+    "section": "Abstract · results and conclusions",
+    "population": "Adults with overweight or obesity",
+    "finding": "Greater amounts of aerobic exercise were associated with modest reductions in waist size and body fat.",
+    "topics": [
+      "composition"
+    ],
+    "values": {}
+  },
+  {
+    "id": "leanMass",
+    "title": "Effect of resistance exercise on body composition, muscle strength and cardiometabolic health during dietary weight loss in people living with overweight or obesity: a systematic review and meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40909191/",
+    "section": "Abstract · results and conclusions",
+    "population": "Adults with overweight or obesity during weight loss",
+    "finding": "Adding resistance exercise helped preserve fat-free mass compared with dietary weight loss alone.",
+    "topics": [
+      "composition"
+    ],
+    "values": {}
+  },
+  {
+    "id": "restDuration",
+    "title": "Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39205815/",
+    "section": "Abstract · results and conclusions",
+    "population": "Resistance training studies",
+    "finding": "Rest intervals over a minute may modestly benefit growth. Differences beyond 90 seconds were less clear.",
+    "topics": [
+      "strength",
+      "shoulders",
+      "legs"
+    ],
+    "values": {}
+  },
+  {
+    "id": "plantMass",
+    "title": "Animal Protein versus Plant Protein in Supporting Lean Mass and Muscle Strength: A Systematic Review and Meta-Analysis of Randomized Controlled Trials. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33670701/",
+    "section": "Abstract · results and conclusions",
+    "population": "Adults in protein trials",
+    "finding": "Animal protein showed a small lean-mass advantage in some comparisons, especially among younger adults.",
+    "topics": [
+      "plantFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "proteinStrength",
+    "title": "Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35187864/",
+    "section": "Abstract · results and conclusions",
+    "population": "Healthy adults undertaking resistance exercise",
+    "finding": "Extra protein produced small additional strength benefits in some tests. Handgrip results were uncertain.",
+    "topics": [
+      "muscleFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "timing",
+    "title": "Does Protein Ingestion Timing Affect Exercise-Induced Adaptations? A Systematic Review with Meta-Analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40647175/",
+    "section": "Abstract · results and conclusions",
+    "population": "Exercise and protein studies",
+    "finding": "Protein timing had little influence on lean mass changes. Strength outcomes were less certain.",
+    "topics": [
+      "muscleFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "timingReview",
+    "title": "The Role of Protein Intake and its Timing on Body Composition and Muscle Function in Healthy Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials. (2020)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32232404/",
+    "section": "Abstract · results and conclusions",
+    "population": "Adults and older adults",
+    "finding": "Protein supplementation supported lean mass across intake timings. Strength effects were less clear.",
+    "topics": [
+      "muscleFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "order",
+    "title": "What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32077380/",
+    "section": "Abstract · results and conclusions",
+    "population": "Resistance training participants",
+    "finding": "The exercises practiced first gained the most strength. Order mattered less for muscle growth.",
+    "topics": [
+      "strength",
+      "arms",
+      "pushing",
+      "pulling"
+    ],
+    "values": {}
+  },
+  {
+    "id": "elastic",
+    "title": "The Efficacy of Upper-Extremity Elastic Resistance Training on Shoulder Strength and Performance: A Systematic Review. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35202063/",
+    "section": "Abstract · results and conclusions",
+    "population": "Upper-body band training studies",
+    "finding": "Elastic resistance improved shoulder strength in several tests. Varying protocols prevent a single optimal dose.",
+    "topics": [
+      "shoulders",
+      "posture"
+    ],
+    "values": {}
+  },
+  {
+    "id": "runLoad",
+    "title": "The Association Between Running Injuries and Training Parameters: A Systematic Review. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34478518/",
+    "section": "Abstract · results and conclusions",
+    "population": "Runners",
+    "finding": "No single training progression consistently predicted running injuries. Individual recovery and other factors matter.",
+    "topics": [
+      "running"
+    ],
+    "values": {}
+  },
+  {
+    "id": "pilates",
+    "title": "Pilates Method Improves Cardiorespiratory Fitness: A Systematic Review and Meta-Analysis. (2019)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31652806/",
+    "section": "Abstract · results and conclusions",
+    "population": "Participants in Pilates studies",
+    "finding": "Pilates programs improved cardiorespiratory fitness across the studied groups.",
+    "topics": [
+      "pilates"
+    ],
+    "values": {}
+  },
+  {
+    "id": "glycogen",
+    "title": "Glycogen supercompensation in skeletal muscle after cycling or running followed by a high carbohydrate intake the following days: a systematic review and meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40901614/",
+    "section": "Abstract · results and conclusions",
+    "population": "Cyclists and runners",
+    "finding": "Post-exercise glycogen storage varied with exercise type, starting glycogen levels and dietary carbohydrate.",
+    "topics": [
+      "enduranceFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "carbProtein",
+    "title": "Coingestion of Carbohydrate and Protein on Muscle Glycogen Synthesis after Exercise: A Meta-analysis. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32826640/",
+    "section": "Abstract · results and conclusions",
+    "population": "Exercise recovery studies",
+    "finding": "Adding protein to carbohydrate improved glycogen replacement mainly when it supplied additional energy.",
+    "topics": [
+      "enduranceFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "quickRecovery",
+    "title": "The Effect of Consuming Carbohydrate With and Without Protein on the Rate of Muscle Glycogen Re-synthesis During Short-Term Post-exercise Recovery: a Systematic Review and Meta-analysis. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33507402/",
+    "section": "Abstract · results and conclusions",
+    "population": "Athletes with short recovery windows",
+    "finding": "Regular carbohydrate intake was the priority for replenishing glycogen between close sessions.",
+    "topics": [
+      "enduranceFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "homeTraining",
+    "title": "Home-based high-intensity interval training improves cardiorespiratory fitness: a systematic review and meta-analysis. (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38053128/",
+    "section": "Abstract · results and conclusions",
+    "population": "Home training trials",
+    "finding": "Home-based interval programs improved aerobic fitness. The result applies to the studied protocols.",
+    "topics": [
+      "general"
+    ],
+    "values": {}
+  },
+  {
+    "id": "plantReview",
+    "title": "Effect of Plant Versus Animal Protein on Muscle Mass, Strength, Physical Performance, and Sarcopenia: A Systematic Review and Meta-analysis of Randomized Controlled Trials. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39813010/",
+    "section": "Abstract · results and conclusions",
+    "population": "Adults in randomized protein studies",
+    "finding": "Average muscle mass responses differed modestly between protein sources, with stronger differences among younger adults.",
+    "topics": [
+      "plantFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "plantIntake",
+    "title": "The Effect of Plant-Based Protein Ingestion on Athletic Ability in Healthy People-A Bayesian Meta-Analysis with Systematic Review of Randomized Controlled Trials. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39203884/",
+    "section": "Abstract · results and conclusions",
+    "population": "Healthy participants",
+    "finding": "Plant protein supported athletic outcomes compared with little or no protein. Effects varied by comparator.",
+    "topics": [
+      "plantFood"
+    ],
+    "values": {}
+  },
+  {
+    "id": "badminton",
+    "title": "Effects of physical training programs on healthy badminton players' performance: a systematic review and meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40635082/",
+    "section": "Abstract · results and conclusions",
+    "population": "Healthy badminton players",
+    "finding": "Targeted training improved agility, balance and aerobic fitness relative to traditional practice in the included studies.",
+    "topics": [
+      "badminton"
+    ],
+    "values": {}
+  },
+  {
+    "id": "racketCore",
+    "title": "Effect of core strength training on the badminton player's performance: A systematic review & meta-analysis. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38865415/",
+    "section": "Abstract · results and conclusions",
+    "population": "Badminton players",
+    "finding": "Evidence on core training and specific strokes is incomplete, with female players underrepresented.",
+    "topics": [
+      "badminton"
+    ],
+    "values": {}
+  },
+  {
+    "id": "basket",
+    "title": "The Effects of High-Intensity Interval Training on Basketball Players: A Systematic Review and Meta-Analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40046212/",
+    "section": "Abstract · results and conclusions",
+    "population": "Basketball players",
+    "finding": "Interval training improved endurance, power and agility. Shooting and passing need separate skill practice.",
+    "topics": [
+      "basketball"
+    ],
+    "values": {}
+  },
+  {
+    "id": "tennis",
+    "title": "Effects of neuromuscular training on tennis players: a systematic review and meta-analysis. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40605097/",
+    "section": "Abstract · results and conclusions",
+    "population": "Tennis players",
+    "finding": "Neuromuscular training outcomes depended on the method and age. Strength, agility and explosive actions had different demands.",
+    "topics": [
+      "tennis"
+    ],
+    "values": {}
+  },
+  {
+    "id": "serve",
+    "title": "Effects of plyometric training on skill and physical performance in healthy tennis players: A systematic review and meta-analysis. (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36505069/",
+    "section": "Abstract · results and conclusions",
+    "population": "Healthy tennis players",
+    "finding": "Jump training may improve serve velocity and agility. Evidence quality ranged from very low to moderate.",
+    "topics": [
+      "tennis"
+    ],
+    "values": {}
+  },
+  {
+    "id": "walkingReview",
+    "title": "Effect of Brisk Walking on Health-Related Physical Fitness Balance and Life Satisfaction Among the Elderly: A Systematic Review. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35174137/",
+    "section": "Abstract · results and conclusions",
+    "population": "Older adults",
+    "finding": "Walking alone may leave gaps in balance and other physical qualities.",
+    "topics": [
+      "walking"
+    ],
+    "values": {}
+  },
+  {
+    "id": "yogaOlder",
+    "title": "Yoga-based exercise improves balance and mobility in people aged 60 and over: a systematic review and meta-analysis. (2016)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26707903/",
+    "section": "Abstract · results and conclusions",
+    "population": "Adults aged 60 and older",
+    "finding": "Yoga improved balance and mobility in the studied groups. Fall prevention remains uncertain.",
+    "topics": [
+      "yoga"
+    ],
+    "values": {}
+  },
+  {
+    "id": "yogaBalance",
+    "title": "A systematic review of yoga for balance in a healthy population. (2014)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24517304/",
+    "section": "Abstract · results and conclusions",
+    "population": "Healthy people",
+    "finding": "Some yoga studies found balance benefits. Variable methods and reporting weaken confidence.",
+    "topics": [
+      "yoga",
+      "balance"
+    ],
+    "values": {}
   }
 ]

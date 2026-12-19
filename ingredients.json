@@ -1,0 +1,90 @@
+{
+  "plant": {
+    "Cooked mung beans": 174257,
+    "Cooked kidney beans": 175194,
+    "Cooked pinto beans": 175200,
+    "Cooked split peas": 172429,
+    "Cooked pigeon peas": 172437,
+    "Cooked navy beans": 173746,
+    "Cooked black-eyed peas": 173759,
+    "Cooked lima beans": 174253,
+    "Cooked tempeh": 172467,
+    "Cooked soybeans": 174271
+  },
+  "dairy": {
+    "Cottage cheese": 172182
+  },
+  "animal": {
+    "Roast turkey": 171496,
+    "Cooked trout": 173718,
+    "Cooked cod": 171956,
+    "Cooked tilapia": 175177,
+    "Cooked shrimp": 171971
+  },
+  "grain": {
+    "Cooked millet": 168871,
+    "Cooked white rice": 169757,
+    "Cooked wild rice": 168897,
+    "Cooked whole-wheat pasta": 168910,
+    "Cooked couscous": 169700,
+    "Cooked barley": 170285,
+    "Cooked bulgur": 170287,
+    "Cooked amaranth": 170683,
+    "Cooked buckwheat": 170686
+  },
+  "fruit": {
+    "Raspberries": 167755,
+    "Strawberries": 167762,
+    "Watermelon": 167765,
+    "Kiwi": 168153,
+    "Cantaloupe": 169092,
+    "Mandarin": 169105,
+    "Pear": 169118,
+    "Pomegranate arils": 169134,
+    "Mango": 169910,
+    "Honeydew": 169911,
+    "Papaya": 169926,
+    "Peach": 169928,
+    "Plums": 169949,
+    "Apricots": 171697,
+    "Sweet cherries": 171719,
+    "Fresh figs": 173021,
+    "Guava": 173044,
+    "Blackberries": 173946,
+    "Grapes": 174683
+  },
+  "veg": {
+    "Cooked artichoke": 168386,
+    "Cucumber": 168409,
+    "Kale": 168421,
+    "Cooked green beans": 169141,
+    "Cooked eggplant": 169229,
+    "Romaine": 169247,
+    "Green leaf lettuce": 169249,
+    "Cooked mushrooms": 169252,
+    "Cooked okra": 169261,
+    "Radishes": 169276,
+    "Cooked zucchini": 169292,
+    "Arugula": 169387,
+    "Cooked Brussels sprouts": 169971,
+    "Cabbage": 169975,
+    "Red cabbage": 169977,
+    "Celery": 169988,
+    "Red bell pepper": 170108,
+    "Cooked cauliflower": 170397,
+    "Cooked chard": 170401,
+    "Cooked collards": 170407,
+    "Cooked peas": 170420,
+    "Green bell pepper": 170427,
+    "Cooked turnip": 170058
+  },
+  "snack": {
+    "Cashews": 170162,
+    "Macadamias": 170178,
+    "Pecans": 170182,
+    "Pistachios": 170184,
+    "Walnuts": 170187,
+    "Sunflower kernels": 170562,
+    "Hazelnuts": 170581
+  }
+}

@@ -2,7 +2,7 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {extract} from './model.mjs'
 const sources=JSON.parse(await readFile(new URL('sources.json',import.meta.url)))
 const records=[]
-for(const source of sources){
+for(const source of sources.filter(s=>s.excerpt)){
   try {
     const candidate=await extract(source.url,source.excerpt)
     records.push({id:source.id,...candidate})
