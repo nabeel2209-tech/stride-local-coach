@@ -37,7 +37,7 @@ const Stride = (() => {
     const previous=goal.logs.filter(log=>log.area===area && log.index<index).at(-1)
     const active=['hiking','walking','cycling','running'].includes(area)
     const ceiling=Math.min(goal.minutes,goal.baseline)
-    let minutes=previous?.minutes ?? ceiling
+    let minutes=Math.min(goal.minutes,Math.max(10,previous?.minutes ?? ceiling))
     let reason='Based on your comfortable duration and available time.'
     if(previous?.effort==='Hard'){
       minutes=Math.max(10,minutes-5)
