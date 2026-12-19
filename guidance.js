@@ -9,6 +9,7 @@ const Guidance=(()=>{
     const explicit=new Set(goal.aiEvidence||[])
     const scored=[]
     for(const {record,terms} of indexed){
+      if(record.id==='elastic' && goal.equipment!=='bands')continue
       const rank=priority.indexOf(record.id)
       const match=record.topics?.some(t=>topics.includes(t))
       if(rank<0 && !match)continue

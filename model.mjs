@@ -35,6 +35,14 @@ export function shortlist(goal,profile,selected){
   const evidence=new Set()
   for(const area of selected){
     for(const id of Guidance.retrieve(person,[area],Guidance.workout(person,area),9))evidence.add(id)
+    evidence.add('flex')
+    if(['walking','swimming','hiking','rowing','cycling','running'].includes(area)){
+      evidence.add('pace')
+      if(area==='running')evidence.add('run')
+    }else if(['legs','shoulders','strength','pulling','pushing','glutes','arms','calves','core'].includes(area)){
+      evidence.add('strength')
+      evidence.add('muscle')
+    }
     for(const mode of ['main','stretch']){
       const ranked=Training.eligible(person,area,mode)
       for(const entry of ranked.slice(0,mode==='stretch'?3:10))exercises.set(entry.id,entry.name)
@@ -44,6 +52,8 @@ export function shortlist(goal,profile,selected){
   const strength=selected.some(a=>['strength','legs','pulling','arms','core','shoulders','glutes','pushing','composition','power'].includes(a))
   const foodEvidence=Guidance.retrieve(person,[...(endurance?['enduranceFood']:[]),...(strength?['muscleFood','nutrition']:[]),...(person.diet==='mixed'?[]:['plantFood'])],Guidance.meal(person,endurance,strength),12)
   for(const id of foodEvidence)evidence.add(id)
+  if(strength)for(const id of ['protein','plateau'])evidence.add(id)
+  if(endurance && Number(profile.minutes)>=Knowledge.references.fuel.values.minutes[0])evidence.add('fuel')
   const foodOptions=Nutrition.candidates(person,{area:selected[0]})
   const foods={}
   for(const [role,items] of Object.entries(foodOptions)){

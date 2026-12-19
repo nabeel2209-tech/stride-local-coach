@@ -12,19 +12,19 @@ const Nutrition = (() => {
     const dairy=c===1&&!/egg/.test(name)
     const diet=animal||/meat|chicken|beef|pork|fish|egg\b|lard|bacon|turkey|shellfish|gelatin|shrimp|anchov/.test(name)?'mixed':
       dairy||/milk|cream|butter|yogurt|whey|cheese|honey/.test(name)?'vegetarian':'vegan'
-    const unsuitable=/elderberr|breadfruit|plantain|orange peel|, skin,|skin only|souffle|chili with|lupins|poppy seed|taro|fiddlehead|pokeberry|unripe|marrow|tripe|gizzard|brain|industrial|lecithin|cosmetic|infant|babyfood|alcohol|formula|uncooked|dehydrated|unprepared|not prepared|powder|concentrate|seasoning|condiment|artificial|syrup|candied|in brine|pickled|raw sprouts|sprouted|wild game|organ meats|giblets|liver|kidney, cooked|lungs|brains|heart,|tongue|blood|rendered|shortening|discard|inedible/.test(name)
+    const unsuitable=/feet,|with peel|elderberr|breadfruit|plantain|orange peel|, skin,|skin only|souffle|chili with|lupins|poppy seed|taro|fiddlehead|pokeberry|unripe|marrow|tripe|gizzard|brain|industrial|lecithin|cosmetic|infant|babyfood|alcohol|formula|uncooked|dehydrated|unprepared|not prepared|powder|concentrate|seasoning|condiment|artificial|syrup|candied|in brine|pickled|raw sprouts|sprouted|wild game|organ meats|giblets|liver|kidney, cooked|lungs|brains|heart,|tongue|blood|rendered|shortening|discard|inedible/.test(name)
     const cooked=/\bcooked\b|roasted|grilled|steamed|baked|broiled|boiled|poached|canned/.test(name)
     const whole=!/hot peppers|juice|nectar|peel only|flour|leaves only|jam|sauce|pie filling|\boil\b|seeds only|drink|dried|frozen|puree|chips/.test(name)
     if(!unsuitable && kcal>0 && (sodium??0)<650){
       if(animal && cooked && !/raw|breaded|fried|bones|fat only|skin only/.test(name) && protein>=14 && fat<22)tags.push('protein')
-      if(c===16 && (cooked||/^(tofu|tempeh)/.test(name)) && protein>=5 && kcal<245 && !/raw beans|flour|fried|soy sauce/.test(name))tags.push('protein')
+      if(c===16 && (cooked||/^tofu/.test(name)) && protein>=5 && kcal<245 && !/raw beans|flour|fried|soy sauce/.test(name))tags.push('protein')
       if(c===1 && /^(yogurt|cheese, cottage|egg, whole, cooked)/.test(name) && protein>=7 && kcal<200)tags.push('protein')
       if(c===20 && cooked && carbs>=12 && kcal<200)tags.push('grain')
       if(c===11 && cooked && /potato|yam,|plantain|corn, sweet/.test(name) && carbs>=12 && kcal<185)tags.push('grain')
       if(c===11 && whole && carbs<18 && (cooked||/^(tomatoes|spinach|cucumber|lettuce|carrots|peppers, sweet|cabbage|radishes|celery|arugula|kale|cauliflower|broccoli)/.test(name)) &&
          !/garlic|pepper, hot|hot chili|jalapeno|hot chile|seaweed|shallot|chives|ginger|horseradish|hot green|onions|peppers, hot/.test(name))tags.push('vegetable')
       if(c===9 && whole && /raw|canned/.test(name) && carbs>5 && kcal<125 && !/lemon|lime|rhubarb|olive|avocado|cranberr|zest/.test(name))tags.push('fruit')
-      if((c===20 && cooked && /oats|millet|quinoa|amaranth|buckwheat|rice, brown/.test(name))||label==='Dry oats'||(c===8 && /cooked with water/.test(name)))tags.push('breakfast')
+      if((c===20 && cooked && kcal<200 && !/pasta|flour|, dry/.test(name) && /oats|millet|quinoa|amaranth|buckwheat|rice, brown/.test(name))||label==='Dry oats'||(c===8 && /cooked with water/.test(name)))tags.push('breakfast')
       if((c===12 && fat>20 && !/brazil|butter|paste|oil|flour|acorn|ginkgo|cottonseed|pili|coconut milk/.test(name))||/^yogurt/.test(name)||label==='Avocado')tags.push('side')
       if((c===4 && name.startsWith('oil,') && /olive|canola|sunflower|soybean|safflower|avocado|peanut|sesame/.test(name)&&!name.includes('hydrogenated'))||label==='Avocado')tags.push('fat')
     }
@@ -35,14 +35,11 @@ const Nutrition = (() => {
   const index=Object.entries(foods).map(([label,food])=>classify(label,food))
   function exclusions(goal){
     const exact=new Set(goal.exclude)
-    const family=text=>text.toLowerCase().split(',')[0].replace(/\b(cooked|firm|raw|dry|baked|boiled|roasted|grilled|plain|fresh|unsalted|steamed|nuts|seeds)\b/g,'').trim().replace(/ies$/,'y').replace(/s$/,'')
-    const terms=new Set([...exact].map(label=>{
-      const name=foods[label]?.name||label
-      return family(/^(nuts|seeds|oil|fish|crustaceans|mollusks),/i.test(name)?name.split(',')[1]:name)
-    }).filter(t=>t.length>=3))
-    const tokens=[...terms]
+    const family=text=>text.toLowerCase().replace(/^(nuts|seeds|oil|fish|crustaceans|mollusks),\s*/,'').split(',')[0].replace(/\b(cooked|firm|raw|dry|baked|boiled|roasted|grilled|plain|fresh|unsalted|steamed|nuts|seeds)\b/g,'').trim().replace(/ies$/,'y').replace(/s$/,'')
+    const terms=new Set([...exact].map(label=>family(foods[label]?.name||label)).filter(t=>t.length>=3))
+    if(!terms.size)return entry=>exact.has(entry.label)
     return entry=>exact.has(entry.label)||terms.has(family(entry.food.name)) ||
-      tokens.some(t=>entry.food.name.toLowerCase().split(/[^a-z]+/).some(w=>w===t||w===t+'s'))
+      entry.food.name.toLowerCase().split(/[^a-z]+/).some(w=>terms.has(w)||terms.has(w.replace(/s$/,'')))
   }
   function allowed(entry,goal,blocked=exclusions(goal)){
     if(blocked(entry))return false
@@ -68,7 +65,11 @@ const Nutrition = (() => {
         score+=terms.filter(t=>text.includes(t)).length*20
         score+=Math.min(4,food.fiber||0)-Math.min(6,(food.sodium||0)/100)
         if(role==='protein' && food.protein>=15 && food.sodium<20 && food.kcal<160)score+=5
-        if(role==='protein')score+=Math.min(9,food.protein/2)
+        if(role==='protein'){
+          score+=Math.min(9,food.protein/2)
+          if(food.protein>=20 && food.fat<15)score+=7
+          if(/^yogurt/.test(text))score-=5
+        }
         if(role==='grain' && endurance)score+=food.carbs/3
         if(role==='fruit' && endurance)score+=food.carbs/4
         if(label.length<25)score+=3
@@ -110,7 +111,9 @@ const Nutrition = (() => {
       dishes.push({label,name,items:weights,...nutrients(weights)})
     }
     const intake=(goal.intake||[]).filter(item=>item.date===date && byId.has(item.fdc) && item.grams>0)
-    const logged=intake.map(item=>[byId.get(item.fdc).label,item.grams])
+    const planned=intake.filter(item=>item.planned && allowed(byId.get(item.fdc),goal))
+      .map(item=>[byId.get(item.fdc).label,item.grams])
+    const logged=intake.filter(item=>!item.planned).map(item=>[byId.get(item.fdc).label,item.grams])
     if(roles.some(role=>!pools[role].length)){
       return {meals:[],dishes:[],...(logged.length?{total:nutrients(logged),micros:{},produce:0}:{}),note:'No complete menu fits these exclusions. Review available ingredients in Food settings.',refs:['food']}
     }
@@ -131,6 +134,7 @@ const Nutrition = (() => {
     }
     const second=pick('fruit',offset*2+1)
     if(intake.some(item=>item.snack))add('Snack','Replaced by logged food',[])
+    else if(planned.length)dishes.push({label:'Snack',name:'Your planned snack',items:planned,...nutrients(planned)})
     else add('Snack',second+' & '+snack.toLowerCase(),[[second,150],[snack,sideGrams(snack)]])
     if(logged.length)dishes.push({label:'Already eaten',name:'Logged foods',items:logged,...nutrients(logged)})
 
@@ -185,6 +189,7 @@ const Nutrition = (() => {
         micros[key]=Math.round(items.reduce((sum,[name,g])=>sum+foods[name][key]*g/100,0)*10)/10
       }
     }
+    if(intake.some(item=>item.planned) && (!planned.length||intake.some(item=>item.snack)))note+=' A custom snack is hidden by your dietary settings or a logged replacement.'
     if(logged.length)note+=' Includes logged foods in the totals and protein comparison. Portions are examples, not an energy allowance.'
     return {meals:dishes.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }

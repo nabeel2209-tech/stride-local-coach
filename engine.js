@@ -213,6 +213,7 @@ const Stride = (() => {
           const rest=refs.includes('restDuration')||goal.priority==='strength'?'90 seconds or longer':'60–90 seconds'
           cue=rounds+' × '+reps+' controlled reps. Rest '+rest+' as needed. Finish with reps to spare.'
           if(/plank|isometric|hold/i.test(exercises[i]))cue='Use short comfortable holds with full breaks. Breathe normally.'
+          if(refs.includes('range'))cue+=' Work through the full range you can control comfortably.'
           if(refs.includes('recovery'))cue+=' Reduce the resistance after the previous hard effort.'
         }
         steps.push([exercises[i],time,cue+' Time includes rest.'])

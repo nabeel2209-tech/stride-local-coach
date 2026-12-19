@@ -33,8 +33,10 @@ const Training=(()=>{
     const words=new Set(tokens(goalText))
     const avoided=new Set(goal.avoid)
     const favorites=new Set(goal.favorites)
-    const ai=new Set(goal.aiExercises||[goal.aiExercise])
+    const ai=new Map((goal.aiExercises||[goal.aiExercise]).map((id,i)=>[id,100-i*10]))
     const target=muscles[area]
+    const evidence=typeof module==='undefined'?Guidance:require('./guidance.js')
+    const findings=evidence.workout(goal,area)
     const scored=[]
     for(const {e,title,words:terms,setup,specialist} of metadata){
       if(avoided.has(e.id)||difficulty[e.level]>level)continue
@@ -47,7 +49,7 @@ const Training=(()=>{
       }else if(cardio[area]){
         if(e.category!=='cardio'||!cardio[area].test(e.name))continue
       }else{
-        if(!relevant && !exact)continue
+        if(!relevant)continue
         if(e.category==='stretching')continue
         if(e.category==='cardio' && !['composition','general','coordination','sprint'].includes(area) && !exact)continue
         if(e.category==='plyometrics' && (level===0||!['power','sprint','basketball','soccer','coordination','badminton','tennis'].includes(area)&&!exact&&!preferred))continue
@@ -59,16 +61,19 @@ const Training=(()=>{
       if(/partner/i.test(e.name) && !preferred)continue
       if(e.primaryMuscles.includes('neck') && !exact && !preferred)continue
       if(!e.instructions.length && !preferred && !exact)continue
-      let score=matches*15+Number(exact)*180+Number(preferred)*300+Number(ai.has(e.id))*65
+      let score=matches*15+Number(exact)*180+Number(preferred)*300+(ai.get(e.id)||0)
       if(goal.equipment!=='gym' && e.equipment===gear[0])score+=12
       if(goal.equipment==='gym' && ['machine','cable'].includes(e.equipment))score+=5
       if(e.category==='strength')score+=5
       if(e.category==='plyometrics' && area==='power')score+=12
       if(/squat|chest press|leg press|lateral raise|bicep curl|lat pulldown|seated cable rows|bridge|dead bug/i.test(e.name))score+=5
       if(area==='legs' && e.name==='Goblet Squat')score+=2
-      if(goal.priority==='strength' && /press|squat|row|deadlift|pulldown/i.test(e.name))score+=6
+      if(findings.includes('unilateral') && /one leg|single leg|single arm|one arm|unilateral/.test(goalText) && /one|single/.test(title))score+=25
+      if(findings.includes('jumpSpecific') && /jump/.test(goalText) && /jump/.test(title))score+=18
+      if(findings.includes('elastic') && e.equipment==='bands')score+=10
+      if(findings.includes('order') && /press|squat|row|deadlift|pulldown/i.test(e.name))score+=6
       if(e.level==='beginner')score+=2
-      scored.push({e,score,pin:preferred||exact||ai.has(e.id)})
+      scored.push({e,score,fixed:preferred||exact,pin:preferred||exact||ai.has(e.id)})
     }
     return scored.sort((a,b)=>b.score-a.score||a.e.name.localeCompare(b.e.name))
   }
@@ -83,7 +88,9 @@ const Training=(()=>{
     const seen=new Set()
     const pool=ranked.filter(r=>!r.pin)
     const offset=pool.length?(sequence*2)%pool.length:0
-    const ordered=ranked.filter(r=>r.pin).concat(pool.slice(offset),pool.slice(0,offset))
+    const pinned=ranked.filter(r=>r.pin)
+    const rotate=sequence%3===2 && pool.length && pinned.length>=3
+    const ordered=pinned.filter((r,i)=>!rotate||r.fixed||i<2).concat(pool.slice(offset),pool.slice(0,offset))
     for(const {e,pin} of ordered){
       const muscle=e.primaryMuscles[0]
       if(seen.has(muscle)&&!pin&&['strength','composition','general','legs'].includes(area))continue
