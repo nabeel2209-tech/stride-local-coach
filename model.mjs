@@ -44,9 +44,7 @@ ${JSON.stringify(Stride.library)}`
   if(!['standard','alternate'].includes(result.variant) ||
      !['Cooked brown rice','Cooked quinoa','Baked sweet potato'].includes(result.grain) ||
      !['foundation','direct'].includes(result.coverage)) throw Error('Unsupported selection')
-  const matched=Stride.match(goal)
-  const narrow=['shoulders','core','legs','pushing','pulling','grip','posture']
-  const areasForGoal=matched.length===1 && narrow.includes(matched[0]) ? matched : [...new Set(result.areas)]
+  const areasForGoal=Stride.reconcile(goal,result.areas)
   return {variant:result.variant,grain:result.grain,coverage:result.coverage,areas:areasForGoal.slice(0,3),question:result.question.slice(0,220)}
 }
 

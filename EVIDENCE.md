@@ -1,3 +1,26 @@
+# Codex Evidence Pack · Stride v0.2.0
+
+[Repository and history](https://github.com/nabeel2209-tech/stride-local-coach/commits/main/) · [Source records](sources.json) · [Local model drafts](candidates.json)
+
+## Research and integration
+
+- Codex (GPT-6.3 Astra) located and summarized 13 findings from 11 distinct research and guidance URLs. The evidence spans are short excerpts from abstracts and public guidance, not a systematic review. Each record includes its population, source location and relevant numerical units. Commit f033e27 includes the source records, draft extraction and USDA build script.
+- Local Ollama Qwen 2.5 7B processed 13 excerpts. Seven outputs passed the verbatim-span test. Six failed (strength, flexibility, balance, hiking, taper and protein). The fuel draft placed the time unit in a limitations field. All drafts remain pending review. None are imported by the app. The runtime uses separately transcribed, source-checked findings and experimental application logic. No external expert review was performed.
+- The offline snapshot includes calories, protein, carbohydrate and fat per 100 g from 24 USDA SR Legacy records. The app computes totals before rounding. The diet examples and exercise sequences are authored for this prototype. The five-minute adjustments, portion choices and activity scheduling are implementation choices.
+- Commit c047fe2 adds the evidence panels, local model context, day-specific meals, exclusions, portion matching, equipment choices and exercise variations. Codex implemented the planner and tests. Qwen proposes training areas, a sequence variant and a food base. The browser applies constraints. No weights were trained.
+
+## Verification
+
+Node 26.13.1 passed 14 tests with `node --test`. Checks cover all 17 areas, time budgets, recovery spacing, goal separation, schedule changes, model evidence isolation, USDA arithmetic, ingredient restrictions, logged exercise and opt-in protein comparisons.
+
+Chrome via Playwright Core exercised file and local server modes. Tests created independent goals, logged a session, reloaded history, opened sources, excluded tofu, updated the diet, checked the 70 kg reference and navigated daily menus. Desktop and mobile screenshots use fictional data.
+
+Qwen initially added unrelated coordination to a shoulder goal and omitted the primary activity for cycling and hiking. After the matching correction, local API tests returned hiking / legs / core for hiking, cycling / legs / core for a 100 km cycling event, and grip / pulling / core for bouldering. These checks verify focus selection. The planner has no technical climbing instruction or race-readiness model.
+
+[Workout](evidence/session.png) · [Menu](evidence/meals.png) · [Dashboard](evidence/desktop.png) · [Mobile](evidence/mobile.png)
+
+---
+
 # Codex Evidence Pack · Stride v0.1.0
 
 [Repository](https://github.com/nabeel2209-tech/stride-local-coach) · [Commit history](https://github.com/nabeel2209-tech/stride-local-coach/commits/main/)
@@ -39,4 +62,4 @@ In the browser, the goal “Build broader shoulders” produced the primary area
 - The sample artwork and the screenshots use fictional data. Browser checks were run externally during development. Only the Node tests are bundled as executable tests.
 - Clinical outcomes, event readiness and dietary adequacy were outside these tests. All exercise and food suggestions remain prototype content.
 
-[Desktop dashboard](evidence/desktop.png) · [Mobile after logging](evidence/mobile.png) · [Run locally](README.md)
+[Original screenshots](https://github.com/nabeel2209-tech/stride-local-coach/tree/v0.1.0/evidence) · [Run locally](README.md)

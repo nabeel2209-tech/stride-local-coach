@@ -71,3 +71,10 @@ test('actual activity replaces the planned menu context',()=>{
   assert.match(meal.note,/75 min/)
   assert.ok(meal.refs.includes('fuel'))
 })
+test('explicit activities take priority over model-selected accessory work',()=>{
+  const {reconcile}=require('./engine.js')
+  assert.deepEqual(reconcile('Prepare for a week of hiking steep trails',['legs','core','balance']),['hiking','legs','core'])
+  assert.equal(reconcile('Ride my bike for a 100 km event',['legs','core','strength'])[0],'cycling')
+  assert.equal(reconcile('Get better at bouldering',['grip','core','balance'])[0],'grip')
+  assert.deepEqual(reconcile('Broader shoulders',['posture','coordination']),['shoulders'])
+})

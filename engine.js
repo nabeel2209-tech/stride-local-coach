@@ -20,11 +20,11 @@ const Stride = (() => {
     general: ['Movement basics', 'Easy marching · chair squats · wall push-ups', 'Gentle side reach', 'rounds']
   }
   const patterns = {
+    hiking:/trek|hik|mountain trail|backpack|trail walk|climb stairs/,
+    cycling:/cycl|bike|biking|bicycle/, running:/marathon|\brun|jog|\b(5|10)\s?k\b/,
     legs:/glute|quads|leg strength|bigger legs|hamstring/, pushing:/push.?up|bench press|chest|tricep/,
     grip:/grip|boulder|climbing/, posture:/posture|upper back/, coordination:/footwork|soccer|football|badminton|tennis|dance/,
-    hiking:/trek|hik|mountain|backpack|trail walk|climb stairs/,
-    running:/marathon|\brun|jog|\b(5|10)\s?k\b|race/,
-    cycling:/cycl|bike|biking/, shoulders:/shoulder|delt/, core:/\babs\b|core|six.?pack/,
+    shoulders:/shoulder|delt/, core:/\babs\b|core|six.?pack/,
     pulling:/pull.?up|chin.?up|rowing|climbing|boulder/, mobility:/flexib|mobil|stretch|splits/,
     balance:/balance|stabil|surf|skating|handstand/, power:/jump|power|explos|basketball|volleyball/, walking:/walk|steps|stamina/,
     strength:/strength|strong|muscl|lift|carry|suitcase|bulk|squat/
@@ -32,6 +32,14 @@ const Stride = (() => {
   function match(text) {
     const hits=Object.keys(patterns).filter(key=>patterns[key].test(text.toLowerCase()))
     return hits.length ? hits.slice(0,3) : ['general']
+  }
+  function reconcile(text,suggestions){
+    const matched=match(text)
+    const narrow=['shoulders','core','legs','pushing','pulling','grip','posture']
+    if(matched.length===1 && narrow.includes(matched[0]))return matched
+    const explicit=matched.filter(a=>a!=='general')
+    const valid=suggestions.filter(a=>Object.hasOwn(library,a) && (a!=='general'||!explicit.length))
+    return [...new Set([...explicit,...valid])].slice(0,3)
   }
   const {references}=typeof module==='undefined'?Knowledge:require('./knowledge.js')
   const menu=typeof module==='undefined'?Nutrition:require('./nutrition.js')
@@ -169,6 +177,6 @@ const Stride = (() => {
     }
     return rows
   }
-  return {library,match,plan,mealPlan,dateString}
+  return {library,match,reconcile,plan,mealPlan,dateString}
 })()
 if(typeof module!=='undefined') module.exports=Stride
