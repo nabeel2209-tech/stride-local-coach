@@ -33,7 +33,7 @@ export async function interpret(goal) {
 export async function extract(source, passage) {
   if (!source || !passage.trim() || passage.length>8000) throw Error('Provide a source and 1–8000 characters')
   const fields = ['population','finding','dose','limitations','quote']
-  const result = await infer('Extract one exercise or nutrition finding. Copy one short exact supporting quote from the passage. Preserve units and qualifiers. Write unknown for missing details. No inferred prescriptions.',passage,
+  const result = await infer('Extract one exercise or nutrition finding. Copy one short exact supporting quote from the passage. Preserve units and qualifiers. Population means people explicitly identified, such as healthy adults. A goal or training method is never a population. If no people are described, population must be unknown. Write unknown for missing details. No inferred prescriptions.',passage,
     Object.fromEntries(fields.map(key=>[key,{type:'string'}])))
   if (fields.some(key=>typeof result[key]!=='string') || !result.quote.trim() || !passage.includes(result.quote))
     throw Error('Unverified evidence span')
