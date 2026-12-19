@@ -1,0 +1,173 @@
+[
+  {
+    "id": "strength",
+    "title": "Currier et al. · ACSM position stand (2026)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/",
+    "section": "Abstract, results",
+    "population": "Healthy adults in resistance training studies",
+    "excerpt": "for 2-3 sets, at the beginning of training sessions, and ≥2 sessions/wk",
+    "finding": "Strength outcomes favored prioritizing the lift early, using two or three sets and training at least twice weekly. Loading and range also matter.",
+    "values": {
+      "sets": [
+        2,
+        3
+      ],
+      "days": 2
+    }
+  },
+  {
+    "id": "muscle",
+    "title": "Currier et al. · ACSM position stand (2026)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/",
+    "section": "Abstract, results",
+    "population": "Healthy adults in resistance training studies",
+    "excerpt": "Muscle hypertrophy was enhanced by higher volumes (≥10 sets/wk)",
+    "finding": "Greater weekly volume favored muscle growth. This study-level benchmark is not a starting quota.",
+    "values": {
+      "setsPerWeek": 10
+    }
+  },
+  {
+    "id": "flex",
+    "title": "Garber et al. · ACSM position stand (2011)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21694556/",
+    "section": "Abstract, flexibility",
+    "population": "Apparently healthy adults",
+    "excerpt": "a total of 60 s per exercise",
+    "finding": "Accumulate about a minute per flexibility exercise on two or more days per week, as tolerated.",
+    "values": {
+      "seconds": 60,
+      "days": 2
+    }
+  },
+  {
+    "id": "balance",
+    "title": "Garber et al. · ACSM position stand (2011)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21694556/",
+    "section": "Abstract, neuromotor exercise",
+    "population": "Apparently healthy adults",
+    "excerpt": "neuromotor exercise involving balance, agility, and coordination",
+    "finding": "Include balance and coordination practice two or three days per week.",
+    "values": {
+      "days": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "pace",
+    "title": "CDC · Measuring intensity",
+    "url": "https://www.cdc.gov/physical-activity-basics/measuring/index.html",
+    "section": "Talk test",
+    "population": "General aerobic activity",
+    "excerpt": "can talk, but not sing",
+    "finding": "Being able to talk while singing becomes difficult is a practical cue for moderate intensity.",
+    "values": {}
+  },
+  {
+    "id": "run",
+    "title": "NHS · Couch to 5K",
+    "url": "https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/",
+    "section": "Plan overview",
+    "population": "Beginning runners",
+    "excerpt": "You should aim to have a rest day between each run.",
+    "finding": "Mix walking with jogging and leave a recovery day between runs when starting.",
+    "values": {
+      "recoveryDays": 1
+    }
+  },
+  {
+    "id": "hike",
+    "title": "National Park Service · Hike Smart",
+    "url": "https://www.nps.gov/articles/hiking-safety.htm",
+    "section": "Know your limits",
+    "population": "Recreational hikers",
+    "excerpt": "Have I practiced hiking up and down steep hills",
+    "finding": "Practice terrain similar to the route and assess how long you can comfortably carry your gear.",
+    "values": {}
+  },
+  {
+    "id": "taper",
+    "title": "Endurance taper meta-analysis (2023)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37163550/",
+    "section": "Abstract, results",
+    "population": "Trained endurance athletes",
+    "excerpt": "reduced training volume by 41-60%",
+    "finding": "Reduced volume with frequency and intensity maintained helped time-trial performance in trained athletes. Applicability depends on the event.",
+    "values": {
+      "reductionPercent": [
+        41,
+        60
+      ]
+    }
+  },
+  {
+    "id": "concurrent",
+    "title": "Concurrent training meta-analysis (2022)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34757594/",
+    "section": "Abstract, results",
+    "population": "Adults combining endurance and strength work",
+    "excerpt": "Attenuation of explosive strength was more pronounced when concurrent training was performed within the same session",
+    "finding": "Separate explosive work from endurance sessions when power is the priority.",
+    "values": {}
+  },
+  {
+    "id": "protein",
+    "title": "Jäger et al. · ISSN position stand (2017)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/",
+    "section": "Abstract, daily intake",
+    "population": "Healthy exercising people aiming to build or maintain muscle",
+    "excerpt": "1.4-2.0 g protein/kg body weight/day",
+    "finding": "An intake of 1.4–2.0 g/kg per day generally supports muscle maintenance and growth in this population.",
+    "values": {
+      "gramsPerKgPerDay": [
+        1.4,
+        2
+      ]
+    }
+  },
+  {
+    "id": "plateau",
+    "title": "Morton et al. · Protein meta-analysis (2018)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
+    "section": "Abstract, conclusions",
+    "population": "Healthy adults doing resistance training",
+    "excerpt": "Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.",
+    "finding": "The pooled estimate for additional lean mass gains leveled off near 1.6 g/kg/day. Individual responses vary.",
+    "values": {
+      "gramsPerKgPerDay": 1.62
+    }
+  },
+  {
+    "id": "food",
+    "title": "WHO · Healthy diet",
+    "url": "https://www.who.int/en/news-room/fact-sheets/detail/healthy-diet",
+    "section": "Fruit and vegetables",
+    "population": "Adults",
+    "excerpt": "at least 400 grams of fruits and vegetables per day",
+    "finding": "Aim for at least 400 g of fruit and vegetables daily and vary whole grains, pulses and protein foods.",
+    "values": {
+      "produceGrams": 400
+    }
+  },
+  {
+    "id": "fuel",
+    "title": "Carbohydrate intake during sport · review (2015)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25970669/",
+    "section": "Abstract, performance",
+    "population": "Athletes during prolonged high-intensity exercise",
+    "excerpt": "For exercise lasting 1 to 2.5 hours, athletes are advised to ingest 30-60 g of carbohydrates per hour.",
+    "finding": "The 30–60 g/hour reference concerns sustained athletic efforts of 1–2.5 hours. Easy sessions do not automatically qualify.",
+    "values": {
+      "minutes": [
+        60,
+        150
+      ],
+      "gramsPerHour": [
+        30,
+        60
+      ]
+    }
+  }
+]
