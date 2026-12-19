@@ -1,3 +1,29 @@
+# Codex Evidence Pack · Stride v0.3.0
+
+[Research records](sources.json) · [Search](evidence/library.png) · [Daily menu](evidence/meals.png) · [Workout](evidence/session.png)
+
+## Data and models
+
+1. OpenAI Codex (GPT-6.3 Astra) queried Europe PMC for systematic reviews and meta-analyses, screened indexed abstracts and wrote 63 scoped summaries with PubMed links. Selection was targeted, without a systematic quality assessment. No new clinical or expert review was conducted. The original Qwen candidate file stays outside runtime. The research snapshot has 76 findings across 74 distinct URLs.
+2. Python converted the USDA FoodData Central SR Legacy CSV release to 7,793 foods with complete energy, protein, carbohydrate and fat records. Fiber and five micronutrients are included where reported. 98 selected menu ingredients link to USDA IDs. The Free Exercise DB snapshot contains 887 exercise descriptions, including two metadata-only entries. The code selects from 64 named catalog movements plus the original exercises and new sport drills.
+3. Local Qwen 2.5 7B receives relevant research summaries and permitted exercise IDs with the user's goal and planning constraints. The browser checks equipment, experience, exclusions and preferences. Program duration, effort adjustments and food calculations use JavaScript. Exact times, selection weights, menus and exercise sequences remain experimental design choices.
+4. The live API returned swimming, cycling and running for triathlon, badminton, coordination and balance for badminton footwork, and glutes with Leg_Press for gym-based glute training. Goal-specific examples demonstrate routing, not verified training outcomes.
+
+## Reproduction and checks
+
+Follow [README](README.md) for build and run instructions. Input SHA-256 digests follow.
+
+```text
+e8a035c4656705f139901ee7f9b35247c8751aa621f45d2138d877dd41fc6cc9  exercises.json
+b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0  USDA SR Legacy CSV ZIP
+```
+
+Node ran 19 passing tests, including all 30 areas, catalog ID checks, schedule limits, food exclusions, micronutrient gaps, equipment variants and goal isolation. The fiber check detected a missing value for cooked tempeh, so the app omits a daily fiber total for that menu. Chrome via Playwright Core exercised local Qwen and offline matching, preferences, logging, persistence, mobile layout and library search. Searching raw bananas at 200 g yielded 178 kcal. Browser tests used fictional profiles and ran outside the release archive.
+
+Historical notes below describe earlier releases. For previous captures use the corresponding Git tag.
+
+---
+
 # Codex Evidence Pack · Stride v0.2.0
 
 [Repository and history](https://github.com/nabeel2209-tech/stride-local-coach/commits/main/) · [Source records](sources.json) · [Local model drafts](candidates.json)
