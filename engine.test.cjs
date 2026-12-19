@@ -31,6 +31,6 @@ test('separate goals and areas do not share effort adjustments',()=>{
 })
 test('meal suggestions reflect diet and completed exercise',()=>{
   const meals=mealPlan({...goal,logs:[plan(goal)[0]]})
-  assert.match(meals.meals[1],/Tofu/)
+  assert.match(meals.meals[1],/tofu/i)
   assert.match(meals.note,/20 min/)
 })

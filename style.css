@@ -61,3 +61,18 @@ nav{order:3;width:100%}nav button{padding:10px 8px}
 .hero h2{margin-top:24px}.row{gap:10px}.row button{padding:10px}.stack,.grid{gap:14px}
 footer{flex-wrap:wrap}.row>b{min-width:46px}.heading{gap:5px}
 }
+details{padding:14px 0;border-top:1px solid var(--line)}
+summary,a{cursor:pointer;font-weight:600;color:#25543c;font-size:14px}
+details p,article{margin:10px 0}
+article{padding:12px 0;border-bottom:1px solid var(--line)}
+article small{letter-spacing:.4px}
+.check,.ingredient{display:flex;align-items:center;gap:8px;font-weight:400}
+.check input{width:17px;height:17px;flex-shrink:0;margin:0;accent-color:#25543c}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.choices label{margin:4px 0}
+.ingredient{justify-content:space-between;margin:8px 0;font-size:14px}
+.dish summary h3{margin-top:6px}
+.dish summary p{font-weight:400;margin:4px 0}
+.research{margin-top:16px}
+dialog .row h3:first-letter{text-transform:uppercase}
+@media(max-width:520px){.choices{grid-template-columns:1fr}.card .heading{flex-wrap:wrap}}

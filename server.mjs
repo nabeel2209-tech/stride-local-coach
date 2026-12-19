@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {interpret} from './model.mjs'
 
 const port = Number(process.env.PORT || 4173)
-const files = {'/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
+const files = {'/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
 createServer(async (req,res)=>{
   try {
     if(req.headers.host !== '127.0.0.1:'+port && req.headers.host !== 'localhost:'+port) {
@@ -16,9 +16,9 @@ createServer(async (req,res)=>{
         raw+=chunk
         if(raw.length>1000) return res.writeHead(413).end()
       }
-      const {goal}=JSON.parse(raw)
+      const {goal,profile}=JSON.parse(raw)
       if(typeof goal!=='string'|| !goal.trim()) return res.writeHead(400).end()
-      const result=await interpret(goal)
+      const result=await interpret(goal,profile)
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result))
     } else if(req.method==='GET' && Object.hasOwn(files,req.url)){
       const file=files[req.url]

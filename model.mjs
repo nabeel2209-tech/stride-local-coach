@@ -3,7 +3,9 @@ import {pathToFileURL} from 'node:url'
 
 const endpoint = 'http://127.0.0.1:' + (process.env.OLLAMA_PORT || '11434')
 const model = 'qwen2.5:7b'
-export const areas = ['running','hiking','cycling','walking','strength','shoulders','core','pulling','mobility','balance','power','general']
+import Knowledge from './knowledge.js'
+import Stride from './engine.js'
+export const areas = Object.keys(Stride.library)
 async function infer(task, input, properties) {
   const response = await fetch(endpoint + '/api/chat', {
     method:'POST',
@@ -20,14 +22,32 @@ async function infer(task, input, properties) {
   return JSON.parse((await response.json()).message.content)
 }
 
-export async function interpret(goal) {
-  const result = await infer('Identify up to three training areas directly relevant to this one fitness goal, most specific first. Use general if uncertain. Ask one short baseline question. No advice.',goal,{
+export async function interpret(goal,profile={}) {
+  const context=Object.values(Knowledge.references).map(r=>r.id+' · '+r.finding).join(' | ')
+  const prompt = `Build a foundation routine for one goal. Choose the minimum number of training areas in priority order. Use ONE area for a single muscle group. Do not add unrelated goals.
+Choose standard or alternate exercise sequence and one grain for meal bowls. Honor explicit preferences.
+If the goal is unclear use general. Use foundation for specialized goals beyond the catalog.
+Return a single short follow-up question about baseline, without advice.
+Evidence summaries:
+${context}
+Exercise catalog:
+${JSON.stringify(Stride.library)}`
+  const result = await infer(prompt, JSON.stringify({goal,profile}),{
+    variant:{type:'string',enum:['standard','alternate']},
+    grain:{type:'string',enum:['Cooked brown rice','Cooked quinoa','Baked sweet potato']},
+    coverage:{type:'string',enum:['direct','foundation']},
     areas:{type:'array',items:{type:'string',enum:areas},minItems:1,maxItems:3},
     question:{type:'string'}
   })
   if (!Array.isArray(result.areas) || !result.areas.length || !result.areas.every(a=>areas.includes(a)) ||
       typeof result.question !== 'string') throw Error('Invalid model result')
-  return {areas:[...new Set(result.areas)].slice(0,3),question:result.question.slice(0,220)}
+  if(!['standard','alternate'].includes(result.variant) ||
+     !['Cooked brown rice','Cooked quinoa','Baked sweet potato'].includes(result.grain) ||
+     !['foundation','direct'].includes(result.coverage)) throw Error('Unsupported selection')
+  const matched=Stride.match(goal)
+  const narrow=['shoulders','core','legs','pushing','pulling','grip','posture']
+  const areasForGoal=matched.length===1 && narrow.includes(matched[0]) ? matched : [...new Set(result.areas)]
+  return {variant:result.variant,grain:result.grain,coverage:result.coverage,areas:areasForGoal.slice(0,3),question:result.question.slice(0,220)}
 }
 
 export async function extract(source, passage) {
