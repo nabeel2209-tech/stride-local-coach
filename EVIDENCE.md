@@ -1,3 +1,18 @@
+# Codex Evidence Pack · Stride v0.4.0
+
+[Planner tests](personalization.test.cjs) · [Session](evidence/session.png) · [Menu](evidence/meals.png) · [Dashboard](evidence/desktop.png)
+
+## Catalog planning and verification
+
+1. OpenAI Codex (GPT-6) implemented ranking, browser controls, model validation and tests. Python rebuilt the two JS data files from the v0.3.0 inputs below without changing the rebuilt files. No new papers were extracted in this stage. The 76 records inform retrieval, explanation and selected rules. Drafts remain outside runtime.
+2. Node 26.13.1 ran 26 tests with zero failures. Across compatible advanced profiles with explicit preferences, all 887 exercise IDs were reachable. 1,782 of 7,793 classified foods have automatic meal roles. All rows resolve by USDA ID for weighed custom foods and logs. Tests include Zottman curls, cooked spelt, measured pizza replacing a snack, exclusions across variants, recovery, exercise order and date isolation.
+3. Playwright Core drove Chrome with fictional profiles on desktop and mobile. For “Build broader shoulders” with full gym access, local Ollama Qwen 2.5 7B returned a foundation plan with Cable Shoulder Press, Cable Rear Delt Fly, Cable Seated Lateral Raise and Chair Upper Body Stretch. The first session contained those four movements in order. All five returned USDA IDs (175168, 173718, 169229, 170407, 170287) appeared on day one. The workout included strength, muscle, loadRange and flex. The protein comparison stayed off until opt-in. This single trace demonstrates integration only.
+4. Both the local server and file-mode fallback passed browser checks for saving goals, logging, reload, a vegan menu with spelt and tofu exclusion, a 200 g banana snack replacement and its removal, library search and mobile width. File mode used local ranking without Qwen. Captures show the server run. The browser driver ran outside the release archive.
+
+Menus, name matching, equipment filters and training adjustments are experimental. They cannot establish safety, event readiness, dietary adequacy or allergy suitability. Individual studies cover specific populations. No expert review or user outcome testing was performed.
+
+## Earlier releases
+
 # Codex Evidence Pack · Stride v0.3.0
 
 [Research records](sources.json) · [Search](evidence/library.png) · [Daily menu](evidence/meals.png) · [Workout](evidence/session.png)

@@ -6,7 +6,7 @@ A local-first personal trainer prototype. Describe one goal at a time, confirm t
 
 ## Run
 
-Download the [v0.3.0 archive](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/tags/v0.3.0.zip), extract it, and open **index.html**. No build or account required. The sample plan is replaced when you create your first goal. Browser storage is specific to the browser and origin. File mode and server mode have separate histories.
+Download the [v0.4.0 archive](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/tags/v0.4.0.zip), extract it, and open **index.html**. No build or account required. The sample plan is replaced when you create your first goal. Browser storage is specific to the browser and origin. File mode and server mode have separate histories.
 
 For local AI, use Node 22+ and Ollama with the qwen2.5:7b model installed. Start Ollama if needed, then run these commands from the project directory.
 
@@ -15,7 +15,7 @@ ollama pull qwen2.5:7b
 node server.mjs
 ```
 
-Open http://127.0.0.1:4173 and choose **New goal → Generate with local AI**. The local model receives your goal, experience, schedule, time limits, available equipment, terrain and meal preference alongside published findings and the exercise catalog. Weight and workout logs stay in the browser. If unavailable, the form labels its keyword fallback. Choose up to three focus areas and confirm them before creating a plan. Use OLLAMA_PORT for a nondefault local Ollama port. The server binds to loopback only.
+Open http://127.0.0.1:4173 and choose **New goal → Generate with local AI**. The local model receives your goal, experience, schedule, time limits, available equipment, terrain, meal preference, preferred foods and exclusions alongside retrieved exercise IDs, food IDs and published findings. Weight and workout logs stay in the browser. If unavailable, the form labels its keyword fallback. Choose up to three focus areas and confirm them before creating a plan. Use OLLAMA_PORT for a nondefault local Ollama port. The server binds to loopback only.
 
 ## Research workflow
 
@@ -37,13 +37,19 @@ Nutrition shows a menu for each date in the block. Change the day with the arrow
 
 Library searches 887 exercises, 7,793 USDA foods and 76 research summaries. Change the gram weight to calculate a serving. Nutrient totals omit fields missing for any ingredient. Two exercise entries have no instructions. Search results include advanced techniques and raw ingredients.
 
-Automatic selection uses 64 explicitly mapped catalog movements alongside Stride's original circuits, aerobic work and drills. Plan → Exercise preferences lists available choices for your equipment, training level and focus. Save preferred or excluded movements for future sessions. The planner checks a local model pick against the eligible pool again. Preferences apply to named catalog entries, not all similar movements. Check that your setup matches the technique description.
+### How plans use the library
 
-Food settings supports 98 menu ingredients. Select preferred foods or exclude individual entries. Portion sizes, exercise type and logged duration affect menus. The muscle protein comparison is opt-in. USDA search covers a larger set of foods for manual lookup. Food exclusion applies to individual named ingredients and cannot check cross-contact or every allergen.
+1. Qwen identifies up to three training areas. Explicit activity names and user-confirmed settings take priority. Offline mode uses keywords and named exercise matching.
+2. The planner ranks 887 exercises using the goal, muscles, equipment, level, preferences and training focus. It separates main movements from stretches. Original drills cover gaps. Use **Plan → Exercise preferences** to change future sessions. Some advanced or partner exercises require explicit selection. Verify equipment and technique before starting.
+3. All 7,793 foods are classified by USDA category, description, preparation and nutrients. 1,782 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
+4. Qwen receives the highest-ranking choices and relevant findings in a second pass. Returned IDs are checked against that shortlist. The browser rechecks suitability and generates sessions, portion weights, daily totals and research links. Exercise order, rest cues, recovery, carbohydrate portions and optional protein comparisons use selected evidence and planner heuristics. Individual studies do not validate complete plans.
+5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Log a food**, choose a weight for any USDA record. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
+
+Filters use names and categories. They can miss ingredients, cross-contact or preparation details. Verify labels independently. Only select specialist exercises you can perform safely.
 
 ## Rebuilding the knowledge base
 
-The 76 findings from 74 source URLs in [sources.json](sources.json) include 63 additional research summaries paraphrased from indexed abstracts retrieved through Europe PMC. Scope and links accompany each finding. The extracts are informational context for local AI and the research panel. Newly summarized research has no automatic authority to change numeric coaching rules.
+The 76 findings from 74 source URLs in [sources.json](sources.json) include 63 additional research summaries paraphrased from indexed abstracts retrieved through Europe PMC. Scope and links accompany each finding. Topic and keyword retrieval supplies local AI with scoped findings and links them to the relevant sessions or menus. Newly summarized research has no automatic authority to change numeric coaching rules.
 
 Use Python 3 with the [USDA SR Legacy CSV archive](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and [Free Exercise DB JSON](https://raw.githubusercontent.com/yuhonas/free-exercise-db/40ffb4040e8a7cc3f54d9f2b112ee24ad2a150f0/dist/exercises.json). USDA data is [CC0](https://fdc.nal.usda.gov/api-guide/) and Free Exercise DB is [public domain](https://github.com/yuhonas/free-exercise-db/blob/40ffb4040e8a7cc3f54d9f2b112ee24ad2a150f0/LICENSE.md). The exercise snapshot uses text and metadata only.
 
