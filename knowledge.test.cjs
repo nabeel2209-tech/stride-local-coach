@@ -52,8 +52,8 @@ test('food data and all days respect preference and exclusions',()=>{
       const items=meal.dishes.flatMap(d=>d.items)
       assert.deepEqual(meal.total,nutrients(items))
       assert.doesNotMatch(JSON.stringify(items),/tofu|almonds/i)
-      if(diet!=='mixed')assert.doesNotMatch(JSON.stringify(items),/chicken|salmon|egg/i)
-      if(diet==='vegan')assert.doesNotMatch(JSON.stringify(items),/yogurt/i)
+      if(diet!=='mixed')assert.doesNotMatch(JSON.stringify(items),/chicken|salmon|\begg\b|turkey|tilapia|trout|shrimp|\bcod\b/i)
+      if(diet==='vegan')assert.doesNotMatch(JSON.stringify(items),/yogurt|cheese/i)
       assert.ok(meal.produce>=400)
     }
   }

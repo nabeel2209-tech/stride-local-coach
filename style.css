@@ -76,3 +76,18 @@ article small{letter-spacing:.4px}
 .research{margin-top:16px}
 dialog .row h3:first-letter{text-transform:uppercase}
 @media(max-width:520px){.choices{grid-template-columns:1fr}.card .heading{flex-wrap:wrap}}
+
+.filters{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.filters select{max-width:260px}
+.filters label{display:flex;align-items:center;gap:8px;margin:0}
+.filters input[type=number]{width:100px}
+.filters [hidden]{display:none}
+#matches{margin-bottom:18px}
+#results summary{line-height:1.5;overflow-wrap:anywhere}
+#results .ingredient{max-width:360px}
+li{margin:8px 0;font-size:14px}
+.choices{max-height:250px;overflow:auto}
+@media(max-width:780px){
+.filters{flex-wrap:wrap}.filters select{max-width:none}
+nav{gap:0;overflow-x:auto}nav button{padding:9px 5px;font-size:13px}
+}

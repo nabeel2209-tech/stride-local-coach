@@ -65,6 +65,82 @@ function row(tag,title,detail,action='',done=false){
 function card(title,body,action=''){
   return '<section class="card"><div class="heading"><h2>'+title+'</h2>'+action+'</div>'+body+'</section>'
 }
+const nutrientLabels={kcal:'Energy (kcal)',protein:'Protein (g)',carbs:'Carbs (g)',fat:'Fat (g)',fiber:'Fiber (g)',calcium:'Calcium (mg)',iron:'Iron (mg)',sodium:'Sodium (mg)',potassium:'Potassium (mg)',b12:'B12 (µg)'}
+function nutrientRows(data,factor=1){
+  return Object.entries(nutrientLabels).filter(([key])=>data[key]!=null).map(([key,label])=>
+    '<div class="ingredient"><span>'+label+'</span><b>'+Number((data[key]*factor).toFixed(2))+'</b></div>').join('')
+}
+function instructions(e){
+  if(!e.instructions.length)return '<p>Technique instructions unavailable for this entry.</p>'
+  return '<ol>'+e.instructions.map(step=>'<li>'+escapeText(step)+'</li>').join('')+'</ol>'
+}
+function renderLibrary(){
+  const sources=Object.values(Knowledge.references)
+  $('view').innerHTML=card('Explore the library',`
+    <div class="filters"><select aria-label="Library" id="kind">
+    <option value="exercises">Exercises · ${Catalog.exercises.length}</option>
+    <option value="foods">USDA foods · ${Catalog.foods.length}</option>
+    <option value="research">Research · ${sources.length}</option></select>
+    <input type="search" id="search" aria-label="Search library" placeholder="Search by name, muscle or equipment">
+    <label id="portionLabel" hidden>Grams<input type="number" id="grams" min="1" max="5000" value="100"></label></div>
+    <p id="matches" aria-live="polite"></p><div id="results"></div><button id="more">Show more ↓</button>`)
+  let limit=20
+  function update(){
+    const kind=$('kind').value
+    const terms=$('search').value.trim().toLowerCase().split(/\s+/)
+    const grams=Number($('grams').value)
+    $('portionLabel').hidden=kind!=='foods'
+    const pool=kind==='research'?sources:Catalog[kind]
+    const matching=pool.filter(entry=>{
+      const text=kind==='research'?[entry.title,entry.finding,entry.population,...entry.topics||[]].join(' '):
+        [entry.name,entry.category,entry.level,entry.equipment,entry.primaryMuscles,entry.fdc].join(' ')
+      return terms.every(term=>text.toLowerCase().includes(term))
+    })
+    const valid=kind!=='foods'||(grams>=1&&grams<=5000)
+    $('matches').textContent=valid?matching.length+' results · '+(kind==='foods'?'USDA SR Legacy · weights as described':kind==='exercises'?'Free Exercise DB · reference instructions':'Research summaries · open a record for its source'):'Enter 1 to 5,000 grams.'
+    $('more').hidden=!valid||matching.length<=limit
+    $('results').innerHTML=valid?matching.slice(0,limit).map(entry=>{
+      let summary,content
+      if(kind==='research'){
+        summary=escapeText(entry.title)
+        content='<p>'+escapeText(entry.finding)+'</p><p>'+escapeText(entry.population)+'</p><a href="'+entry.url+'" target="_blank" rel="noopener noreferrer">View source ↗</a>'
+      } else if(kind==='foods'){
+        summary=escapeText(entry.name)+' · '+Math.round(entry.kcal*grams/100)+' kcal'
+        content=nutrientRows(entry,grams/100)+'<a target="_blank" rel="noopener noreferrer" href="https://fdc.nal.usda.gov/food-details/'+entry.fdc+'/nutrients">USDA '+entry.fdc+' ↗</a>'
+      } else {
+        summary=escapeText(entry.name)+' · '+escapeText(entry.equipment)+' · '+escapeText(entry.level)
+        content='<p>'+escapeText(entry.primaryMuscles.join(', '))+'</p>'+instructions(entry)
+      }
+      return '<details><summary>'+summary+'</summary>'+content+'</details>'
+    }).join(''):''
+  }
+  $('kind').onchange=()=>{
+    $('search').value=''
+    $('search').placeholder={foods:'Search foods or USDA ID',exercises:'Search by name, muscle or equipment',research:'Search by outcome, activity or title'}[$('kind').value]
+    limit=20
+    update()
+  }
+  $('grams').oninput=update
+  $('search').oninput=()=>{limit=20;update()}
+  $('more').onclick=()=>{limit+=20;update()}
+  update()
+}
+function trainingSettings(){
+  const goal=current()
+  const options=[...new Set(goal.areas.flatMap(area=>Training.eligible({...goal,avoid:[]},area)))].sort((a,b)=>a.name.localeCompare(b.name))
+  openModal('Exercise preferences','<form id="trainingPrefs"><p>Apply to future sessions for this goal. The exercise pool follows your equipment and experience.</p>'+
+    options.map(e=>'<label>'+escapeText(e.name)+'<select name="'+escapeText(e.id)+'"><option value="">Rotate</option><option value="favorites" '+(goal.favorites?.includes(e.id)?'selected':'')+'>Prefer</option><option value="avoid" '+(goal.avoid?.includes(e.id)?'selected':'')+'>Exclude</option></select></label>').join('')+
+    '<button type="submit" class="orange">Apply to plan</button></form>')
+  $('trainingPrefs').onsubmit=event=>{
+    event.preventDefault()
+    const choices=[...new FormData(event.target)]
+    for(const key of ['favorites','avoid'])goal[key]=choices.filter(([,value])=>value===key).map(([id])=>id)
+    $('modal').close()
+    save()
+  }
+}
+
+
 let foodDay=null
 function research(ids=[]){
   if(!ids.length)return ''
@@ -79,11 +155,12 @@ function foodSettings(goal){
   <div class="pair"><label>Serving size<select name="portion">${[0.9,1,1.15,1.3].map(p=>'<option value="'+p+'" '+((goal.portion||1)===p?'selected':'')+'>'+Math.round(p*100)+'%</option>').join('')}</select></label>
   <label>Weight in kg · optional<input type="number" name="weight" min="30" max="300" step="0.1" value="${goal.weight||''}"></label></div>
   <label class="check"><input type="checkbox" name="adult" ${goal.adult?'checked':''}> Show muscle protein reference for healthy exercising adults</label>
-  <details><summary>Exclude ingredients</summary><div class="choices">${Object.keys(Knowledge.foods).sort().map(name=>'<label class="check"><input type="checkbox" name="exclude" value="'+name+'" '+(goal.exclude?.includes(name)?'checked':'')+'>'+name+'</label>').join('')}</div></details>`
+  <details><summary>Exclude ingredients</summary><div class="choices">${Object.keys(Knowledge.foods).sort().map(name=>'<label class="check"><input type="checkbox" name="exclude" value="'+name+'" '+(goal.exclude?.includes(name)?'checked':'')+'>'+name+'</label>').join('')}</div></details>
+  <details><summary>Preferred ingredients</summary><p>Prioritize these within your meal preference. Exclusions take precedence.</p><div class="choices">${Object.keys(Knowledge.foods).sort().map(name=>'<label class="check"><input type="checkbox" name="prefer" value="'+name+'" '+(goal.prefer?.includes(name)?'checked':'')+'>'+name+'</label>').join('')}</div></details>`
 }
 function readFood(form){
   const data=new FormData(form)
-  return {diet:data.get('diet'),portion:Number(data.get('portion')),adult:data.has('adult'),weight:Number(data.get('weight')),exclude:data.getAll('exclude')}
+  return {diet:data.get('diet'),portion:Number(data.get('portion')),adult:data.has('adult'),weight:Number(data.get('weight')),exclude:data.getAll('exclude'),prefer:data.getAll('prefer')}
 }
 function nutritionCard(goal,food,dayIndex){
   const action='<button id="diet">Food settings ↗</button>'
@@ -98,6 +175,7 @@ function foodSummary(food){
   return card('Estimated nutrition','<div class="stat">'+total.kcal+' <span>kcal in this menu</span></div>'+
     row('P','Protein',total.protein+' g')+row('C','Carbohydrate',total.carbs+' g')+row('F','Fat',total.fat+' g')+
     row('✓','Fruit and vegetables',food.produce+' g · WHO reference '+Knowledge.references.food.values.produceGrams+' g')+
+    '<details><summary>Fiber & micronutrients</summary>'+nutrientRows(food.micros)+'<p>Shown when every ingredient has a recorded value.</p></details>'+
     '<p class="note">Example portions for adults. Energy needs vary. Check ingredients for allergies and adjust portions to your needs. Tap a meal for weights and USDA data.</p>')
 }
 
@@ -107,12 +185,16 @@ function render(){
   const count=goal.logs.length
   const nextWeek=Math.floor((next?.index??plan.length-1)/goal.days)
   if(page==='Today')week=nextWeek
-  $('tabs').innerHTML=['Today','Plan','Nutrition','Progress'].map(label=>'<button data-page="'+label+'" class="'+(label===page?'current':'')+'">'+label+'</button>').join('')
+  $('tabs').innerHTML=['Today','Plan','Nutrition','Progress','Library'].map(label=>'<button data-page="'+label+'" class="'+(label===page?'current':'')+'">'+label+'</button>').join('')
   $('context').textContent=(goal.demo?'Sample goal':goal.coverage==='foundation'||goal.areas[0]==='general'?'Foundation plan':'Your goal')+'  /  Week '+(nextWeek+1)+' of '+goal.weeks
   $('title').textContent=goal.name
   $('goals').innerHTML=state.goals.map((g,i)=>'<option value="'+i+'">'+escapeText(g.name)+'</option>').join('')
   $('goals').value=state.active
   $('goals').hidden=state.goals.length===1
+  if(page==='Library'){
+    renderLibrary()
+    return
+  }
   const hero='<section class="hero"><canvas id="art" aria-hidden="true"></canvas><small>'+(next?'Up next  /  '+dateLabel(next.date):'Plan complete')+'</small><h2>'+(next?.title||'All sessions done')+'</h2><p>'+(next?next.minutes+' minutes &nbsp; · &nbsp; '+next.steps.length+' stages':'Review your progress and start a new goal.')+'</p><button class="orange" '+(next?'data-session="'+next.index+'"':'data-page="Progress"')+'>'+(next?'Start session':'See progress')+' &nbsp; →</button></section>'
   const summary=card('Goal progress','<div class="stat">'+count+' <span>/ '+plan.length+' sessions</span></div><div class="meter"><i style="width:'+100*count/plan.length+'%"></i></div><p>'+goal.logs.reduce((sum,s)=>sum+s.minutes,0)+' min logged · '+goal.days+' sessions per week</p>'+(next?'<div class="note">'+next.reason+'</div>':''),'<button data-page="Progress">Details ↗</button>')
   const schedule=card(page==='Today'?'This week':'Week '+(week+1),plan.slice(week*goal.days,(week+1)*goal.days).map(s=>row(s.done?'✓':dateLabel(s.date),s.title,s.minutes+' min · '+(s.done?s.effort:s.phase),'<button data-session="'+s.index+'">'+(s.done?'Review':'View')+' →</button>',s.done)).join(''),page==='Today'?'<button data-page="Plan">Full plan ↗</button>':'<div>'+(week?'<button data-week="-1">←</button>':'')+(week<goal.weeks-1?'<button data-week="1">→</button>':'')+'</div>')
@@ -126,6 +208,7 @@ function render(){
   const nutrition=nutritionCard(goal,food,dayIndex)
   const log=card('Training history',goal.logs.length?goal.logs.slice().reverse().map(s=>row(dateLabel(s.completed),s.title,s.minutes+' min · '+s.effort+(s.metric!==''?' · '+s.metric+' '+s.unit:''))).join('')+'<br><button id="undo">Undo last log</button>':'<p>Complete a session to see your time, effort and performance here.</p>')
   const focus=card('Training focus',goal.areas.map(a=>row('→',Stride.library[a][0],Stride.library[a][3]+' tracked')).join('')+
+    (goal.areas.some(a=>Training.eligible({...goal,avoid:[]},a).length)?'<button class="dark" id="exercisePrefs">Exercise preferences</button>':'')+
     research([...new Set(plan.slice(week*goal.days,(week+1)*goal.days).flatMap(s=>s.refs||[]))])+'<p class="note">Foundation plan for healthy adults. Specialized skills and event readiness need a separate assessment. Adjust around other activities and rest as needed. Stop if a movement causes pain.</p>')
   const left={Today:hero+schedule,Plan:schedule,Progress:log,Nutrition:nutrition}
   const right={Today:summary+card('Meal idea','<h3>'+(food.meals[1]||'Check food settings')+'</h3><p class="note">'+food.note+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)}
@@ -142,8 +225,10 @@ function newGoal(){
     <div class="pair"><label>Start date<input type="date" name="start" required value="${today()}"></label><label>Weeks<input type="number" name="weeks" min="1" max="52" value="6" required></label></div>
     <div class="pair"><label>Sessions per week<select name="days"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Experience<select name="level"><option>New</option><option>Regular</option></select></label></div>
     <div class="pair"><label>Comfortable minutes<input type="number" name="baseline" min="10" max="90" value="20" required></label><label>Time limit (min)<input type="number" name="minutes" min="10" max="90" value="30" required></label></div>
+    <label>Training preference<select name="priority"><option value="balanced">Balanced</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option></select></label>
+    <label id="baseDistance" hidden>Distance covered in your comfortable time (<span id="distanceUnit"></span>) · optional<input name="distance" type="number" min="0.01" max="100000" step="any"></label>
     <label>Third focus<select name="third"><option value="">None</option>${options}</select></label>
-    <div class="pair"><label>Equipment<select name="equipment"><option value="home">Home basics</option><option value="dumbbells">Dumbbells</option></select></label>
+    <div class="pair"><label>Equipment<select name="equipment"><option value="home">Home basics</option><option value="dumbbells">Dumbbells</option><option value="bands">Resistance bands</option><option value="gym">Full gym</option></select></label>
     <label>Terrain<select name="terrain"><option value="hill">Hills available</option><option value="flat">Flat only</option></select></label></div>
     <label class="check"><input type="checkbox" name="event"> Trained runner or cyclist preparing for an event at the end of this plan</label>
     ${foodSettings({})}
@@ -152,10 +237,17 @@ function newGoal(){
     <button type="submit" class="orange">Create my plan →</button></form>`)
   const form=$('create'),fields=form.elements
   fields.primary.value='general'
+  function distanceField(){
+    const area=fields.primary.value
+    $('baseDistance').hidden=!['walking','running','cycling','swimming','rowing'].includes(area)
+    $('distanceUnit').textContent=Stride.library[area][3]
+  }
   let draft={}
   let edited=false
-  fields.primary.onchange=fields.secondary.onchange=fields.third.onchange=()=>{
+  fields.primary.onchange=fields.secondary.onchange=fields.third.onchange=event=>{
     edited=true
+    if(event.target===fields.primary)fields.distance.value=''
+    distanceField()
     form.querySelector('[name=confirmGeneral]')?.parentElement.remove()
   }
   fields.name.oninput=()=>{
@@ -166,7 +258,9 @@ function newGoal(){
     if(edited)return
     fields.third.value=''
     const [a,b]=Stride.match(fields.name.value)
+    if(a!==fields.primary.value)fields.distance.value=''
     fields.primary.value=a
+    distanceField()
     fields.secondary.value=b||''
     fields.third.value=Stride.match(fields.name.value)[2]||''
   }
@@ -177,7 +271,7 @@ function newGoal(){
     button.disabled=true
     form.querySelector('[type=submit]').disabled=true
     button.textContent='Checking local coach…'
-    const profile=Object.fromEntries(['level','days','baseline','minutes','weeks','equipment','terrain','diet'].map(key=>[key,fields[key].value]))
+    const profile=Object.fromEntries(['level','days','baseline','minutes','weeks','equipment','terrain','diet','priority'].map(key=>[key,fields[key].value]))
     let result={}
     let areas=Stride.match(goal),advice='Offline match · Check the focus and your comfortable duration before continuing.'
     try{
@@ -191,7 +285,9 @@ function newGoal(){
     if(form.isConnected && fields.name.value.trim()===goal){
       draft=result
       fields.third.value=areas[2]||''
+      if(fields.primary.value!==areas[0])fields.distance.value=''
       fields.primary.value=areas[0]
+      distanceField()
       fields.secondary.value=areas[1]||''
       $('advice').textContent=advice
       $('result').textContent=advice
@@ -208,6 +304,8 @@ function newGoal(){
     Object.assign(data,readFood(form))
     data.event=fields.event.checked
     data.areas=[...new Set([data.primary,data.secondary,data.third].filter(Boolean))]
+    data.aiExercise=draft.exercise
+    data.distance=$('baseDistance').hidden?0:Number(data.distance)
     data.grain=draft.grain
     data.variant=draft.variant
     data.coverage=draft.coverage
@@ -231,7 +329,11 @@ function newGoal(){
 function showSession(index){
   const goal=current(),s=Stride.plan(goal)[index]
   const canLog=index===goal.logs.length
-  openModal(s.title,'<p>'+dateLabel(s.date)+' · '+s.minutes+' min</p>'+s.steps.map(([title,time,detail])=>row(time+' min',title,detail)).join('')+'<div class="note">'+s.reason+'</div>'+research(s.refs)+(canLog?`
+  openModal(s.title,'<p>'+dateLabel(s.date)+' · '+s.minutes+' min</p>'+s.steps.map(([title,time,detail])=>{
+    const exercise=Training.byName.get(title)
+    const guide=exercise?'<details><summary>Technique</summary>'+instructions(exercise)+'</details>':''
+    return row(time+' min',title,detail)+guide
+  }).join('')+'<div class="note">'+s.reason+'</div>'+research(s.refs)+(canLog?`
     <form id="log"><div class="pair"><label>Actual minutes<input type="number" name="minutes" min="1" max="600" required value="${s.minutes}"></label>
     <label>Effort<select name="effort"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></label></div>
     <label>Performance · ${s.unit} (optional)<input name="metric" type="number" min="0" step="any"></label>
@@ -258,6 +360,7 @@ document.addEventListener('click',e=>{
     foodDay=Stride.dateString(date)
     render()
   }
+  if(e.target.id==='exercisePrefs')trainingSettings()
   if(e.target.id==='diet'){
     openModal('Food settings','<form id="preferences">'+foodSettings(current())+'<button type="submit" class="orange">Update menu</button></form>')
     $('preferences').onsubmit=event=>{
