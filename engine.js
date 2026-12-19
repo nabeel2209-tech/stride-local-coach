@@ -1,5 +1,6 @@
 const Stride = (() => {
   // Each entry describes a reusable session, independently of a user's goal label.
+  const guidance=typeof module==='undefined'?Guidance:require('./guidance.js')
   const training=typeof module==='undefined'?Training:require('./training.js')
   const library = {
     arms:['Arm strength','Wall presses · self-resisted curls · narrow wall push-ups','Gentle triceps stretch','curls'],
@@ -56,7 +57,7 @@ const Stride = (() => {
     if(/handstand/.test(lower))return ['balance','shoulders','core']
     if(/carry.*(groceries|shopping|bags|luggage)/.test(lower))return ['strength','grip','walking']
     const hits=Object.keys(patterns).filter(key=>patterns[key].test(lower))
-    if(!hits.length)return ['general']
+    if(!hits.length)return [training.inferArea(text)]
     const support={composition:['walking'],sprint:['legs'],swimming:['pulling'],rowing:['legs'],basketball:['power','coordination'],tennis:['coordination','core'],badminton:['balance','coordination'],soccer:['coordination','sprint']}
     return [...new Set([...hits,...(support[hits[0]]||[])])].slice(0,3)
   }
@@ -111,7 +112,7 @@ const Stride = (() => {
     }
     return area
   }
-  function session(goal,index,rows) {
+  function session(goal,index,rows,choices) {
     const area=selectArea(goal,index,rows)
     const [title,work,stretch,unit]=library[area]
     const history=goal.logs.filter(log=>log.area===area && log.index<index)
@@ -131,7 +132,7 @@ const Stride = (() => {
       minutes=Math.min(goal.minutes,minutes+5)
       reason='Last time felt easy. Try up to five more minutes if comfortable.'
     } else if(previous) reason='Repeat the duration within your available time.'
-    const refs=related([area],week,2)
+    const refs=guidance.workout(goal,area,previous)
     if(area==='mobility' && rows.at(-1)?.area==='running')refs.push('run')
     if(event){
       const [min,max]=references.taper.values.reductionPercent
@@ -146,6 +147,13 @@ const Stride = (() => {
     const steps=[['Warm-up',warm,area==='cycling'?'Pedal gently.':active?'Walk easily on level ground.':'March gently, then rehearse the first movement without load.']]
     const sequence=rows.filter(r=>r.area===area).length+(goal.variant==='alternate'?1:0)
     const variant=sequence%2
+    if(!choices.has(area))choices.set(area,{
+      main:training.rank(goal,area),stretches:training.rank(goal,area,'stretch')
+    })
+    const {main,stretches}=choices.get(area)
+    const pick=pool=>pool.length?pool[pool[0].pin?0:sequence%pool.length].e:null
+    const cooldown=pick(stretches)
+    const selectedIds=[]
     if(active){
       refs.push('pace')
       let instruction=work
@@ -172,12 +180,14 @@ const Stride = (() => {
         const estimate=Number((latest*minutes/duration).toFixed(2))
         instruction+=' At your last reported pace this session would cover about '+estimate+' '+unit+'. Let effort set the pace.'
       }
-      steps.push([title,block,instruction+(area==='swimming'?' Recover fully at the wall.':' Slow down if you cannot speak comfortably.')])
+      const drill=pick(main)
+      if(drill)selectedIds.push(drill.id)
+      steps.push([drill?.name||title,block,instruction+(area==='swimming'?' Recover fully at the wall.':' Slow down if you cannot speak comfortably.')])
     } else {
       let exercises=variant && alternatives[area]?alternatives[area]:work.split(' · ')
       if(goal.equipment==='dumbbells' && weights[area] && !variant)exercises=weights[area]
       if(goal.equipment!=='dumbbells')exercises=exercises.map(x=>x.replace('light bottle lateral raises','unweighted lateral raises').replace('supported light backpack rows','prone elbow pulls'))
-      exercises=training.choose(goal,area,sequence,exercises)
+      exercises=training.choose(goal,area,sequence,exercises,main)
       const isLift=lifting.includes(area)
       if(isLift)refs.push('strength')
       if(['strength','shoulders','pulling'].includes(area))refs.push('muscle')
@@ -193,13 +203,25 @@ const Stride = (() => {
       const count=Math.min(exercises.length,Math.floor(block/2))
       for(let i=0;i<count;i++){
         const time=Math.floor(block/count)+(i<block%count?1:0)
-        const cue=isLift && exercises[i]!=='Gentle movement break'?rounds+' × '+reps+' controlled reps. Rest 60–90 seconds as needed. Finish with reps to spare.':'Move slowly through a comfortable range. Pause often and use support for balance.'
+        const movement=training.byName.get(exercises[i])
+        if(movement)selectedIds.push(movement.id)
+        let cue='Move slowly through a comfortable range. Pause often and use support for balance.'
+        if(movement?.category==='stretching')cue='Hold gently within a comfortable range. Switch sides as needed.'
+        else if(movement?.category==='plyometrics')cue='Use low, controlled efforts with full recovery between attempts. Stop when landings lose control.'
+        else if(movement?.category==='cardio')cue='Keep a conversational pace and recover as needed.'
+        else if(isLift && exercises[i]!=='Gentle movement break'){
+          const rest=refs.includes('restDuration')||goal.priority==='strength'?'90 seconds or longer':'60–90 seconds'
+          cue=rounds+' × '+reps+' controlled reps. Rest '+rest+' as needed. Finish with reps to spare.'
+          if(/plank|isometric|hold/i.test(exercises[i]))cue='Use short comfortable holds with full breaks. Breathe normally.'
+          if(refs.includes('recovery'))cue+=' Reduce the resistance after the previous hard effort.'
+        }
         steps.push([exercises[i],time,cue+' Time includes rest.'])
       }
     }
     refs.push('flex')
-    steps.push(['Cool-down',cool,stretch+'. Ease out slowly. If comfortable, accumulate '+references.flex.values.seconds+' seconds in short holds.'])
-    return {title,area,minutes,unit,reason,steps,phase,refs:[...new Set(refs)]}
+    if(cooldown)selectedIds.push(cooldown.id)
+    steps.push([cooldown?.name||'Cool-down',cool,(cooldown?'Cool-down':stretch)+'. Ease out slowly. If comfortable, accumulate '+references.flex.values.seconds+' seconds in short holds.'])
+    return {title,area,minutes,unit,reason,steps,phase,selectedIds,refs:[...new Set(refs)]}
   }
   function related(topics,offset=0,limit=4){
     const ids=Object.values(references).filter(ref=>ref.topics?.some(t=>topics.includes(t))).map(ref=>ref.id)
@@ -212,7 +234,7 @@ const Stride = (() => {
     if(!day)return menu.day(goal,last||plan(goal)[0])
     const offset=Math.round((new Date(day+'T12:00:00')-new Date(goal.start+'T12:00:00'))/86400000)
     const session=goal.logs.findLast(s=>s.completed===day)||plan(goal).find(s=>s.date===day)
-    return menu.day(goal,session,Math.max(0,offset))
+    return menu.day(goal,session,Math.max(0,offset),day)
   }
 
   function dateFor(goal,index) {
@@ -225,9 +247,10 @@ const Stride = (() => {
   }
   function plan(goal) {
     const rows=[]
+    const choices=new Map()
     for(let i=0;i<goal.days*goal.weeks;i++){
       const log=goal.logs.find(log=>log.index===i)
-      rows.push({...log || session(goal,i,rows),index:i,date:dateString(dateFor(goal,i)),done:Boolean(log)})
+      rows.push({...log || session(goal,i,rows,choices),index:i,date:dateString(dateFor(goal,i)),done:Boolean(log)})
     }
     return rows
   }

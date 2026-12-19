@@ -10,11 +10,11 @@ const base={areas:['shoulders'],level:'Regular',equipment:'gym',days:3,weeks:6,
 test('catalog records resolve to unique IDs and usable equipment options',()=>{
   assert.equal(new Set(Catalog.foods.map(f=>f.fdc)).size,7793)
   assert.equal(new Set(Catalog.exercises.map(e=>e.id)).size,887)
-  for(const food of Object.values(foods))assert.deepEqual(food,Catalog.foods.find(f=>f.fdc===food.fdc))
-  for(const [area,names] of Object.entries(Training.movements)){
-    const available=['gym','home','bands','dumbbells'].flatMap(equipment=>Training.eligible({...base,equipment},area))
-    for(const name of names)assert.ok(available.some(e=>e.name===name && e.instructions.length),name)
-  }
+  const nutrition=require('./nutrition')
+  for(const food of Catalog.foods)assert.equal(nutrition.byId.get(food.fdc).food,food)
+  const expert={...base,level:'Advanced',favorites:Catalog.exercises.map(e=>e.id)}
+  const available=['general','mobility','power'].flatMap(area=>Training.eligible(expert,area))
+  assert.equal(new Set(available.map(e=>e.id)).size,887)
 })
 test('topic retrieval and sports preserve explicit intent',()=>{
   assert.deepEqual(match('Complete my first triathlon'),['swimming','cycling','running'])

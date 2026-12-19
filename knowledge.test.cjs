@@ -41,7 +41,7 @@ test('logged session snapshots survive later changes to equipment',()=>{
   const original=plan({...goal,areas:['legs']})[0]
   const updated=plan({...goal,equipment:'dumbbells',areas:['legs'],logs:[original]})
   assert.deepEqual(updated[0].steps,original.steps)
-  assert.match(JSON.stringify(updated[2].steps),/Goblet/)
+  assert.match(JSON.stringify(updated[2].steps),/Dumbbell/i)
 })
 test('food data and all days respect preference and exclusions',()=>{
   assert.equal(foods.Banana.fdc,173944)

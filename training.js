@@ -2,53 +2,106 @@ const Training=(()=>{
   const {exercises}=typeof module==='undefined'?Catalog:require('./catalog.js')
   const byId=new Map(exercises.map(e=>[e.id,e]))
   const byName=new Map(exercises.map(e=>[e.name,e]))
-  // Only explicitly selected movements are eligible for automatic programming.
-  const movements={
-    legs:['Bodyweight Squat','Chair Squat','Butt Lift (Bridge)','Dumbbell Squat','Goblet Squat','Squats - With Bands','Leg Press','Leg Extensions','Seated Leg Curl','Lying Leg Curls'],
-    pushing:['Incline Push-Up','Incline Push-Up Medium','Pushups','Machine Bench Press','Leverage Chest Press','Cable Chest Press','Dumbbell Bench Press','Incline Dumbbell Press'],
-    pulling:['Band Pull Apart','Back Flyes - With Bands','Bent Over Two-Dumbbell Row','Seated Cable Rows','One Arm Lat Pulldown','Close-Grip Front Lat Pulldown','Leverage Iso Row','Leverage High Row','Dumbbell Incline Row'],
-    shoulders:['Lateral Raise - With Bands','Shoulder Press - With Bands','Dumbbell Scaption','Front Dumbbell Raise','Alternating Deltoid Raise','Side Lateral Raise','Machine Shoulder (Military) Press','Cable Rear Delt Fly','Reverse Machine Flyes','Front Cable Raise'],
-    core:['Dead Bug','Alternate Heel Touchers','Bent-Knee Hip Raise','Crunches','Reverse Crunch','Cross-Body Crunch','Pallof Press'],
-    grip:['Seated Dumbbell Palms-Down Wrist Curl','Seated Dumbbell Palms-Up Wrist Curl','Cable Wrist Curl','Hammer Curls'],
-    arms:['Dumbbell Bicep Curl','Alternate Hammer Curl','Cross Body Hammer Curl','Hammer Curls','Machine Bicep Curl','Machine Triceps Extension','Cable Hammer Curls - Rope Attachment','Triceps Pushdown','Incline Push-Up Close-Grip'],
-    glutes:['Glute Kickback','Butt Lift (Bridge)','Bodyweight Squat','Monster Walk','Hip Lift with Band','Dumbbell Squat','Goblet Squat','Leg Press'],
-    calves:['Calf Raises - With Bands','Seated Calf Raise','Standing Calf Raises','Calf Press On The Leg Press Machine','Dumbbell Seated One-Leg Calf Raise'],
-    posture:['Band Pull Apart','Back Flyes - With Bands','Seated Cable Rows','Reverse Machine Flyes','Leverage Iso Row'],
-    strength:['Bodyweight Squat','Incline Push-Up','Dead Bug','Squats - With Bands','Band Pull Apart','Shoulder Press - With Bands','Dumbbell Squat','Bent Over Two-Dumbbell Row','Dumbbell Scaption','Leg Press','Machine Bench Press','Seated Cable Rows']
+  const equipment={
+    home:['body only'],bands:['bands','body only'],dumbbells:['dumbbell','body only'],
+    gym:[...new Set(exercises.map(e=>e.equipment))]
   }
-  const equipment={home:['body only'],bands:['bands','body only'],dumbbells:['dumbbell','body only'],gym:['machine','cable','dumbbell','kettlebells','body only']}
-  const needsBench=/Bench|Incline Dumbbell|Over A Bench/
-  const moreDemanding=new Set(['Pushups','Bent Over Two-Dumbbell Row','Reverse Crunch','Cross-Body Crunch'])
-  function eligible(goal,area){
-    const allowed=equipment[goal.equipment]||equipment.home
-    const avoid=goal.avoid||[]
-    return (movements[area]||[]).map(name=>byName.get(name)).filter(e=>{
-      if(!e||!allowed.includes(e.equipment)||avoid.includes(e.id))return false
-      if(goal.equipment!=='gym' && needsBench.test(e.name))return false
-      if(goal.level!=='Regular' && (moreDemanding.has(e.name)||e.level!=='beginner'))return false
-      return true
-    }).sort((a,b)=>allowed.indexOf(a.equipment)-allowed.indexOf(b.equipment))
+  const lower=['quadriceps','glutes','hamstrings','calves','abductors','adductors']
+  const muscles={
+    legs:lower,glutes:['glutes'],calves:['calves'],core:['abdominals'],arms:['biceps','triceps'],
+    pushing:['chest','triceps'],pulling:['lats','middle back','biceps'],grip:['forearms'],
+    shoulders:['shoulders'],posture:['middle back','traps','lower back'],
+    power:lower,sprint:lower,coordination:lower,badminton:lower,tennis:lower,basketball:lower,
+    soccer:lower,pilates:['abdominals','glutes'],balance:lower,swimming:['shoulders','lats'],
+    running:lower,walking:lower,cycling:lower,hiking:lower,rowing:['middle back','lats','hamstrings']
   }
-  function choose(goal,area,sequence,defaults){
-    const pool=eligible(goal,area)
-    const normalized=name=>name.toLowerCase().replace(/s$/,'').replace(/[^a-z]/g,'')
-    const excluded=new Set((goal.avoid||[]).map(id=>normalized(byId.get(id)?.name||'')))
-    const fallback=defaults.filter(name=>!excluded.has(normalized(name)))
-    if(!pool.length)return fallback
-    if(goal.equipment==='dumbbells' && sequence%2===0 && !goal.favorites?.length && !goal.avoid?.length && !goal.aiExercise)return fallback
-    const offset=sequence%pool.length
-    const choices=pool.slice(offset).concat(pool.slice(0,offset))
-    const favorite=choices.find(e=>goal.favorites?.includes(e.id))||choices.find(e=>e.id===goal.aiExercise && sequence%2===0)
-    const first=favorite||choices[0]
-    const result=[...fallback]
-    if(goal.equipment==='gym'||goal.equipment==='bands'||favorite||sequence>0||['arms','glutes','calves'].includes(area)){
-      result[0]=first.name
-      if(area==='strength' && goal.equipment==='gym' && !favorite)return ['Leg Press','Machine Bench Press','Seated Cable Rows'].filter(name=>pool.some(e=>e.name===name)).concat(fallback).slice(0,3)
-      const other=choices.find(e=>e!==first && e.primaryMuscles[0]!==first.primaryMuscles[0])
-      if(other && area!=='strength')result[1]=other.name
+  const cardio={running:/running|jogging/i,cycling:/bike|bicycl/i,walking:/walking/i,
+    hiking:/stair|step mill|trail/i,rowing:/rowing/i,swimming:/swimming/i}
+  const levels={New:0,Regular:1,Advanced:2}
+  const difficulty={beginner:0,intermediate:1,expert:2}
+  const normalize=text=>text.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+  const tokens=text=>normalize(text).split(' ').filter(s=>s.length>=3)
+  const metadata=exercises.map(e=>({
+    e, title:normalize(e.name),words:tokens(e.name),
+    setup:/bench|pull.up bar|chin.up bar|squat rack|cable machine|partner|exercise ball|parallel bars/i.test(e.name+' '+e.instructions.join(' ')),
+    specialist:/strongman|olympic weightlifting|powerlifting/.test(e.category)
+  }))
+  function rank(goal,area,mode='main'){
+    const gear=equipment[goal.equipment]||equipment.home
+    const level=levels[goal.level]??0
+    const goalText=normalize(goal.name||'')
+    const words=new Set(tokens(goalText))
+    const avoided=new Set(goal.avoid)
+    const favorites=new Set(goal.favorites)
+    const ai=new Set(goal.aiExercises||[goal.aiExercise])
+    const target=muscles[area]
+    const scored=[]
+    for(const {e,title,words:terms,setup,specialist} of metadata){
+      if(avoided.has(e.id)||difficulty[e.level]>level)continue
+      const exact=title.length>3 && (' '+goalText+' ').includes(' '+title+' ')
+      const preferred=favorites.has(e.id)
+      const matches=terms.filter(w=>words.has(w)).length
+      const relevant=!target || e.primaryMuscles.some(m=>target.includes(m))
+      if(mode==='stretch'||['mobility','yoga'].includes(area)){
+        if(e.category!=='stretching'||!relevant)continue
+      }else if(cardio[area]){
+        if(e.category!=='cardio'||!cardio[area].test(e.name))continue
+      }else{
+        if(!relevant && !exact)continue
+        if(e.category==='stretching')continue
+        if(e.category==='cardio' && !['composition','general','coordination','sprint'].includes(area) && !exact)continue
+        if(e.category==='plyometrics' && (level===0||!['power','sprint','basketball','soccer','coordination','badminton','tennis'].includes(area)&&!exact&&!preferred))continue
+        if(specialist && (level<2||!preferred&&!exact&&!goalText.includes(e.category)))continue
+      }
+      if(!gear.includes(e.equipment) && !(cardio[area]&&e.equipment==='other'))continue
+      if(goal.equipment!=='gym' && setup)continue
+      if(level===0 && /behind the neck|decline push|headstand|handstand|chin.up|pull.up|muscle.up|neck|partner|hanging|one.arm push/i.test(e.name))continue
+      if(/partner/i.test(e.name) && !preferred)continue
+      if(e.primaryMuscles.includes('neck') && !exact && !preferred)continue
+      if(!e.instructions.length && !preferred && !exact)continue
+      let score=matches*15+Number(exact)*180+Number(preferred)*300+Number(ai.has(e.id))*65
+      if(goal.equipment!=='gym' && e.equipment===gear[0])score+=12
+      if(goal.equipment==='gym' && ['machine','cable'].includes(e.equipment))score+=5
+      if(e.category==='strength')score+=5
+      if(e.category==='plyometrics' && area==='power')score+=12
+      if(/squat|chest press|leg press|lateral raise|bicep curl|lat pulldown|seated cable rows|bridge|dead bug/i.test(e.name))score+=5
+      if(area==='legs' && e.name==='Goblet Squat')score+=2
+      if(goal.priority==='strength' && /press|squat|row|deadlift|pulldown/i.test(e.name))score+=6
+      if(e.level==='beginner')score+=2
+      scored.push({e,score,pin:preferred||exact||ai.has(e.id)})
     }
-    return [...new Set([...result,...fallback,...choices.map(e=>e.name)])].slice(0,3)
+    return scored.sort((a,b)=>b.score-a.score||a.e.name.localeCompare(b.e.name))
   }
-  return {eligible,choose,movements,byName}
+  function eligible(goal,area,mode){
+    return rank(goal,area,mode).map(item=>item.e)
+  }
+  function choose(goal,area,sequence,defaults,ranked=rank(goal,area)){
+    const blocked=new Set((goal.avoid||[]).map(id=>normalize(byId.get(id)?.name||'').replace(/s$/,'')))
+    const fallback=defaults.filter(name=>!blocked.has(normalize(name).replace(/s$/,'')))
+    const sport=['sprint','tennis','basketball','soccer','badminton','balance','coordination','pilates','yoga'].includes(area)
+    const chosen=[]
+    const seen=new Set()
+    const pool=ranked.filter(r=>!r.pin)
+    const offset=pool.length?(sequence*2)%pool.length:0
+    const ordered=ranked.filter(r=>r.pin).concat(pool.slice(offset),pool.slice(0,offset))
+    for(const {e,pin} of ordered){
+      const muscle=e.primaryMuscles[0]
+      if(seen.has(muscle)&&!pin&&['strength','composition','general','legs'].includes(area))continue
+      seen.add(muscle)
+      chosen.push(e.name)
+      if(chosen.length===(sport?1:3))break
+    }
+    if(sport)return [...new Set([...fallback.slice(0,2),...chosen,...fallback])].slice(0,3)
+    return [...new Set([...chosen,...fallback])].slice(0,3)
+  }
+  function inferArea(text){
+    const title=normalize(text)
+    const hit=metadata.filter(m=>m.title.length>=4 && (' '+title+' ').includes(' '+m.title+' ')).sort((a,b)=>b.title.length-a.title.length)[0]
+    if(!hit)return 'general'
+    if(hit.e.category==='stretching')return 'mobility'
+    const muscle=hit.e.primaryMuscles[0]
+    return ['arms','calves','glutes','legs','core','shoulders','grip','pushing','pulling','posture'].find(key=>muscles[key].includes(muscle))||'general'
+  }
+  return {inferArea,rank,eligible,choose,byName,byId}
 })()
 if(typeof module!=='undefined')module.exports=Training
