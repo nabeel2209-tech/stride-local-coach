@@ -4,7 +4,13 @@ A local-first personal trainer prototype. Describe one goal at a time, confirm t
 
 ![Stride dashboard](evidence/desktop.png)
 
-## Run
+## [Open the live app](https://nabeel2209-tech.github.io/stride-local-coach/)
+
+Choose **New goal → Generate with browser AI**. GitHub Pages serves the static app from main. No laptop server, API key or paid AI endpoint is required. The browser downloads Transformers.js 2.17.2, WebAssembly and the quantized [MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) on demand. A browser worker compares your goal with training areas and ranks eligible exercises, ingredients and findings. The planner builds the routine and menu on your device. Unrecognized goals require confirmation. If model loading fails, the app labels the offline fallback.
+
+The model file is about 23 MB plus the runtime. Caching depends on browser settings. Hosting and model providers receive normal file requests. The app keeps your goal text, plans and tracking data in the browser. History from localhost, the downloaded version and other devices remains separate.
+
+## Run locally
 
 Download the [v0.4.0 archive](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/tags/v0.4.0.zip), extract it, and open **index.html**. No build or account required. The sample plan is replaced when you create your first goal. Browser storage is specific to the browser and origin. File mode and server mode have separate histories.
 
@@ -39,10 +45,10 @@ Library searches 887 exercises, 7,793 USDA foods and 76 research summaries. Chan
 
 ### How plans use the library
 
-1. Qwen identifies up to three training areas. Explicit activity names and user-confirmed settings take priority. Offline mode uses keywords and named exercise matching.
+1. In local server mode, Qwen identifies up to three training areas. Explicit activity names and user-confirmed settings take priority. Offline mode uses keywords and named exercise matching.
 2. The planner ranks 887 exercises using the goal, muscles, equipment, level, preferences and training focus. It separates main movements from stretches. Original drills cover gaps. Use **Plan → Exercise preferences** to change future sessions. Some advanced or partner exercises require explicit selection. Verify equipment and technique before starting.
 3. All 7,793 foods are classified by USDA category, description, preparation and nutrients. 1,782 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
-4. Qwen receives the highest-ranking choices and relevant findings in a second pass. Returned IDs are checked against that shortlist. The browser rechecks suitability and generates sessions, portion weights, daily totals and research links. Exercise order, rest cues, recovery, carbohydrate portions and optional protein comparisons use selected evidence and planner heuristics. Individual studies do not validate complete plans.
+4. In local server mode, Qwen receives the highest-ranking choices and relevant findings in a second pass. Returned IDs are checked against that shortlist. The browser rechecks suitability and generates sessions, portion weights, daily totals and research links. Exercise order, rest cues, recovery, carbohydrate portions and optional protein comparisons use selected evidence and planner heuristics. Individual studies do not validate complete plans.
 5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Log a food**, choose a weight for any USDA record. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
 
 Filters use names and categories. They can miss ingredients, cross-contact or preparation details. Verify labels independently. Only select specialist exercises you can perform safely.

@@ -1,3 +1,11 @@
+# Hosted browser AI
+
+[Public app](https://nabeel2209-tech.github.io/stride-local-coach/) · [Deployment](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/50597214178)
+
+OpenAI Codex (GPT-6) added the static deployment and on-device semantic matching. Transformers.js 2.17.2 runs quantized Xenova/all-MiniLM-L6-v2 with mean pooling and normalized 384-dimensional embeddings. The model ranks candidates by cosine similarity. The existing planner provides the schedules, progression and nutrient calculations. Hosted mode has no dependency on the Ollama server. No model weights were committed.
+
+Node 26 ran 28 passing tests with `node --test`. An external smoke test fetched the published HTML and scripts, exercised the form in jsdom and ran the published worker in Node worker_threads with the CDN runtime and real model. The test used a local module path for the downloaded runtime. For a fictional gym shoulder goal it saved two exercise IDs, seven USDA IDs and six research IDs. Chrome could not start in this sandbox, so this check does not verify a physical phone or browser-specific restrictions. Model downloads require access to jsDelivr and Hugging Face.
+
 # Codex Evidence Pack · Stride v0.4.0
 
 [Planner tests](personalization.test.cjs) · [Session](evidence/session.png) · [Menu](evidence/meals.png) · [Dashboard](evidence/desktop.png)
