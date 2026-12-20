@@ -36,9 +36,10 @@ const Targets=(()=>{
     return Object.fromEntries(keys.map(k=>[k,Number((target[k]-used[k]).toFixed(1))]))
   }
   // Coordinate search over discrete serving choices. Logged food and planned snacks are fixed.
-  function fit({dishes,actual,target,foods,nutrients,pools,gramsFor,size,breakfast}){
+  function fit({dishes,actual,target,foods,nutrients,pools,rotatedProtein,gramsFor,size,breakfast}){
     const planned=dishes.slice(0,4)
     const variables=[]
+    const bases=planned.slice(1,3).map(d=>d.items[0]?.[0])
     for(const dish of planned){
       if(!dish.items.length||dish.name==='Your planned snack')continue
       const original=dish.items
@@ -54,7 +55,7 @@ const Targets=(()=>{
         if(!role)return
         const options=[{name,g,scale:1}]
         const alternates=role==='protein'&&!pools.protein.some(x=>x.requested)?
-          pools.protein.slice(0,10).map(x=>x.label).filter(k=>k!==name):[]
+          rotatedProtein.filter(k=>!bases.includes(k)):[]
         for(const key of [name,...alternates]){
           const base=key===name?g:gramsFor(key)*size
           for(const scale of [.65,.8,1,1.15,1.3,1.45]){
@@ -77,6 +78,7 @@ const Targets=(()=>{
       for(const v of variables){
         let best=Infinity,choice
         for(const o of v.options){
+          if(o.swap && planned.some(other=>other!==v.dish && ['Lunch','Dinner'].includes(other.label)&&other.items[0]?.[0]===o.name))continue
           v.apply(o)
           const cost=error()+0.012*(o.scale-1)**2+(o.swap?0.002:0)
           if(cost<best){best=cost;choice=o}

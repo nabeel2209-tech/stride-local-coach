@@ -259,6 +259,7 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
   const keys=['kcal','protein','carbs','fat']
   openModal(prior?'Edit food log':'Log what you ate',`<form id="mealEntry">
     <p>${dateLabel(foodDay)} · Choose the meal this replaces, or Extra to keep all suggestions.</p>
+    ${prior||suggestion?'':'<button type="button" id="describeMeal">Type what I ate instead</button>'}
     <div class="pair"><label>Meal<select name="slot">${[...Nutrition.slots,'Extra'].map(s=>'<option '+(s===(prior?.slot||slot)?'selected':'')+'>'+s+'</option>').join('')}</select></label>
     <label>Entry method<select id="method"><option value="foods">Ingredients</option><option value="manual">Enter macros</option></select></label></div>
     <label>Meal name<input name="mealName" maxlength="100" placeholder="e.g. Homemade biryani" value="${escapeText(source?.name||'')}"></label>
@@ -273,6 +274,11 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
     <p class="note" id="mealPreview" aria-live="polite"></p>
     <button class="orange" type="submit">Save eaten meal</button></form>`)
   const form=$('mealEntry')
+  if($('describeMeal'))$('describeMeal').onclick=()=>{
+    $('quickSlot').value=form.elements.slot.value
+    $('modal').close()
+    $('ateText').focus()
+  }
   const manual=()=>$('method').value==='manual'
   const macros=()=>Object.fromEntries(keys.map(k=>[k,Number(form.elements[k].value)]))
   function preview(){
@@ -327,6 +333,66 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
   fields()
 }
 
+function quickLog(food){
+  const taken=new Set(food.eaten.map(r=>r.slot))
+  const first=Nutrition.slots.find(s=>!taken.has(s))||'Extra'
+  return `<form id="quickLog">
+    <label for="ateText">What did you eat?</label>
+    <input id="ateText" maxlength="300" autocomplete="off" placeholder="3 idlis with sambar and coconut chutney">
+    <div id="parsedMeal" aria-live="polite"></div>
+    <div class="quickActions"><select aria-label="Log as meal" id="quickSlot">${[...Nutrition.slots,'Extra'].map(s=>'<option value="'+s+'" '+(s===first?'selected':'')+'>'+s+(taken.has(s)&&s!=='Extra'?' + more':'')+'</option>').join('')}</select>
+    <button class="orange" type="submit" disabled>Log meal</button></div>
+    <p>Choose the meal this replaces. Extra keeps all suggestions.</p>
+  </form>`
+}
+function wireQuickLog(){
+  const form=$('quickLog')
+  if(!form)return
+  const input=$('ateText'),slot=$('quickSlot'),output=$('parsedMeal')
+  let parsed
+  function update(){
+    parsed=FoodText.parse(input.value)
+    const explicit=input.value.match(/\b(breakfast|lunch|dinner|snack)\b/i)
+    if(explicit)slot.value=explicit[0][0].toUpperCase()+explicit[0].slice(1).toLowerCase()
+    const ready=parsed.parts.length>0&&!parsed.unknown.length
+    form.querySelector('[type=submit]').disabled=!ready
+    output.innerHTML=parsed.parts.map(p=>'<div class="ingredient"><span>'+escapeText(p.name)+' · '+escapeText(p.portion)+' (≈ '+p.grams+' g)</span><b>'+p.kcal+' kcal</b></div>').join('')+
+      parsed.unknown.map((u,i)=>'<div class="unmatched">Check “'+escapeText(u.chunk)+'”. '+(u.key?'Try a different name or use the food library.':'Check the amount and food name.')+(u.key&&location.protocol!=='file:'?'<button type="button" data-match-food="'+i+'">Find AI matches</button>':'')+'</div>').join('')+
+      (ready?'<p class="note">'+macroLine(parsed.total)+'</p><details><summary>Estimated ingredients and portions</summary><p>Typical recipe weights include dry equivalents for batter. Edit the description to adjust amounts, or edit the saved log for exact weights.</p>'+
+        parsed.parts.map(p=>'<p><b>'+escapeText(p.name)+'</b> · '+p.items.map(([name,g])=>escapeText(Nutrition.display(name))+' '+g+' g').join(', ')+'</p>').join('')+'</details>':'')
+  }
+  input.oninput=update
+  form.onclick=async e=>{
+    const button=e.target
+    if(button.dataset.useFood!==undefined){
+      const u=parsed.unknown[Number(button.dataset.unmatched)]
+      const chunks=parsed.chunks.slice()
+      chunks[chunks.indexOf(u.chunk)]=u.prefix+FoodText.names[Number(button.dataset.useFood)]
+      input.value=chunks.join(', ')
+      update()
+      return
+    }
+    if(button.dataset.matchFood===undefined)return
+    const i=Number(button.dataset.matchFood)
+    const query=parsed.unknown[i].key
+    button.disabled=true
+    button.textContent='Matching on this device…'
+    try{
+      const matches=await BrowserCoach.foodMatches(query,FoodText.names)
+      if(!button.isConnected)return
+      button.parentElement.innerHTML='Choose a match for “'+escapeText(query)+'” only if correct. '+matches.map(index=>'<button type="button" data-unmatched="'+i+'" data-use-food="'+index+'">'+escapeText(FoodText.names[index])+'</button>').join('')
+    }catch{button.textContent='AI unavailable. Try ingredients or manual macros.'}
+  }
+  form.onsubmit=e=>{
+    e.preventDefault()
+    if(!parsed?.parts.length||parsed.unknown.length||foodDay>today())return
+    const goal=current()
+    goal.intake??=[]
+    goal.intake.push({date:foodDay,slot:slot.value,name:input.value.trim(),items:parsed.items})
+    save()
+  }
+}
+
 function nutritionCard(goal,food){
   const action='<button id="diet">Food settings ↗</button>'
   const days='<div class="heading"><button aria-label="Previous day" data-day="-1">←</button><input aria-label="Food log date" id="diaryDate" type="date" value="'+foodDay+'"><button aria-label="Next day" data-day="1">→</button></div>'
@@ -341,9 +407,9 @@ function nutritionCard(goal,food){
   const intake=(goal.intake||[]).map((item,i)=>item.date===foodDay&&item.planned?
     '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g planned snack <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
   const diary=targetPanel(food)+'<div class="dayActual"><small>Eaten · '+dateLabel(foodDay)+'</small><h3>'+macroLine(food.actual)+'</h3></div>'+logged+
-    (past?'<button class="orange" id="logMeal">＋ Log a meal or extra</button>':'<p>Future menu preview</p>')
+    (past?quickLog(food)+'<button id="logMeal">Log ingredients or enter macros</button>':'<p>Future menu preview</p>')
   const preset=indian?'<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><button id="changeRecipes">Try other recipes for this day</button><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>':'<button class="dark" id="indiaMenu">Try South Indian breakfasts & Indian meals</button>'
-  return card('Daily menu',days+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
+  return card('Daily menu',days+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+(food.limited?'<p class="note">Few combinations fit this shopping list. Add another protein, staple or breakfast ingredient for more variety.</p>':'')+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
 }
 function foodHistory(goal){
   const days=[...new Set((goal.intake||[]).filter(r=>!r.planned).map(r=>r.date))].sort().reverse()
@@ -394,6 +460,7 @@ function render(){
   const left={Today:hero+schedule,Plan:schedule,Progress:log,Nutrition:nutrition}
   const right={Today:summary+card('Meal idea','<h3>'+escapeText(food.remaining?.find(d=>d.label==='Lunch')?.name||food.meals[0]||'Review your food log')+'</h3><p class="note">' +escapeText(food.note)+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)+foodHistory(goal)}
   $('view').innerHTML='<div class="grid"><div class="stack">'+left[page]+'</div><div class="stack">'+right[page]+'</div></div>'
+  wireQuickLog()
   art()
 }
 const hosted=location.protocol==='https:' || (location.protocol==='http:' && !['localhost','127.0.0.1'].includes(location.hostname))

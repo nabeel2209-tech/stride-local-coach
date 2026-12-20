@@ -1,3 +1,9 @@
+# Meal descriptions and menu rotation
+
+OpenAI Codex (GPT-6) added local portion parsing, ingredient-based nutrient estimates, optional MiniLM suggestions for unknown text, and rotation across compatible recipes. The model ranks candidates only. Weights and nutrition use local calculations. Recipes and serving defaults are estimates.
+
+Node ran 56 passing tests. A simulated DOM walkthrough used a 2,370 kcal target. Three idlis with one katori of sambar and two tablespoons of coconut chutney yielded an estimated 507 kcal, leaving 1,863 kcal. The lunch suggestion changed. A seven-day sample with Indian staples produced seven distinct names per main meal slot. This is a sample, not a guarantee across restricted ingredient lists.
+
 # Profile targets and remaining meals
 
 OpenAI Codex (GPT-6) implemented the eight adult DRI equation variants from Health Canada, goal assumptions and a bounded local portion optimizer. See README for sources and assumptions. MiniLM does not receive the target profile. App eligibility limits are ages 19–100, height 120–230 cm, weight 30–300 kg, BMI 18.5 to below 45, BMI at least 20 for loss, and an estimate of 1,500–5,500 kcal. These software boundaries are not clinical cutoffs.

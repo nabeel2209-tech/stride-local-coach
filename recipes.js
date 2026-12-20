@@ -35,6 +35,18 @@ const IndianRecipes=(()=>{
         Number(goal.aiBreakfast===name)*3+Number(parts.some(([key])=>goal.aiFoods?.includes(foods[label(key)].fdc)))
       return {name,parts,yieldText,steps,score}
     }).sort((a,b)=>b.score-a.score)
+    // With a short list, vary the preparation as well as the staple.
+    if(goal.onlyAvailable && choices.length<3 && usable(rice)){
+      choices.push({name:'Rice kanji',parts:[[rice,180]],yieldText:'2 katoris',score:0,
+        steps:['Cover the cooked white rice with water. Simmer until the grains break down.','Mash lightly, thinning with hot water to a pourable consistency.']})
+      const pulse=['Cooked lentils','Cooked mung beans','Cooked pigeon peas'].find(usable)
+      if(pulse){
+        choices.push({name:'Rice and dal pancakes',parts:[[rice,120],[pulse,100]],yieldText:'2 pancakes',score:0,
+          steps:['Blend the cooked rice and cooked dal with just enough water for a thick batter.','Spread small rounds on a hot nonstick pan. Cook until the edges set, turn gently and brown the second side.']})
+        choices.push({name:'Steamed dal rice dumplings',parts:[[rice,140],[pulse,80]],yieldText:'4 dumplings',score:0,
+          steps:['Drain the cooked dal well. Mash with the warm cooked rice until the mixture holds together.','Shape into small balls with damp hands and steam until hot throughout.']})
+      }
+    }
     function breakfast(index,size){
       if(!choices.length)return null
       const recipe=choices[index%choices.length]
@@ -91,7 +103,7 @@ const IndianRecipes=(()=>{
       }
       return g+' g '+display(key)
     }
-    function prepare(dish){
+    function prepare(dish,rotation=0){
       if(dish.steps||!dish.items.length||dish.label==='Already eaten'||dish.name==='Your planned snack')return
       const pick=role=>dish.items.find(([key])=>byId.get(foods[key].fdc).tags.includes(role))?.[0]
       const protein=pick('protein'),grain=pick('grain'),veg=pick('vegetable')
@@ -113,7 +125,8 @@ const IndianRecipes=(()=>{
           'Boiled egg':'Anda curry','Roasted chicken':'Chicken masala'}
         const tomato=dish.items.some(([key])=>key==='Tomato')
         const palak=veg==='Spinach' && /dal$/.test(curry[protein])
-        const combine=protein && grain===rice && /dal$/.test(curry[protein]) && dish.label==='Dinner'
+        const riceDal=protein && grain===rice && /dal$/.test(curry[protein])
+        const combine=riceDal && (rotation%2===0)===(dish.label==='Dinner')
         dish.name=combine?curry[protein]+' khichdi':[protein && (curry[protein]||display(protein)),grain&&display(grain)].filter(Boolean).join(' with ')
         if(palak&&!combine)dish.name='Dal palak'+(grain?' with '+display(grain):'')
         if(veg && !palak && !(protein && veg==='Tomato'))dish.name+=(dish.name?' + ':'')+display(veg)+(veg==='Cucumber'?' salad':' sabzi')

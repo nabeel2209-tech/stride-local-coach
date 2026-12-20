@@ -45,6 +45,14 @@ The [Health Canada DRI energy equations](https://www.canada.ca/en/health-canada/
 
 The local solver subtracts that day's logged calories and macros, then compares bounded portions and eligible protein choices for uneaten dishes. Explicitly planned snacks stay fixed. Ingredient restrictions or limited remaining meals can leave a difference from target, shown in the daily panel. Workouts inform recipe and serving choices without adding exercise calories again.
 
+### Type what you ate
+
+In Nutrition, enter a description such as “3 idlis with sambar and coconut chutney” or “2 rotis, 1 katori dal and 100 g curd”. Review assumed servings, select the meal and press **Log meal**. The diary updates the remaining menu. Choose Extra to keep all suggestions. Edit the entry for finer adjustments.
+
+A local parser recognizes common foods, counts, grams and household measures. Mixed dishes use representative ingredient weights from the catalog. Actual recipes vary. Check the ingredient breakdown before saving. For unfamiliar names, **Find AI matches** runs MiniLM on the device and asks you to select a match. If none fit, use the weighed ingredients or manual macro form. No meal descriptions are sent to a hosted inference service.
+
+Meals rotate through compatible choices while preserving diet, exclusions and strict availability. A restricted list may necessarily repeat. When possible, rice and dal can take different forms including kanji, pancakes, dumplings and khichdi.
+
 ### Daily nutrition and food diary
 
 Nutrition opens on today's date. Pick any date using the calendar or arrows. For the active goal, all workouts completed on that date take priority over scheduled activity. The planner adjusts staple and protein portions using workout type, minutes and effort. It also ranks eligible Indian breakfasts by estimated macros. These are bounded planning heuristics. Exact dietary needs cannot be inferred from exercise alone.

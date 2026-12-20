@@ -57,7 +57,7 @@ const BrowserCoach=(()=>{
     result.evidence=findings.sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.id)
     return result
   }
-  async function generate(name,profile){
+  async function runWorker(task){
     const worker=new Worker('./semantic-worker.js',{type:'module'})
     function similarity(texts){
       return new Promise((resolve,reject)=>{
@@ -71,8 +71,17 @@ const BrowserCoach=(()=>{
         worker.postMessage(texts)
       })
     }
-    try{return await interpret(name,profile,similarity)}
+    try{return await task(similarity)}
     finally{worker.terminate()}
   }
-  return {generate,interpret}
+  function generate(name,profile){
+    return runWorker(similarity=>interpret(name,profile,similarity))
+  }
+  function foodMatches(query,names){
+    return runWorker(async similarity=>{
+      const scores=await similarity([query,...names])
+      return scores.map((score,i)=>({score,i})).sort((a,b)=>b.score-a.score).slice(0,3).map(r=>r.i)
+    })
+  }
+  return {generate,interpret,foodMatches}
 })()

@@ -114,3 +114,10 @@ nav{gap:0;overflow-x:auto}nav button{padding:9px 5px;font-size:13px}
 #targetForm .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 #targetForm details{margin-top:14px}
 @media(max-width:440px){.targetPanel{padding:10px}.targetPanel .macros{font-size:12px}.targetPanel .macros td,.targetPanel .macros th{padding:8px 2px}}
+#quickLog{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+#quickLog label{font-size:16px;margin:0 0 8px}
+#quickLog .quickActions{display:flex;gap:10px;align-items:center;margin:12px 0}
+#quickLog .quickActions button{width:auto;white-space:nowrap;margin:0}
+#quickLog .unmatched{font-size:14px;margin:8px 0;overflow-wrap:anywhere;color:#834322}
+#parsedMeal .ingredient b{white-space:nowrap}
+#quickLog button:disabled{cursor:default}

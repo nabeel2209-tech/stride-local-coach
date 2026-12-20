@@ -1,0 +1,102 @@
+// Approximate edible portions. Composite dishes use USDA ingredient equivalents,
+// including dry rice and urad in batter. Water contributes no energy.
+const FoodText=(()=>{
+  const n=typeof module==='undefined'?Nutrition:require('./nutrition')
+  const label=k=>typeof k==='number'?n.byId.get(k).label:k
+  const rules=new Map()
+  function add(names,grams,unit,parts,amount=1){
+    const [name,...aliases]=names.split('|')
+    const items=Array.isArray(parts)?parts.map(([k,g])=>[label(k),g]):[[label(parts),grams]]
+    const entry={name,grams,unit,items,amount}
+    for(const alias of [name,...aliases])rules.set(alias,entry)
+  }
+  const rice='Cooked white rice',dal='Cooked pigeon peas'
+  const batter=[[169756,20],[174259,20/3]]
+  add('idli|idlis|idly|idlies|idlys|rice idli|steamed idli',50,'piece',batter)
+  add('sambar|sambhar|sambaar|sambaru|sambaaru',150,'katori',[[dal,55],['Tomato',25],['Carrot',20],[170000,10],[171016,3],[170923,1]])
+  add('coconut chutney|coconut chatni|coconut chutni|nariyal chutney|thengai chutney',15,'tbsp',170169,2)
+  add('peanut chutney|groundnut chutney',15,'tbsp',[[173806,10]],2)
+  add('dosa|dosas|dosai|plain dosa|plain dosas',90,'piece',[[169756,30],[174259,10],[171016,2.5]])
+  add('masala dosa|masala dosas',180,'piece',[[169756,30],[174259,10],[171016,6],[170440,80],[170000,15]])
+  add('uttapam|uttapams|onion uttapam|uthappam',115,'piece',[[169756,30],[174259,10],[170000,22],[171016,3]])
+  add('pesarattu|moong dosa',100,'piece',[[174256,42.5],[171016,2.5]])
+  add('upma|rava upma|uppittu',150,'katori',[[168933,50],['Carrot',30],[171016,4]])
+  add('pongal|ven pongal',150,'katori',[[rice,90],['Cooked mung beans',60],[173412,4]])
+  add('curd rice|thayir sadam|yogurt rice',150,'katori',[[rice,82],[171284,68]])
+  add('lemon rice|chitranna',150,'katori',[[rice,130],[167747,10],[173806,10],[171016,4]])
+  add('khichdi|kichdi|khichri|dal khichdi',150,'katori',[[rice,85],['Cooked mung beans',60],[173412,5]])
+  add('roti|rotis|chapati|chapatis|chapathi|chapathis|phulka|phulkas|chapatti|chapattis',40,'piece',171844)
+  add('rice|white rice|cooked rice|cooked white rice|chawal|steamed rice|boiled rice',150,'katori',rice)
+  add('brown rice|cooked brown rice',150,'katori','Cooked brown rice')
+  add('dal|daal|lentils|masoor dal|dhal',150,'katori','Cooked lentils')
+  add('dal tadka|tadka dal',150,'katori',[[dal,135],[171016,5],[170000,10]])
+  add('toor dal|arhar dal',150,'katori',dal)
+  add('moong dal|green gram',150,'katori','Cooked mung beans')
+  add('rajma|kidney beans',150,'katori','Cooked kidney beans')
+  add('chana|chickpeas|channa',150,'katori','Cooked chickpeas')
+  for(const [names,base] of [['chole|chana masala','Cooked chickpeas'],['rajma curry','Cooked kidney beans'],['chicken curry','Roasted chicken']]){
+    add(names,150,'katori',[[base,100],['Tomato',25],[170000,20],[171016,5]])
+  }
+  add('chicken biryani|chicken biriyani',300,'plate',[[rice,175],['Roasted chicken',90],[170000,20],[173412,12],[171284,20]])
+  add('veg biryani|vegetable biryani|veg pulao',300,'plate',[[rice,200],['Carrot',40],['Cooked peas',40],[171016,10]])
+  add('egg|eggs|boiled egg|boiled eggs|anda',50,'piece','Boiled egg')
+  add('omelette|omelet',100,'piece',172185)
+  add('chicken|roasted chicken|grilled chicken|chicken breast',100,'serving','Roasted chicken')
+  add('tofu|firm tofu',100,'serving','Firm tofu')
+  add('curd|dahi|plain curd|yogurt|plain yogurt',150,'katori',171284)
+  add('milk|whole milk',240,'cup',171265)
+  add('chai|tea|milk tea|masala chai',150,'cup',[[171265,75],[169655,5]])
+  add('coffee|milk coffee|filter coffee',150,'cup',[[171265,90],[171890,55],[169655,5]])
+  add('black coffee',240,'cup',171890)
+  add('ghee',5,'tsp',173412)
+  add('sugar',4,'tsp',169655)
+  add('oil|sesame oil',5,'tsp',171016)
+  add('bread|whole wheat bread',30,'slice',172688)
+  add('oats|dry oats',40,'serving','Dry oats')
+  for(const [name,g] of Object.entries({Banana:118,Apple:180,Orange:130,Mango:200,Guava:100,Almonds:1.2,Cashews:1.6})){
+    const key=name.toLowerCase().replace(/s$/,'')
+    add(key+'|'+key+'s',g,'piece',name)
+  }
+  const words={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5,quarter:0.25}
+  const units={g:1,gm:1,gms:1,gram:1,kg:1000,ml:1,katori:150,bowl:150,tbsp:15,tablespoon:15,tsp:5,teaspoon:5,cup:240,glass:240,plate:300,piece:null,pc:null,slice:null,serving:null}
+  const normal=s=>s.toLowerCase().trim().replace(/\s+/g,' ')
+  for(const entry of n.index){
+    const key=normal(entry.label)
+    if(!rules.has(key)&&/^[a-z -]+$/.test(key))add(key,100,'serving',entry.label)
+  }
+  function parse(text){
+    const clean=normal(text.replace(/\n/g,',')).replace(/^(?:today )?(?:i )?(?:just )?(?:ate|had|have eaten|consumed)\s+/,'')
+      .replace(/[.!]+$/,'').replace(/\b(\d+) 1\/2\b/g,'$1.5').replace(/\b(\d+) 1\/4\b/g,'$1.25').replace(/(\d)½/g,'$1.5').replace(/½|1\/2/g,'0.5').replace(/¼|1\/4/g,'0.25')
+      .replace(/\b(for )?(breakfast|lunch|dinner|snack)\b\s*:?/g,'').replace(/(\d)(gms?|grams?|ml|kg|g)\b/g,'$1 $2')
+      .replace(/\s+(?=\d+(?:\.\d+)?\s+[a-z])/g,(space,i,str)=>/[a-z]$/.test(str.slice(0,i))?',':space)
+    const chunks=clean.split(/[,;+&]|\b(?:and|with|plus|along with)\b/).map(normal).filter(Boolean)
+    const parts=[],unknown=[]
+    for(const chunk of chunks){
+      const tokens=chunk.split(' ')
+      const number=Object.hasOwn(words,tokens[0])?words[tokens[0]]:/^\d+(\.\d+)?$/.test(tokens[0])?Number(tokens[0]):null
+      if(number!==null)tokens.shift()
+      if(number===0.5&&tokens[0]==='a')tokens.shift()
+      const size={small:.75,medium:1,large:1.5,mini:.4}
+      const factor=Object.hasOwn(size,tokens[0])?size[tokens.shift()]:1
+      const unit=tokens[0]?.replace(/s$/,'')
+      const explicit=Object.hasOwn(units,unit)
+      if(explicit)tokens.shift()
+      if(tokens[0]==='of')tokens.shift()
+      const key=tokens.join(' ')
+      const r=rules.get(key)
+      if(!r){unknown.push({chunk,key,prefix:chunk.slice(0,chunk.length-key.length)});continue}
+      const u=explicit?unit:r.unit
+      const count=number??(explicit?1:r.amount)
+      const mass=(u===r.unit||units[u]===null?r.grams:units[u])*count*factor
+      if(!Number.isFinite(mass)||mass<0.1||mass>5000){unknown.push({chunk,key:''});continue}
+      const items=r.items.map(([label,g])=>[label,Math.max(.1,Math.round(g*mass/r.grams*10)/10)])
+      const portion=(number===null?'Assumed ':'')+count+' '+u+(count>1&&['katori','bowl','cup','piece','slice','serving','plate'].includes(u)?'s':'')
+      parts.push({name:r.name,portion,grams:Number(mass.toFixed(1)),items,...n.nutrients(items)})
+    }
+    const items=parts.flatMap(p=>p.items)
+    return {parts,items,unknown,total:n.nutrients(items),chunks}
+  }
+  const names=[...new Set([...rules.values()].map(r=>r.name))]
+  return {parse,names}
+})()
+if(typeof module!=='undefined')module.exports=FoodText

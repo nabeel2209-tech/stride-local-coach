@@ -171,12 +171,14 @@ const Nutrition = (() => {
     function pick(role,position){
       const list=pools[role]
       if(!list.length)return null
-      if(book && ['grain','protein','vegetable'].includes(role))position+=swaps
-      const selected=list.filter(r=>r.requested)
-      if(selected.length)return selected[position%selected.length].label
-      const pins=list.filter(r=>r.pin)
-      if(pins.length && position%2===0)return pins[Math.floor(position/2)%pins.length].label
-      return list[position%list.length].label
+      // An increment of two never changes the lunch choice in a two-item pool.
+      // Use a coprime stride and a separate slot index. Preferences rank first.
+      const paired=role!=='breakfast'
+      const index=paired?Math.floor(position/2):position
+      const slot=paired?position%2:0
+      const stride=paired&&list.length%2===1?2:1
+      const at=(index*stride+slot+swaps)%list.length
+      return list[at].label
     }
     const {aerobic,extended}=work
     const size=Number(goal.portion)||1
@@ -193,7 +195,7 @@ const Nutrition = (() => {
     const nameFor=items=>items.slice(0,2).map(([label])=>title(label)).join(' + ')
     const grainGrams=(name,grams)=>foods[name].fdc===171844?(grams>=220?120:80):grams
     const portionFor=name=>Math.min(name==='Boiled egg'?150:250,Math.round(gramsFor(name)*work.protein))
-    const breakfast=pick('breakfast',offset)||pick('grain',offset)||pick('protein',offset)
+    const breakfast=pick('breakfast',offset)||pick('grain',offset*2)||pick('protein',offset*2)
     const fruit=pick('fruit',offset*2)
     const side=pick('side',offset*2)
     const snack=pick('side',offset*2+1)
@@ -213,8 +215,7 @@ const Nutrition = (() => {
       })
       book.choices.splice(0,book.choices.length,...scored.sort((a,b)=>b.score-a.score).map(x=>x.recipe))
     }
-    const breakfastIndex=book?.choices.length && work.actual && (work.aerobic||work.strength)?
-      offset%Math.min(book.choices.length,3)+swaps:rotation
+    const breakfastIndex=rotation
     const south=book?.breakfast(breakfastIndex,size)
     if(south){
       add('Breakfast',south.name,south.items)
@@ -238,7 +239,7 @@ const Nutrition = (() => {
       if(fat && parts.length)parts.push([fat,foods[fat].category===4?15:85])
       add(i?'Dinner':'Lunch',nameFor(parts),parts)
     }
-    const second=pick('fruit',offset*2+1+swaps)
+    const second=pick('fruit',offset*2+1)
     const extras=[]
     if(second)extras.push([second,150])
     if(snack)extras.push([snack,sideGrams(snack)])
@@ -254,9 +255,13 @@ const Nutrition = (() => {
     const strengthGoal=work.strength||goal.areas.some(a=>resistanceAreas.includes(a))
     const showProtein=Boolean(!estimate && goal.weight && goal.adult && strengthGoal && pools.protein.length)
     const [low,high]=references.protein.values.gramsPerKgPerDay.map(g=>Math.round(g*goal.weight))
+    // Rotate through compatible proteins before fitting portions. A small pantry
+    // keeps both meal choices. A larger one offers an additional alternative.
+    const rotatedProtein=pools.protein.length?Array.from({length:Math.min(3,pools.protein.length)},(_,i)=>
+      pick('protein',offset*2+i)):[]
     if(showProtein && (!taken.has('Lunch')||!taken.has('Dinner'))){
       // Rank only compatible portions. Never inflate portions indefinitely to reach a reference.
-      const shortlist=new Set([dishes[1].items[0]?.[0],dishes[2].items[0]?.[0],...pools.protein.filter(r=>!pools.protein[0].requested||r.requested).slice(0,18).map(r=>r.label)])
+      const shortlist=new Set([dishes[1].items[0]?.[0],dishes[2].items[0]?.[0],...(offset||swaps?rotatedProtein:pools.protein.filter(r=>!pools.protein[0].requested||r.requested).slice(0,18).map(r=>r.label))])
       const choices=[...shortlist].filter(Boolean).flatMap(name=>{
         const grams=Math.round(portionFor(name)*size)
         return [[name,grams],[name,Math.min(name==='Boiled egg'?150:250,Math.round(grams*1.3))]]
@@ -268,9 +273,10 @@ const Nutrition = (() => {
       let selected
       const available=dish=>dish.items.length?choices:[[null,0]]
       for(const a of available(lunch))for(const b of available(dinner)){
+        if(shortlist.size>1 && a[0] && a[0]===b[0])continue
         const amount=baseProtein+nutrients([a,b].filter(([name])=>name)).protein
         const gap=Math.max(0,low-amount,amount-high)
-        const score=Number(pools.protein[0].pin && ![a[0],b[0]].includes(pools.protein[0].label))*10000+gap*10+Number(a[0]===b[0])*3+Number(a[0]!==lunch.items[0]?.[0])+Number(b[0]!==dinner.items[0]?.[0])+(a[1]+b[1])/1000
+        const score=Number(!offset && pools.protein[0].pin && ![a[0],b[0]].includes(pools.protein[0].label))*10000+gap*10+Number(a[0]===b[0])*3+Number(a[0]!==lunch.items[0]?.[0])+Number(b[0]!==dinner.items[0]?.[0])+(a[1]+b[1])/1000
         if(score<best){
           selected=[a,b]
           best=score
@@ -283,9 +289,9 @@ const Nutrition = (() => {
         Object.assign(dish,nutrients(dish.items))
       }
     }
-    if(estimate)targets.fit({dishes,actual,target:estimate.target,foods,nutrients,pools,gramsFor:portionFor,size,
+    if(estimate)targets.fit({dishes,actual,target:estimate.target,foods,nutrients,pools,rotatedProtein,gramsFor:portionFor,size,
       breakfast:south?factor=>book.breakfast(breakfastIndex,factor):null})
-    if(book)for(const dish of dishes)if(dish.items.length)book.prepare(dish)
+    if(book)for(const dish of dishes)if(dish.items.length)book.prepare(dish,rotation)
     for(let i=3;i>=0;i--)if(!dishes[i].items.length)dishes.splice(i,1)
     if(!dishes.length)return {estimate,budget,actual,eaten,work,meals:[],dishes:[],refs:['food'],note:goal.onlyAvailable?'No usable foods selected. In Food settings, add foods under Foods I can buy or switch off “Use only foods I select”. Check Foods to avoid for conflicts.':'No meal ingredients available. In Food settings, check Foods to avoid and select foods you can buy.'}
     const items=dishes.flatMap(d=>d.items)
@@ -315,7 +321,8 @@ const Nutrition = (() => {
     }
     if(intake.some(item=>item.planned) && (!planned.length||intake.some(item=>item.snack)))note+=' A custom snack is hidden by your dietary settings or a logged replacement.'
     if(eaten.length)note+=' Logged meals replace suggestions. Portions are examples.'
-    return {estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
+    const limited=goal.onlyAvailable&&(book.choices.length<2||pools.protein.length<2&&pools.grain.length<2)
+    return {limited,estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
   return {activity,diary,sumMeals,slots,recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
 })()
