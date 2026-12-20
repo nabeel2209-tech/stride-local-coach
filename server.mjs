@@ -3,9 +3,10 @@ import {readFile} from 'node:fs/promises'
 import {interpret} from './model.mjs'
 
 const port = Number(process.env.PORT || 4173)
-const files = {'/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
+const files = {'/recipes.js':'recipes.js','/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
 createServer(async (req,res)=>{
   try {
+    req.url=req.url.split('?')[0]
     if(req.headers.host !== '127.0.0.1:'+port && req.headers.host !== 'localhost:'+port) {
       res.writeHead(403).end()
       return

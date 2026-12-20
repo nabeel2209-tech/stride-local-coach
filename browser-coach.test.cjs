@@ -27,3 +27,9 @@ test('semantic matching proposes a foundation for unfamiliar goals and falls bac
   const fallback=await coach.interpret(name,profile,async texts=>texts.slice(1).map(()=>0))
   assert.equal(fallback.areas[0],'general')
 })
+test('browser AI chooses a compatible South Indian recipe that drives the first menu',async()=>{
+  const settings={...profile,india:true,areas:['shoulders']}
+  const result=await coach.interpret('shoulders',settings,async texts=>texts.slice(1).map(text=>text.includes('Pesarattu')?0.9:0))
+  assert.equal(result.breakfast,'Pesarattu')
+  assert.match(Nutrition.day({...settings,aiBreakfast:result.breakfast,aiFoods:result.foods}).meals[0],/Pesarattu/)
+})

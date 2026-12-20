@@ -37,6 +37,11 @@ const BrowserCoach=(()=>{
     for(const pool of Object.values(Nutrition.candidates(goal,{area:areas[0]}))){
       groups.push(pool.slice(0,4).map(({fdc,label,pin})=>({key:'foods',id:fdc,text:label,pin})))
     }
+    if(goal.india||goal.onlyAvailable){
+      groups.push(Nutrition.recipeBook(goal).choices.map(({name,parts,score})=>({
+        key:'breakfast',id:name,pin:score>=10,text:name+' South Indian breakfast '+parts.map(([key])=>typeof key==='number'?Nutrition.india.get(key):key).join(' ')
+      })))
+    }
     const findings=[...sources].map(id=>({key:'evidence',id,text:Knowledge.references[id].finding}))
     const options=[...groups.flat(),...findings]
     const relevance=await similarity([name,...options.map(item=>item.text)])
@@ -46,7 +51,8 @@ const BrowserCoach=(()=>{
     for(const group of groups){
       if(!group.length)continue
       const winner=group.reduce((a,b)=>a.score>=b.score?a:b)
-      result[winner.key].push(winner.id)
+      if(winner.key==='breakfast')result.breakfast=winner.id
+      else result[winner.key].push(winner.id)
     }
     result.evidence=findings.sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.id)
     return result

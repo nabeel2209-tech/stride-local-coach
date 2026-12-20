@@ -91,3 +91,4 @@ li{margin:8px 0;font-size:14px}
 .filters{flex-wrap:wrap}.filters select{max-width:none}
 nav{gap:0;overflow-x:auto}nav button{padding:9px 5px;font-size:13px}
 }
+.dish .portion,.dish .cook{color:#25543c;font-weight:600;font-size:14px}.dish .cook{display:inline-block;margin-top:5px}.dish li{margin-bottom:9px;line-height:1.5}.dish .ingredient b{white-space:nowrap}

@@ -155,9 +155,9 @@ function research(ids=[]){
 }
 function foodChoices(field,selected,query=''){
   const tokens=query.trim().toLowerCase().split(/\s+/)
-  const options=query.trim()?Nutrition.index.filter(({label,food,tags})=>tags.length &&
-    tokens.every(t=>(label+' '+Nutrition.display(label)+' '+food.name+' '+food.fdc).toLowerCase().includes(t))).slice(0,60).map(e=>e.label):
-    [...Nutrition.india.keys()].map(id=>Nutrition.byId.get(id).label).concat(Knowledge.aliases).filter(label=>Nutrition.byId.get(Knowledge.foods[label].fdc).tags.length)
+  const options=query.trim()?Nutrition.index.filter(({label,food,tags})=>(tags.length||Nutrition.india.has(food.fdc)) &&
+    tokens.every(t=>(label+' '+Nutrition.display(label)+' '+food.name+' '+food.fdc).toLowerCase().includes(t))).sort((a,b)=>Number(Nutrition.india.has(b.food.fdc))-Number(Nutrition.india.has(a.food.fdc))).slice(0,60).map(e=>e.label):
+    [...Nutrition.india.keys()].map(id=>Nutrition.byId.get(id).label).concat(Knowledge.aliases).filter(label=>Nutrition.india.has(Knowledge.foods[label].fdc)||Nutrition.byId.get(Knowledge.foods[label].fdc).tags.length)
   return [...new Set([...selected,...options])].map(name=>'<label class="check"><input type="checkbox" name="'+field+'" value="'+escapeText(name)+'" '+(selected.includes(name)?'checked':'')+'>'+escapeText(Nutrition.display(name)===name?name:Nutrition.display(name)+' · '+name)+'</label>').join('')||'<p>No menu ingredients found. Try a shorter search.</p>'
 }
 document.addEventListener('input',event=>{
@@ -173,7 +173,7 @@ function foodSettings(goal){
   <label>Weight in kg · optional<input type="number" name="weight" min="30" max="300" step="0.1" value="${goal.weight||''}"></label></div>
   <label class="check"><input type="checkbox" name="adult" ${goal.adult?'checked':''}> Show muscle protein reference for healthy exercising adults</label>
   <label class="check"><input type="checkbox" name="india" ${goal.india?'checked':''}> Indian staples and my preferred foods</label>
-  <p>Includes dal, rice, roti, seasonal produce and more. Diet and exclusions still apply. Weights use USDA estimates for individual ingredients.</p>
+  <p>Select cooked white rice for meals. For idli and dosa, select dry white rice and urad dal. For upma, select rava. Diet and exclusions still apply. Weights use USDA estimates for individual ingredients.</p>
   <label class="check"><input type="checkbox" name="onlyAvailable" ${goal.onlyAvailable?'checked':''}> Use only foods I select below, even with Indian staples enabled</label>
   <p>Search by local name, English name or USDA ID. Foods to avoid stay excluded, including common variants. Check labels for allergens.</p>
   `+['prefer','exclude'].map(field=>'<details><summary>'+(field==='exclude'?'Foods to avoid · exclude':'Foods I can buy · prefer')+'</summary><input aria-label="'+(field==='exclude'?'Search foods to avoid':'Search foods I can buy')+'" type="search" data-food-filter="'+field+'" placeholder="Try rajma, dahi or roti"><div class="choices">'+foodChoices(field,goal[field]||[])+'</div></details>').join('')
@@ -186,11 +186,14 @@ function readFood(form){
 function nutritionCard(goal,food,dayIndex){
   const action='<button id="diet">Food settings ↗</button>'
   const days='<div class="heading"><button data-day="-1" '+(dayIndex<=0?'disabled':'')+'>←</button><strong>'+dateLabel(foodDay)+'</strong><button data-day="1" '+(dayIndex>=goal.weeks*7-1?'disabled':'')+'>→</button></div>'
-  const menu=food.dishes.map(d=>`<details class="dish"><summary><small>${d.label}</small><h3>${escapeText(d.name)}</h3><p>${d.kcal} kcal · ${d.protein} g protein · ${d.carbs} g carbs · ${d.fat} g fat</p></summary>
-    ${d.items.map(([name,g])=>'<div class="ingredient"><a href="https://fdc.nal.usda.gov/food-details/'+Knowledge.foods[name].fdc+'/nutrients" target="_blank" rel="noopener noreferrer">'+escapeText(name)+'</a><b>'+g+' g</b></div>').join('')}</details>`).join('')
+  const indian=goal.india||goal.onlyAvailable
+  const menu=food.dishes.map(d=>`<details class="dish"><summary><small>${d.label}</small><h3>${escapeText(d.name)}</h3>
+    ${d.portion?'<p class="portion">≈ '+escapeText(d.portion)+'</p>':''}<p>${d.kcal} kcal · ${d.protein} g protein · ${d.carbs} g carbs · ${d.fat} g fat</p>${d.steps?'<span class="cook">Ingredients & recipe</span>':''}</summary>
+    ${d.items.map(([name,g])=>'<div class="ingredient"><a href="https://fdc.nal.usda.gov/food-details/'+Knowledge.foods[name].fdc+'/nutrients" target="_blank" rel="noopener noreferrer">'+escapeText(indian?Nutrition.display(name):name)+'</a><b>'+g+' g</b></div>').join('')}
+    ${d.steps?'<ol>'+d.steps.map(step=>'<li>'+escapeText(step)+'</li>').join('')+'</ol>':''}</details>`).join('')
   const intake=(goal.intake||[]).map((item,i)=>item.date===foodDay?
     '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g'+(item.planned?' custom snack':item.snack?' in place of snack':' extra')+' <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
-  const preset=goal.india?'<p>Indian staples enabled · Edit in Food settings</p>':goal.onlyAvailable?'':'<button class="dark" id="indiaMenu">Use Indian staples</button>'
+  const preset=indian?'<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><button id="changeRecipes">Try other recipes for this day</button><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>':'<button class="dark" id="indiaMenu">Try South Indian breakfasts & Indian meals</button>'
   return card('Daily menu',days+preset+menu+'<button id="addFood">＋ Log a food</button>'+intake+'<p class="note">'+food.note+'</p>'+research(food.refs),action)
 }
 function foodSummary(food){
@@ -342,6 +345,7 @@ function newGoal(){
     data.aiExercise=draft.exercise
     data.aiExercises=draft.exercises||[]
     data.aiFoods=draft.foods||[]
+    data.aiBreakfast=draft.breakfast
     data.aiEvidence=draft.evidence||[]
     data.distance=$('baseDistance').hidden?0:Number(data.distance)
     data.grain=draft.grain
@@ -421,6 +425,12 @@ document.addEventListener('click',e=>{
     render()
   }
   if(e.target.id==='exercisePrefs')trainingSettings()
+  if(e.target.id==='changeRecipes'){
+    current().recipeSwaps??={}
+    const swaps=current().recipeSwaps
+    swaps[foodDay]=(swaps[foodDay]||0)+1
+    save()
+  }
   if(e.target.id==='indiaMenu'){
     current().india=true
     save()

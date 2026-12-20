@@ -45,7 +45,13 @@ Library searches 887 exercises, 7,793 USDA foods and 76 research summaries. Chan
 
 ### Indian staples and available foods
 
-In Nutrition, select **Use Indian staples** to rotate among common ingredients plus your preferences. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. Local names link to USDA ingredient approximations. Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
+In Nutrition, select **Try South Indian breakfasts & Indian meals** to rotate among common ingredients plus your preferences. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. Local names link to USDA ingredient approximations. Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
+
+### Measured recipes
+
+Expand a meal for weighed ingredients, cooking steps and USDA links. **Try other recipes for this day** rotates eligible choices for the displayed date. The browser model ranks compatible breakfast templates when generating a goal with Indian staples or a strict list. The planner rotates templates, combines compatible sides and recalculates nutrients as preferences change.
+
+Select cooked white rice for meals and dry white rice plus dry urad dal for idli or dosa. The batter amounts are dry equivalents per serving. For rava upma choose dry rava. Water is implicit. Extra seasonings and changes to the recipe need separate accounting. A katori here means an estimated 150 g of cooked rice, dal or curd, or 100 g of vegetables. A prepared roti is estimated at 40 g. These are app conventions and actual serving sizes vary. Grams drive calculations. Daily totals use unrounded inputs.
 
 ### How plans use the library
 

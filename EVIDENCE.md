@@ -1,3 +1,9 @@
+# Indian recipe planning
+
+OpenAI Codex (GPT-6) added ten South Indian breakfast templates, meal assembly, household measures and recipe tests. Browser MiniLM ranks eligible breakfast options during AI goal creation. Local code computes portions and estimated macros from existing USDA records, including dry rice and black gram equivalents for batter. The [Directorate of Pulses Development](https://www.dpd.gov.in/Pulses%20in%20India-Final.pdf#page=78) describes black gram and its use in idli and dosa. Portions and yields are developer estimates. Recipes were not kitchen tested.
+
+Node ran 38 passing tests. Recipe coverage includes selected-only menus, scaled amounts, vegan substitutions, AI ranking with controlled scores, rotation and measured snacks.
+
 # Nutrition availability fix
 
 OpenAI Codex (GPT-6) updated the deterministic menu builder and ingredient controls. No new model or nutrition values were added. Node ran 32 passing tests, including a 30-day rotation for three diets, a missing oil group, limited shopping lists and conflicting exclusions. See nutrition-india.test.cjs. This verifies menu construction only, without assessing nutritional adequacy.
