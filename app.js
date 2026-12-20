@@ -234,6 +234,8 @@ function render(){
   $('view').innerHTML='<div class="grid"><div class="stack">'+left[page]+'</div><div class="stack">'+right[page]+'</div></div>'
   art()
 }
+const hosted=location.protocol==='https:' || (location.protocol==='http:' && !['localhost','127.0.0.1'].includes(location.hostname))
+const generateLabel=hosted?'Generate with browser AI':'Generate with local AI'
 function newGoal(){
   const options=Object.keys(Stride.library).map(k=>'<option>'+k+'</option>').join('')
   openModal('New goal',`<form id="create">
@@ -251,7 +253,7 @@ function newGoal(){
     <label>Terrain<select name="terrain"><option value="hill">Hills available</option><option value="flat">Flat only</option></select></label></div>
     <label class="check"><input type="checkbox" name="event"> Trained runner or cyclist preparing for an event at the end of this plan</label>
     ${foodSettings({})}
-    <button type="button" id="suggest" class="dark">Generate with local AI</button>
+    <button type="button" id="suggest" class="dark">${generateLabel}</button>${hosted?'<p>First use downloads the AI model and runtime. Processing happens on this device.</p>':''}
     <p id="result" aria-live="polite"></p>
     <button type="submit" class="orange">Create my plan →</button></form>`)
   const form=$('create'),fields=form.elements
@@ -289,22 +291,26 @@ function newGoal(){
     const button=event.target
     button.disabled=true
     form.querySelector('[type=submit]').disabled=true
-    button.textContent='Checking local coach…'
+    button.textContent=hosted?'Loading browser AI and matching your goal…':'Checking local coach…'
     const profile=Object.fromEntries(['level','days','baseline','minutes','weeks','equipment','terrain','diet','priority'].map(key=>[key,fields[key].value]))
     for(const field of ['prefer','exclude'])profile[field]=new FormData(form).getAll(field)
     let result={}
     let areas=Stride.match(goal),advice='Offline match · Check the focus and your comfortable duration before continuing.'
     try{
       if(location.protocol==='file:')throw Error()
-      const response=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal,profile})})
-      if(!response.ok)throw Error()
-      result=await response.json()
+      if(hosted){
+        result=await BrowserCoach.generate(goal,profile)
+      }else{
+        const response=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal,profile})})
+        if(!response.ok)throw Error()
+        result=await response.json()
+      }
       areas=result.areas
-      advice='Local Qwen · '+(result.coverage==='foundation'?'Foundation only · ':'')+areas.join(' + ')+'. '+result.question
+      advice=(hosted?'Browser AI · MiniLM · ':'Local Qwen · ')+(result.coverage==='foundation'?'Foundation only · ':'')+areas.join(' + ')+'. '+result.question
       const picks=[...result.exercises.map(id=>Training.byId.get(id)?.name),...result.foods.map(id=>Nutrition.byId.get(id)?.label)].filter(Boolean)
       if(picks.length)advice+=' Suggested choices include '+picks.slice(0,6).join(' · ')+'.'
       advice+=' '+result.evidence.length+' research matches.'
-    }catch{/* Offline matching remains available. */}
+    }catch{if(hosted)advice='Browser AI unavailable. Using offline matching. Check the focus before continuing.'}
     if(form.isConnected && fields.name.value.trim()===goal){
       draft=result
       fields.third.value=areas[2]||''
@@ -315,7 +321,7 @@ function newGoal(){
       $('advice').textContent=advice
       $('result').textContent=advice
     }
-    button.textContent='Generate with local AI'
+    button.textContent=generateLabel
     button.disabled=false
     form.querySelector('[type=submit]').disabled=false
   }
