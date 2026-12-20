@@ -167,11 +167,76 @@ document.addEventListener('input',event=>{
   const selected=[...list.querySelectorAll('input:checked')].map(e=>e.value)
   list.innerHTML=foodChoices(field,selected,event.target.value)
 })
+function profileEditor(){
+  const goal=current()
+  const p=goal.profile||{weight:goal.weight||''}
+  const option=(id,name,value)=>'<option value="'+id+'" '+(String(value)===String(id)?'selected':'')+'>'+name+'</option>'
+  openModal('Daily targets',`<form id="targetForm">
+    <p>For ${escapeText(goal.name)}. Saved in this browser only.</p>
+    <div class="pair"><label>Age in years<input name="age" type="number" min="19" max="100" required value="${p.age||''}"></label>
+    <label>Sex for equation<select name="sex" required><option value="">Choose</option>${option('female','Female',p.sex)+option('male','Male',p.sex)}</select></label></div>
+    <p>The published equation has two sex categories. Select the one appropriate for this calculation.</p>
+    <div class="pair"><label>Height (cm)<input name="height" type="number" step="0.1" min="120" max="230" required value="${p.height||''}"></label>
+    <label>Weight (kg)<input name="weight" type="number" step="0.1" min="30" max="300" required value="${p.weight||''}"></label></div>
+    <label>Usual activity, including workouts<select required name="activity"><option value="">Choose activity</option>${Targets.activities.map((name,i)=>option(i,name+' · '+['mostly seated','some regular movement','regular sustained activity','very demanding training or work'][i],p.activity)).join('')}</select></label>
+    <label>Nutrition goal<select required name="aim"><option value="">Choose goal</option>${Object.entries(Targets.goals).map(([key,[name]])=>option(key,name,p.aim)).join('')}</select></label>
+    <label class="check"><input type="checkbox" name="eligible" required ${p.eligible?'checked':''}> I’m 19 or older, not pregnant or breastfeeding, and have no medical or eating disorder needs requiring individual dietary guidance.</label>
+    <div class="note" id="estimatePreview" aria-live="polite"></div>
+    <button type="submit" class="orange">Apply to remaining meals</button>
+    ${goal.profile?'<button type="button" id="clearProfile">Remove targets and profile</button>':''}
+    <details><summary>How Stride estimates targets</summary><p>The <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/equations-estimate-energy-requirement.html" target="_blank" rel="noopener noreferrer">adult energy equations</a> include usual activity. Individual workouts affect the menu without adding their calories twice.</p>
+    <p>Stride uses a 5% increase for gain or a 5% decrease for loss, otherwise maintenance. Protein starts at 1.4 g/kg or 1.6 g/kg for strength, gain or loss, bounded to 10–25% of calories. Fat is 30% or 25% for endurance. Carbohydrates fill the balance. These are planning assumptions within <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html" target="_blank" rel="noopener noreferrer">adult macro ranges</a>. Needs vary.</p></details>
+  </form>`)
+  const form=$('targetForm')
+  function preview(){
+    const values=Object.fromEntries(new FormData(form))
+    const profile={...values,eligible:!!values.eligible}
+    for(const key of ['age','height','weight','activity'])profile[key]=values[key]===''?null:Number(values[key])
+    const estimate=Targets.estimate(profile)
+    const ready=[...form.elements].every(field=>field.validity.valid)
+    $('estimatePreview').textContent=estimate?'Estimated maintenance '+estimate.maintenance+' kcal/day. Goal estimate · '+macroLine(estimate.target):
+      ready?'This profile falls outside Stride’s automatic planning range. Check your measurements or seek individualized advice.':'Complete the form to preview estimated daily calories and macros.'
+    form.querySelector('[type=submit]').disabled=!estimate
+    return estimate?profile:null
+  }
+  form.oninput=form.onchange=preview
+  preview()
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const profile=preview()
+    if(!profile)return
+    goal.profile=profile
+    delete goal.weight
+    delete goal.adult
+    $('modal').close()
+    save()
+  }
+  if($('clearProfile'))$('clearProfile').onclick=()=>{
+    delete goal.profile
+    $('modal').close()
+    save()
+  }
+}
+function targetPanel(food){
+  const e=food.estimate
+  if(!e)return '<div class="targetIntro"><button class="dark" id="targets">Set daily targets</button><p>Personalize calories, protein, carbs and fat for this goal.</p></div>'
+  const rows=Targets.keys.map((k,i)=>{
+    const value=food.budget[k]
+    return '<tr><td>'+['kcal','Protein (g)','Carbs (g)','Fat (g)'][i]+'</td><td>'+e.target[k]+'</td><td>'+food.actual[k]+'</td><td>'+Math.abs(value)+(value<0?' over':'')+'</td></tr>'
+  }).join('')
+  const gap=Targets.difference(e.target,food.total||food.actual)
+  const summary=Targets.keys.map((k,i)=>Math.abs(gap[k])+[' kcal',' g protein',' g carbs',' g fat'][i]+(gap[k]<0?' over':gap[k]>0?' short':' on target')).filter((_,i)=>gap[Targets.keys[i]]!==0)
+  return '<section class="targetPanel"><div class="heading"><h3>Daily targets</h3><button id="targets">Edit profile</button></div><p>'+e.title+' · maintenance ≈ '+e.maintenance+' kcal</p>'+
+    '<table class="macros"><thead><tr><th>Daily</th><th>Target</th><th>Eaten</th><th>Left</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<p>Projected with suggestions · '+(summary.join(' · ')||'On target')+'</p><p>Portions stay within practical limits. Treat these as estimates. You don’t need to skip meals to match a number.</p></section>'
+}
+
 function foodSettings(goal){
   return `<label>Meal preference<select name="diet">${['mixed','vegetarian','vegan'].map(d=>'<option '+(goal.diet===d?'selected':'')+'>'+d+'</option>').join('')}</select></label>
   <div class="pair"><label>Serving size<select name="portion">${[0.9,1,1.15,1.3].map(p=>'<option value="'+p+'" '+((goal.portion||1)===p?'selected':'')+'>'+Math.round(p*100)+'%</option>').join('')}</select></label>
-  <label>Weight in kg · optional<input type="number" name="weight" min="30" max="300" step="0.1" value="${goal.weight||''}"></label></div>
+  ${goal.profile?'<p>Weight and nutrition goal are in Edit profile.</p>':`  <label>Weight in kg · optional<input type="number" name="weight" min="30" max="300" step="0.1" value="${goal.weight||''}"></label>
   <label class="check"><input type="checkbox" name="adult" ${goal.adult?'checked':''}> Show muscle protein reference for healthy exercising adults</label>
+`}</div>
   <label class="check"><input type="checkbox" name="india" ${goal.india?'checked':''}> Indian staples and my preferred foods</label>
   <p>Select cooked white rice for meals. For idli and dosa, select dry white rice and urad dal. For upma, select rava. Diet and exclusions still apply. Weights use USDA estimates for individual ingredients.</p>
   <label class="check"><input type="checkbox" name="onlyAvailable" ${goal.onlyAvailable?'checked':''}> Use only foods I select below, even with Indian staples enabled</label>
@@ -275,7 +340,7 @@ function nutritionCard(goal,food){
   const logged=food.eaten.map(r=>'<article class="eaten"><small>✓ '+escapeText(r.slot)+'</small><h3>'+escapeText(r.name)+'</h3><p>'+macroLine(r)+'</p><button data-edit-meal="'+r.index+'">Edit</button><button data-remove-food="'+r.index+'">Remove</button></article>').join('')
   const intake=(goal.intake||[]).map((item,i)=>item.date===foodDay&&item.planned?
     '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g planned snack <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
-  const diary='<div class="dayActual"><small>Eaten · '+dateLabel(foodDay)+'</small><h3>'+macroLine(food.actual)+'</h3></div>'+logged+
+  const diary=targetPanel(food)+'<div class="dayActual"><small>Eaten · '+dateLabel(foodDay)+'</small><h3>'+macroLine(food.actual)+'</h3></div>'+logged+
     (past?'<button class="orange" id="logMeal">＋ Log a meal or extra</button>':'<p>Future menu preview</p>')
   const preset=indian?'<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><button id="changeRecipes">Try other recipes for this day</button><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>':'<button class="dark" id="indiaMenu">Try South Indian breakfasts & Indian meals</button>'
   return card('Daily menu',days+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
@@ -295,7 +360,7 @@ function foodSummary(food){
   const progress=range?'<p class="note">Protein reference '+range.join('–')+' g · '+actual.protein+' g logged. '+(actual.protein<range[0]?Math.round((range[0]-actual.protein)*10)/10+' g below the lower end.':'')+'</p>':''
   return card('Daily macros','<table class="macros"><thead><tr><th>Nutrition</th><th>Eaten</th><th>With suggestions</th></tr></thead><tbody>'+
     [['kcal','Calories'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)']].map(([k,title])=>'<tr><td>'+title+'</td><td>'+actual[k]+'</td><td>'+total[k]+'</td></tr>').join('')+
-    '</tbody></table><p>With suggestions includes the remaining meals. These are estimates, not daily targets.</p>'+progress+
+    '</tbody></table><p>With suggestions includes the remaining meals. Daily values are estimates.</p>'+progress+
     '<details><summary>Projected fiber & micronutrients</summary>'+nutrientRows(food.micros)+'<p>Shown when every ingredient has recorded values.</p></details>'+
     '<p class="note">Portions reflect the active goal. Check ingredients for allergies. Workouts alone cannot establish your energy needs.</p>')
 }
@@ -547,6 +612,7 @@ document.addEventListener('click',e=>{
     current().india=true
     save()
   }
+  if(e.target.id==='targets')return profileEditor()
   if(e.target.id==='diet'){
     openModal('Food settings','<form id="preferences">'+foodSettings(current())+'<button type="submit" class="orange">Update menu</button></form>')
     $('preferences').onsubmit=event=>{

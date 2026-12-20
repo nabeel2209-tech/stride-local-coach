@@ -1,3 +1,9 @@
+# Profile targets and remaining meals
+
+OpenAI Codex (GPT-6) implemented the eight adult DRI equation variants from Health Canada, goal assumptions and a bounded local portion optimizer. See README for sources and assumptions. MiniLM does not receive the target profile. App eligibility limits are ages 19–100, height 120–230 cm, weight 30–300 kg, BMI 18.5 to below 45, BMI at least 20 for loss, and an estimate of 1,500–5,500 kcal. These software boundaries are not clinical cutoffs.
+
+Node ran 51 passing tests. Additional cases exercise equal-energy meals with different macros, profile validation, overages, constrained pantries, diary preservation and exercise accounting. A jsdom walkthrough used a fictional profile with a 2,370 kcal maintenance estimate and a 1,000 kcal breakfast. The diary showed 1,370 kcal left and changed the lunch suggestion. Removing the profile preserved the food log. No clinical validation was performed.
+
 # Workout-aware daily nutrition and diary
 
 OpenAI Codex (GPT-6) implemented local meal logging, exercise aggregation, and deterministic macro-based reranking of eligible recipes. No new model or API is required. The serving adjustments are engineering estimates, without clinical validation. Node ran 44 passing tests including separate suggested and eaten totals, multiple completed workouts, replacements, goal dates, and portion changes. A simulated DOM walkthrough covered confirming food, weighed and manual replacements, edits, deletion, date changes and restoring local storage.

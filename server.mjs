@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {interpret} from './model.mjs'
 
 const port = Number(process.env.PORT || 4173)
-const files = {'/recipes.js':'recipes.js','/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
+const files = {'/targets.js':'targets.js','/recipes.js':'recipes.js','/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
 createServer(async (req,res)=>{
   try {
     req.url=req.url.split('?')[0]

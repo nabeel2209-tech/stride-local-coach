@@ -1,6 +1,7 @@
 const Nutrition = (() => {
   const guidance=typeof module==='undefined'?Guidance:require('./guidance.js')
   const {foods,references}=typeof module==='undefined'?Knowledge:require('./knowledge.js')
+  const targets=typeof module==='undefined'?Targets:require('./targets.js')
   const recipes=typeof module==='undefined'?IndianRecipes:require('./recipes.js')
   const byId=new Map()
   // Local names map to existing USDA records. These are ingredients, not recipe estimates.
@@ -161,6 +162,8 @@ const Nutrition = (() => {
     const pools=candidates(goal,work)
     const eaten=diary(goal,date)
     const actual=sumMeals(eaten)
+    const estimate=targets.estimate(goal.profile)
+    const budget=estimate?targets.difference(estimate.target,actual):null
     const taken=new Set(eaten.map(row=>row.slot))
     const book=goal.india||goal.onlyAvailable?recipeBook(goal,pools):null
     const swaps=goal.recipeSwaps?.[date]||0
@@ -249,7 +252,7 @@ const Nutrition = (() => {
     const gaps=missing.length?'Missing groups — '+missing.map(k=>labels[k]).join(', ')+'. ':''
 
     const strengthGoal=work.strength||goal.areas.some(a=>resistanceAreas.includes(a))
-    const showProtein=Boolean(goal.weight && goal.adult && strengthGoal && pools.protein.length)
+    const showProtein=Boolean(!estimate && goal.weight && goal.adult && strengthGoal && pools.protein.length)
     const [low,high]=references.protein.values.gramsPerKgPerDay.map(g=>Math.round(g*goal.weight))
     if(showProtein && (!taken.has('Lunch')||!taken.has('Dinner'))){
       // Rank only compatible portions. Never inflate portions indefinitely to reach a reference.
@@ -280,9 +283,11 @@ const Nutrition = (() => {
         Object.assign(dish,nutrients(dish.items))
       }
     }
+    if(estimate)targets.fit({dishes,actual,target:estimate.target,foods,nutrients,pools,gramsFor:portionFor,size,
+      breakfast:south?factor=>book.breakfast(breakfastIndex,factor):null})
     if(book)for(const dish of dishes)if(dish.items.length)book.prepare(dish)
     for(let i=3;i>=0;i--)if(!dishes[i].items.length)dishes.splice(i,1)
-    if(!dishes.length)return {actual,eaten,work,meals:[],dishes:[],refs:['food'],note:goal.onlyAvailable?'No usable foods selected. In Food settings, add foods under Foods I can buy or switch off “Use only foods I select”. Check Foods to avoid for conflicts.':'No meal ingredients available. In Food settings, check Foods to avoid and select foods you can buy.'}
+    if(!dishes.length)return {estimate,budget,actual,eaten,work,meals:[],dishes:[],refs:['food'],note:goal.onlyAvailable?'No usable foods selected. In Food settings, add foods under Foods I can buy or switch off “Use only foods I select”. Check Foods to avoid for conflicts.':'No meal ingredients available. In Food settings, check Foods to avoid and select foods you can buy.'}
     const items=dishes.flatMap(d=>d.items)
     const remaining=dishes.filter(d=>d.label!=='Already eaten')
     const total=sumMeals([...remaining,...eaten])
@@ -310,7 +315,7 @@ const Nutrition = (() => {
     }
     if(intake.some(item=>item.planned) && (!planned.length||intake.some(item=>item.snack)))note+=' A custom snack is hidden by your dietary settings or a logged replacement.'
     if(eaten.length)note+=' Logged meals replace suggestions. Portions are examples.'
-    return {work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
+    return {estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
   return {activity,diary,sumMeals,slots,recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
 })()

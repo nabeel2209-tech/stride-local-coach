@@ -106,3 +106,11 @@ nav{gap:0;overflow-x:auto}nav button{padding:9px 5px;font-size:13px}
 #foodHits{max-height:180px;overflow:auto}
 #foodHits button{text-align:left;display:block}
 .weighed label{flex:1;min-width:115px;overflow-wrap:anywhere}
+.targetIntro,.targetPanel{border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px}
+.targetIntro p,.targetPanel p+p{margin-top:8px}
+.targetPanel .heading{margin:0}
+.targetPanel .macros td:last-child{font-weight:bold}
+#targetForm .check{align-items:flex-start}
+#targetForm .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#targetForm details{margin-top:14px}
+@media(max-width:440px){.targetPanel{padding:10px}.targetPanel .macros{font-size:12px}.targetPanel .macros td,.targetPanel .macros th{padding:8px 2px}}

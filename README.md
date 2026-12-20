@@ -37,6 +37,14 @@ Replace the arguments with a source identifier and a permitted plain-text excerp
 
 Set the primary focus and any supporting work independently for each goal. For a new activity, start with a comfortable baseline. The Plan tab shows upcoming sessions. Open a session for timed blocks, exercise cues and a **Why this plan?** panel linking to relevant findings. Log actual time and effort to adjust later sessions. An event taper is available for trained runners and cyclists on blocks of at least four weeks.
 
+### Daily calorie and macro estimates
+
+Go to **Nutrition → Set daily targets**. Choose the adult equation, age, height, weight, usual activity including exercise and a nutrition goal. Preview and apply to the active goal. Use **Edit profile** to change or remove it. Profiles stay in browser storage. The current profile also applies when reviewing past dates. Eaten foods stay unchanged.
+
+The [Health Canada DRI energy equations](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/equations-estimate-energy-requirement.html) estimate maintenance for adults aged 19 and older. Stride uses maintenance for general, strength and endurance goals. The gain and loss options adjust this by +5% and −5% respectively. These are planning assumptions. Protein starts at 1.4 g/kg or 1.6 for strength, gain or loss, bounded to 10–25% of energy. Fat receives 30% or 25% for endurance. Remaining energy goes to carbohydrates. See [adult macro distribution ranges](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html). Estimates do not replace individual advice. Pregnancy, breastfeeding and medical or eating disorder needs are outside scope.
+
+The local solver subtracts that day's logged calories and macros, then compares bounded portions and eligible protein choices for uneaten dishes. Explicitly planned snacks stay fixed. Ingredient restrictions or limited remaining meals can leave a difference from target, shown in the daily panel. Workouts inform recipe and serving choices without adding exercise calories again.
+
 ### Daily nutrition and food diary
 
 Nutrition opens on today's date. Pick any date using the calendar or arrows. For the active goal, all workouts completed on that date take priority over scheduled activity. The planner adjusts staple and protein portions using workout type, minutes and effort. It also ranks eligible Indian breakfasts by estimated macros. These are bounded planning heuristics. Exact dietary needs cannot be inferred from exercise alone.
