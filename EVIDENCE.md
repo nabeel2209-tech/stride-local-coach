@@ -1,3 +1,7 @@
+# Workout-aware daily nutrition and diary
+
+OpenAI Codex (GPT-6) implemented local meal logging, exercise aggregation, and deterministic macro-based reranking of eligible recipes. No new model or API is required. The serving adjustments are engineering estimates, without clinical validation. Node ran 44 passing tests including separate suggested and eaten totals, multiple completed workouts, replacements, goal dates, and portion changes. A simulated DOM walkthrough covered confirming food, weighed and manual replacements, edits, deletion, date changes and restoring local storage.
+
 # Indian recipe planning
 
 OpenAI Codex (GPT-6) added ten South Indian breakfast templates, meal assembly, household measures and recipe tests. Browser MiniLM ranks eligible breakfast options during AI goal creation. Local code computes portions and estimated macros from existing USDA records, including dry rice and black gram equivalents for batter. The [Directorate of Pulses Development](https://www.dpd.gov.in/Pulses%20in%20India-Final.pdf#page=78) describes black gram and its use in idli and dosa. Portions and yields are developer estimates. Recipes were not kitchen tested.

@@ -108,7 +108,7 @@ function renderLibrary(){
         summary=escapeText(entry.name)+' · '+Math.round(entry.kcal*grams/100)+' kcal'
         content=nutrientRows(entry,grams/100)+'<a target="_blank" rel="noopener noreferrer" href="https://fdc.nal.usda.gov/food-details/'+entry.fdc+'/nutrients">USDA '+entry.fdc+' ↗</a>'
         if(Nutrition.allowed(Nutrition.byId.get(entry.fdc),current()))content+='<p>Use your own weighed ingredient in place of the suggested snack. Check preparation and suitability.</p><button data-intake="'+entry.fdc+'" data-planned="yes">Plan my own snack</button>'
-        content+='<p>For '+dateLabel(foodDay)+' · '+grams+' g</p><button data-intake="'+entry.fdc+'">Log as extra</button> <button data-intake="'+entry.fdc+'" data-snack="yes">Log instead of snack</button>'
+        if(foodDay<=today())content+='<p>For '+dateLabel(foodDay)+' · '+grams+' g</p><button data-intake="'+entry.fdc+'">Log as extra</button> <button data-intake="'+entry.fdc+'" data-snack="yes">Log instead of snack</button>'
       } else {
         summary=escapeText(entry.name)+' · '+escapeText(entry.equipment)+' · '+escapeText(entry.level)
         content='<p>'+escapeText(entry.primaryMuscles.join(', '))+'</p>'+instructions(entry)
@@ -183,27 +183,121 @@ function readFood(form){
   const data=new FormData(form)
   return {india:data.has('india'),onlyAvailable:data.has('onlyAvailable'),diet:data.get('diet'),portion:Number(data.get('portion')),adult:data.has('adult'),weight:Number(data.get('weight')),exclude:data.getAll('exclude'),prefer:data.getAll('prefer')}
 }
-function nutritionCard(goal,food,dayIndex){
+function macroLine(m){
+  return m.kcal+' kcal · '+m.protein+' g protein · '+m.carbs+' g carbs · '+m.fat+' g fat'
+}
+function mealEditor(slot='Extra',index=null,suggestion=null){
+  const goal=current()
+  const prior=Nutrition.diary(goal,foodDay).find(r=>r.index===index)
+  const source=prior||suggestion
+  let items=(source?.items||[]).map(pair=>pair.slice())
+  const keys=['kcal','protein','carbs','fat']
+  openModal(prior?'Edit food log':'Log what you ate',`<form id="mealEntry">
+    <p>${dateLabel(foodDay)} · Choose the meal this replaces, or Extra to keep all suggestions.</p>
+    <div class="pair"><label>Meal<select name="slot">${[...Nutrition.slots,'Extra'].map(s=>'<option '+(s===(prior?.slot||slot)?'selected':'')+'>'+s+'</option>').join('')}</select></label>
+    <label>Entry method<select id="method"><option value="foods">Ingredients</option><option value="manual">Enter macros</option></select></label></div>
+    <label>Meal name<input name="mealName" maxlength="100" placeholder="e.g. Homemade biryani" value="${escapeText(source?.name||'')}"></label>
+    <fieldset id="weighed">
+      <label>Find a food<input id="findFood" type="search" placeholder="Search rice, dal, roti or USDA ID"></label>
+      <div id="foodHits"></div><div id="weighedRows"></div>
+      <p>Adjust quantities to the amount you ate. Check cooked and dry weights.</p>
+    </fieldset>
+    <fieldset id="manualMacros"><p>Enter totals for the portion eaten, using a label or your own estimate.</p>
+      <div class="pair">${keys.map(k=>'<label>'+({kcal:'Calories (kcal)',protein:'Protein (g)',carbs:'Carbs (g)',fat:'Fat (g)'})[k]+'<input required type="number" step="0.1" min="0" max="50000" name="'+k+'" value="'+(prior?.manual?.[k]??'')+'"></label>').join('')}</div>
+    </fieldset>
+    <p class="note" id="mealPreview" aria-live="polite"></p>
+    <button class="orange" type="submit">Save eaten meal</button></form>`)
+  const form=$('mealEntry')
+  const manual=()=>$('method').value==='manual'
+  const macros=()=>Object.fromEntries(keys.map(k=>[k,Number(form.elements[k].value)]))
+  function preview(){
+    $('mealPreview').textContent=macroLine(manual()?macros():Nutrition.nutrients(items))
+    form.querySelector('[type=submit]').disabled=!manual()&&!items.length
+  }
+  function fields(){
+    $('weighed').disabled=$('weighed').hidden=manual()
+    $('manualMacros').disabled=$('manualMacros').hidden=!manual()
+    form.elements.mealName.required=manual()
+    preview()
+  }
+  function draw(){
+    $('weighedRows').innerHTML=items.map(([name,g],i)=>'<div class="weighed"><label>'+escapeText(Nutrition.display(name))+' · grams<input data-amount="'+i+'" type="number" min="0.1" max="5000" step="0.1" required value="'+g+'"></label><button type="button" data-drop="'+i+'">Remove</button></div>').join('')
+    preview()
+  }
+  $('method').value=prior?.manual?'manual':'foods'
+  $('method').onchange=fields
+  $('findFood').oninput=()=>{
+    const query=$('findFood').value.toLowerCase().trim()
+    const results=query?Nutrition.index.filter(({label,food})=>query.split(/\s+/).every(q=>(Nutrition.display(label)+' '+label+' '+food.name+' '+food.fdc).toLowerCase().includes(q)))
+      .sort((a,b)=>Number(Nutrition.india.has(b.food.fdc))-Number(Nutrition.india.has(a.food.fdc))||a.label.length-b.label.length).slice(0,25):[]
+    $('foodHits').innerHTML=results.map(({food,label})=>'<button type="button" data-pick="'+food.fdc+'">＋ '+escapeText(Nutrition.display(label))+' · '+food.kcal+' kcal / 100 g</button>').join('')||(query?'No matches. Try a shorter search or enter macros.':'')
+  }
+  form.onclick=e=>{
+    const {pick,drop}=e.target.dataset
+    if(pick){
+      items.push([Nutrition.byId.get(Number(pick)).label,100])
+      $('findFood').value=''
+      $('foodHits').innerHTML=''
+      draw()
+    }
+    if(drop!==undefined){items.splice(Number(drop),1);draw()}
+  }
+  form.oninput=e=>{
+    const i=e.target.dataset.amount
+    if(i!==undefined)items[i][1]=Number(e.target.value)
+    preview()
+  }
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const name=form.elements.mealName.value.trim()||items.map(([name])=>Nutrition.display(name)).join(' + ')
+    if(!name||(!manual()&&!items.length))return
+    const row={date:foodDay,slot:form.elements.slot.value,name,...(manual()?{manual:macros()}:{items})}
+    goal.intake??=[]
+    if(prior)goal.intake[index]=row
+    else goal.intake.push(row)
+    $('modal').close()
+    save()
+  }
+  draw()
+  fields()
+}
+
+function nutritionCard(goal,food){
   const action='<button id="diet">Food settings ↗</button>'
-  const days='<div class="heading"><button data-day="-1" '+(dayIndex<=0?'disabled':'')+'>←</button><strong>'+dateLabel(foodDay)+'</strong><button data-day="1" '+(dayIndex>=goal.weeks*7-1?'disabled':'')+'>→</button></div>'
+  const days='<div class="heading"><button aria-label="Previous day" data-day="-1">←</button><input aria-label="Food log date" id="diaryDate" type="date" value="'+foodDay+'"><button aria-label="Next day" data-day="1">→</button></div>'
   const indian=goal.india||goal.onlyAvailable
-  const menu=food.dishes.map(d=>`<details class="dish"><summary><small>${d.label}</small><h3>${escapeText(d.name)}</h3>
+  const past=foodDay<=today()
+  const menu=(food.remaining||[]).map((d,i)=>`<details class="dish"><summary><small>${d.label}</small><h3>${escapeText(d.name)}</h3>
     ${d.portion?'<p class="portion">≈ '+escapeText(d.portion)+'</p>':''}<p>${d.kcal} kcal · ${d.protein} g protein · ${d.carbs} g carbs · ${d.fat} g fat</p>${d.steps?'<span class="cook">Ingredients & recipe</span>':''}</summary>
     ${d.items.map(([name,g])=>'<div class="ingredient"><a href="https://fdc.nal.usda.gov/food-details/'+Knowledge.foods[name].fdc+'/nutrients" target="_blank" rel="noopener noreferrer">'+escapeText(indian?Nutrition.display(name):name)+'</a><b>'+g+' g</b></div>').join('')}
-    ${d.steps?'<ol>'+d.steps.map(step=>'<li>'+escapeText(step)+'</li>').join('')+'</ol>':''}</details>`).join('')
-  const intake=(goal.intake||[]).map((item,i)=>item.date===foodDay?
-    '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g'+(item.planned?' custom snack':item.snack?' in place of snack':' extra')+' <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
+    ${d.steps?'<ol>'+d.steps.map(step=>'<li>'+escapeText(step)+'</li>').join('')+'</ol>':''}</details>
+    ${past?'<div class="mealActions"><button class="dark" data-eat="'+i+'">Ate this</button><button data-adjust="'+i+'">Adjust portion</button><button data-instead="'+d.label+'">Ate something else</button></div>':''}`).join('')
+  const logged=food.eaten.map(r=>'<article class="eaten"><small>✓ '+escapeText(r.slot)+'</small><h3>'+escapeText(r.name)+'</h3><p>'+macroLine(r)+'</p><button data-edit-meal="'+r.index+'">Edit</button><button data-remove-food="'+r.index+'">Remove</button></article>').join('')
+  const intake=(goal.intake||[]).map((item,i)=>item.date===foodDay&&item.planned?
+    '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g planned snack <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
+  const diary='<div class="dayActual"><small>Eaten · '+dateLabel(foodDay)+'</small><h3>'+macroLine(food.actual)+'</h3></div>'+logged+
+    (past?'<button class="orange" id="logMeal">＋ Log a meal or extra</button>':'<p>Future menu preview</p>')
   const preset=indian?'<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><button id="changeRecipes">Try other recipes for this day</button><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>':'<button class="dark" id="indiaMenu">Try South Indian breakfasts & Indian meals</button>'
-  return card('Daily menu',days+preset+menu+'<button id="addFood">＋ Log a food</button>'+intake+'<p class="note">'+food.note+'</p>'+research(food.refs),action)
+  return card('Daily menu',days+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
+}
+function foodHistory(goal){
+  const days=[...new Set((goal.intake||[]).filter(r=>!r.planned).map(r=>r.date))].sort().reverse()
+  if(!days.length)return ''
+  return card('Food history',days.slice(0,7).map(date=>{
+    const totals=Nutrition.sumMeals(Nutrition.diary(goal,date))
+    return row(dateLabel(date),totals.kcal+' kcal',totals.protein+' g protein · '+totals.carbs+' g carbs · '+totals.fat+' g fat','<button data-history="'+date+'">View</button>')
+  }).join('')+'<p>Latest seven logged days. Use the calendar for earlier dates.</p>')
 }
 function foodSummary(food){
-  const total=food.total
-  if(!total)return card('Ingredient availability','<p>'+food.note+'</p>')
-  return card('Estimated nutrition','<div class="stat">'+total.kcal+' <span>kcal in this menu</span></div>'+
-    row('P','Protein',total.protein+' g')+row('C','Carbohydrate',total.carbs+' g')+row('F','Fat',total.fat+' g')+
-    row('✓','Fruit and vegetables',food.produce+' g · WHO reference '+Knowledge.references.food.values.produceGrams+' g')+
-    '<details><summary>Fiber & micronutrients</summary>'+nutrientRows(food.micros)+'<p>Shown when every ingredient has a recorded value.</p></details>'+
-    '<p class="note">Example portions for adults. Energy needs vary. Check ingredients for allergies and adjust portions to your needs. Tap a meal for weights and USDA data.</p>')
+  const {total,actual}=food
+  if(!total)return card('Ingredient availability','<p>'+escapeText(food.note)+'</p>')
+  const range=food.proteinRange
+  const progress=range?'<p class="note">Protein reference '+range.join('–')+' g · '+actual.protein+' g logged. '+(actual.protein<range[0]?Math.round((range[0]-actual.protein)*10)/10+' g below the lower end.':'')+'</p>':''
+  return card('Daily macros','<table class="macros"><thead><tr><th>Nutrition</th><th>Eaten</th><th>With suggestions</th></tr></thead><tbody>'+
+    [['kcal','Calories'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)']].map(([k,title])=>'<tr><td>'+title+'</td><td>'+actual[k]+'</td><td>'+total[k]+'</td></tr>').join('')+
+    '</tbody></table><p>With suggestions includes the remaining meals. These are estimates, not daily targets.</p>'+progress+
+    '<details><summary>Projected fiber & micronutrients</summary>'+nutrientRows(food.micros)+'<p>Shown when every ingredient has recorded values.</p></details>'+
+    '<p class="note">Portions reflect the active goal. Check ingredients for allergies. Workouts alone cannot establish your energy needs.</p>')
 }
 
 
@@ -225,20 +319,15 @@ function render(){
   const hero='<section class="hero"><canvas id="art" aria-hidden="true"></canvas><small>'+(next?'Up next  /  '+dateLabel(next.date):'Plan complete')+'</small><h2>'+(next?.title||'All sessions done')+'</h2><p>'+(next?next.minutes+' minutes &nbsp; · &nbsp; '+next.steps.length+' stages':'Review your progress and start a new goal.')+'</p><button class="orange" '+(next?'data-session="'+next.index+'"':'data-page="Progress"')+'>'+(next?'Start session':'See progress')+' &nbsp; →</button></section>'
   const summary=card('Goal progress','<div class="stat">'+count+' <span>/ '+plan.length+' sessions</span></div><div class="meter"><i style="width:'+100*count/plan.length+'%"></i></div><p>'+goal.logs.reduce((sum,s)=>sum+s.minutes,0)+' min logged · '+goal.days+' sessions per week</p>'+(next?'<div class="note">'+next.reason+'</div>':''),'<button data-page="Progress">Details ↗</button>')
   const schedule=card(page==='Today'?'This week':'Week '+(week+1),plan.slice(week*goal.days,(week+1)*goal.days).map(s=>row(s.done?'✓':dateLabel(s.date),s.title,s.minutes+' min · '+(s.done?s.effort:s.phase),'<button data-session="'+s.index+'">'+(s.done?'Review':'View')+' →</button>',s.done)).join(''),page==='Today'?'<button data-page="Plan">Full plan ↗</button>':'<div>'+(week?'<button data-week="-1">←</button>':'')+(week<goal.weeks-1?'<button data-week="1">→</button>':'')+'</div>')
-  if(page!=='Nutrition'|| !foodDay) {
-    const lastDate=new Date(goal.start+'T12:00:00')
-    lastDate.setDate(lastDate.getDate()+goal.weeks*7-1)
-    foodDay=[goal.start,today(),Stride.dateString(lastDate)].sort()[1]
-  }
-  const dayIndex=Math.round((new Date(foodDay+'T12:00:00')-new Date(goal.start+'T12:00:00'))/86400000)
+  if(page!=='Nutrition'||!foodDay)foodDay=today()
   const food=Stride.mealPlan(goal,foodDay)
-  const nutrition=nutritionCard(goal,food,dayIndex)
+  const nutrition=nutritionCard(goal,food)
   const log=card('Training history',goal.logs.length?goal.logs.slice().reverse().map(s=>row(dateLabel(s.completed),s.title,s.minutes+' min · '+s.effort+(s.metric!==''?' · '+s.metric+' '+s.unit:''))).join('')+'<br><button id="undo">Undo last log</button>':'<p>Complete a session to see your time, effort and performance here.</p>')
   const focus=card('Training focus',goal.areas.map(a=>row('→',Stride.library[a][0],Stride.library[a][3]+' tracked')).join('')+
     (goal.areas.length?'<button class="dark" id="exercisePrefs">Exercise preferences</button>':'')+
     research([...new Set(plan.slice(week*goal.days,(week+1)*goal.days).flatMap(s=>s.refs||[]))])+'<p class="note">Foundation plan for healthy adults. Specialized skills and event readiness need a separate assessment. Adjust around other activities and rest as needed. Stop if a movement causes pain.</p>')
   const left={Today:hero+schedule,Plan:schedule,Progress:log,Nutrition:nutrition}
-  const right={Today:summary+card('Meal idea','<h3>'+escapeText(food.meals[1]||food.meals[0]||'Check food settings')+'</h3><p class="note">'+food.note+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)}
+  const right={Today:summary+card('Meal idea','<h3>'+escapeText(food.remaining?.find(d=>d.label==='Lunch')?.name||food.meals[0]||'Review your food log')+'</h3><p class="note">' +escapeText(food.note)+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)+foodHistory(goal)}
   $('view').innerHTML='<div class="grid"><div class="stack">'+left[page]+'</div><div class="stack">'+right[page]+'</div></div>'
   art()
 }
@@ -376,22 +465,40 @@ function showSession(index){
     const guide=exercise?'<details><summary>Technique</summary>'+instructions(exercise)+'</details>':''
     return row(time+' min',title,detail)+guide
   }).join('')+'<div class="note">'+s.reason+'</div>'+research(s.refs)+(canLog?`
-    <form id="log"><div class="pair"><label>Actual minutes<input type="number" name="minutes" min="1" max="600" required value="${s.minutes}"></label>
+    <form id="log"><label>Workout date<input type="date" name="completed" value="${today()}" max="${today()}" required></label><div class="pair"><label>Actual minutes<input type="number" name="minutes" min="1" max="600" required value="${s.minutes}"></label>
     <label>Effort<select name="effort"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></label></div>
     <label>Performance · ${s.unit} (optional)<input name="metric" type="number" min="0" step="any"></label>
     <button class="orange" type="submit">Log completed session</button></form>`:'<p class="note">'+(s.done?'Logged '+dateLabel(s.completed)+' · '+s.effort:'Preview · Complete earlier sessions first.')+'</p>'))
   if(canLog)$('log').onsubmit=e=>{
     e.preventDefault()
     const data=Object.fromEntries(new FormData(e.target))
-    goal.logs.push({...s,...data,minutes:Number(data.minutes),completed:today()})
+    goal.logs.push({...s,...data,minutes:Number(data.minutes),completed:data.completed})
     $('modal').close()
     save()
   }
 }
+document.addEventListener('change',event=>{
+  if(event.target.id==='diaryDate' && event.target.value){
+    foodDay=event.target.value
+    render()
+  }
+})
 $('add').onclick=newGoal
 $('goals').onchange=e=>{state.active=Number(e.target.value);page='Today';save()}
 document.addEventListener('click',e=>{
   const {page:target,session,week:offset}=e.target.dataset
+  const {eat,adjust,instead,editMeal}=e.target.dataset
+  if(eat!==undefined||adjust!==undefined){
+    const dish=Stride.mealPlan(current(),foodDay).remaining?.[Number(eat??adjust)]
+    if(!dish||foodDay>today())return
+    if(adjust!==undefined)return mealEditor(dish.label,null,dish)
+    current().intake??=[]
+    current().intake.push({date:foodDay,slot:dish.label,name:dish.name,items:dish.items})
+    save()
+    return
+  }
+  if(editMeal!==undefined)return mealEditor('Extra',Number(editMeal))
+  if(instead||e.target.id==='logMeal')return mealEditor(instead||'Extra')
   if(e.target.dataset.intake){
     const grams=Number($('grams').value)
     const fdc=Number(e.target.dataset.intake)
@@ -418,6 +525,11 @@ document.addEventListener('click',e=>{
   if(offset){week+=Number(offset);render()}
   if(session!==undefined)showSession(Number(session))
   if(e.target.id==='undo'){current().logs.pop();save()}
+  if(e.target.dataset.history){
+    foodDay=e.target.dataset.history
+    render()
+    window.scrollTo(0,0)
+  }
   if(e.target.dataset.day){
     const date=new Date(foodDay+'T12:00:00')
     date.setDate(date.getDate()+Number(e.target.dataset.day))

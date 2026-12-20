@@ -234,7 +234,12 @@ const Stride = (() => {
     const last=goal.logs.at(-1)
     if(!day)return menu.day(goal,last||plan(goal)[0])
     const offset=Math.round((new Date(day+'T12:00:00')-new Date(goal.start+'T12:00:00'))/86400000)
-    const session=goal.logs.findLast(s=>s.completed===day)||plan(goal).find(s=>s.date===day)
+    const completed=goal.logs.filter(s=>s.completed===day)
+    const planned=completed.length?null:plan(goal).find(s=>s.date===day&&!s.done)
+    const session=completed.length?{
+      sessions:completed,minutes:completed.reduce((sum,s)=>sum+s.minutes,0),
+      title:completed.map(s=>s.title+' ('+s.minutes+' min, '+s.effort+')').join(' + '),actual:true
+    }:planned
     return menu.day(goal,session,Math.max(0,offset),day)
   }
 

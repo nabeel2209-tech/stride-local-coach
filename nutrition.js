@@ -118,8 +118,50 @@ const Nutrition = (() => {
   function recipeBook(goal,pools=candidates(goal)){
     return recipes.create({foods,byId,allowed,blocked:exclusions(goal),goal,display,pools})
   }
+  const slots=['Breakfast','Lunch','Dinner','Snack']
+  const enduranceAreas=['cycling','walking','running','hiking','rowing','swimming','soccer','basketball','badminton','tennis','sprint']
+  const resistanceAreas=['pulling','strength','core','shoulders','power','pushing','legs','arms','calves','glutes','composition','grip','posture']
+  function activity(session){
+    const sessions=session?.sessions||(session?[session]:[])
+    const cardio=sessions.filter(s=>enduranceAreas.includes(s.area))
+    const lifts=sessions.filter(s=>resistanceAreas.includes(s.area))
+    const minutes=list=>list.reduce((n,s)=>n+Number(s.minutes),0)
+    const hard=list=>list.some(s=>s.effort==='Hard')
+    const extended=minutes(cardio)>=references.fuel.values.minutes[0]
+    // Bounded serving examples. These do not estimate energy expenditure.
+    const grain=180+(cardio.length?(extended?80:40):0)+(hard(cardio)?20:0)+
+      (lifts.length&&(hard(lifts)||minutes(lifts)>=45)?30:0)
+    const protein=lifts.length?(hard(lifts)||minutes(lifts)>=45?1.2:1.1):1
+    return {aerobic:!!cardio.length,extended,grain,protein,area:cardio[0]?.area||sessions[0]?.area,
+      strength:!!lifts.length,actual:!!session?.actual,
+      reason:[cardio.length?'More carbohydrate from staples for aerobic work.':'',lifts.length?'Larger protein portions for resistance training.':''].filter(Boolean).join(' ')||'Standard portions for a lighter day.',
+      description:session?(session.actual?'Completed':'Scheduled')+' · '+session.minutes+' min · '+session.title:'No workout recorded or scheduled'}
+  }
+  function diary(goal,date){
+    const rows=[]
+    for(const [index,item] of (goal.intake||[]).entries()){
+      if(item.date!==date||item.planned)continue
+      const entry=byId.get(item.fdc)
+      const items=entry&&item.grams>0?[[entry.label,item.grams]]:item.items||[]
+      if(!items.length&&!item.manual)continue
+      rows.push({index,slot:item.slot||(item.snack?'Snack':'Extra'),name:item.name||entry?.label,
+        items,manual:item.manual,...(item.manual||nutrients(items))})
+    }
+    return rows
+  }
+  function sumMeals(rows){
+    const measured=nutrients(rows.flatMap(row=>row.items))
+    for(const key of Object.keys(measured)){
+      measured[key]=Math.round((measured[key]+rows.reduce((n,r)=>n+(r.manual?.[key]||0),0))*10)/10
+    }
+    return measured
+  }
   function day(goal,session,offset=0,date=null){
-    const pools=candidates(goal,session)
+    const work=activity(session)
+    const pools=candidates(goal,work)
+    const eaten=diary(goal,date)
+    const actual=sumMeals(eaten)
+    const taken=new Set(eaten.map(row=>row.slot))
     const book=goal.india||goal.onlyAvailable?recipeBook(goal,pools):null
     const swaps=goal.recipeSwaps?.[date]||0
     const rotation=offset+swaps
@@ -133,8 +175,7 @@ const Nutrition = (() => {
       if(pins.length && position%2===0)return pins[Math.floor(position/2)%pins.length].label
       return list[position%list.length].label
     }
-    const aerobic=['cycling','walking','running','hiking','rowing','swimming','soccer','basketball','badminton','tennis','sprint'].includes(session?.area)
-    const extended=aerobic && session.minutes>=references.fuel.values.minutes[0]
+    const {aerobic,extended}=work
     const size=Number(goal.portion)||1
     const dishes=[]
     function add(label,name,items){
@@ -144,10 +185,11 @@ const Nutrition = (() => {
     const intake=(goal.intake||[]).filter(item=>item.date===date && byId.has(item.fdc) && item.grams>0)
     const planned=intake.filter(item=>item.planned && allowed(byId.get(item.fdc),goal))
       .map(item=>[byId.get(item.fdc).label,item.grams])
-    const logged=intake.filter(item=>!item.planned).map(item=>[byId.get(item.fdc).label,item.grams])
+    const logged=eaten.flatMap(row=>row.items)
     const title=label=>book?display(label):label
     const nameFor=items=>items.slice(0,2).map(([label])=>title(label)).join(' + ')
     const grainGrams=(name,grams)=>foods[name].fdc===171844?(grams>=220?120:80):grams
+    const portionFor=name=>Math.min(name==='Boiled egg'?150:250,Math.round(gramsFor(name)*work.protein))
     const breakfast=pick('breakfast',offset)||pick('grain',offset)||pick('protein',offset)
     const fruit=pick('fruit',offset*2)
     const side=pick('side',offset*2)
@@ -158,7 +200,19 @@ const Nutrition = (() => {
       byId.get(foods[breakfast].fdc).tags.includes('protein')?gramsFor(breakfast):grainGrams(breakfast,225)])
     if(fruit)morningItems.push([fruit,150])
     if(side)morningItems.push([side,sideGrams(side)])
-    const south=book?.breakfast(rotation,size)
+    // Rerank compatible recipes after a workout. Explicit ingredient priorities stay first.
+    if(book && work.actual && (work.strength||work.aerobic)){
+      const scored=book.choices.map((recipe,i)=>{
+        const {items}=book.breakfast(i,size)
+        const macros=nutrients(items)
+        const recovery=(work.strength?macros.protein:0)+(work.aerobic?macros.carbs/4:0)
+        return {recipe,score:recipe.score*4+recovery}
+      })
+      book.choices.splice(0,book.choices.length,...scored.sort((a,b)=>b.score-a.score).map(x=>x.recipe))
+    }
+    const breakfastIndex=book?.choices.length && work.actual && (work.aerobic||work.strength)?
+      offset%Math.min(book.choices.length,3)+swaps:rotation
+    const south=book?.breakfast(breakfastIndex,size)
     if(south){
       add('Breakfast',south.name,south.items)
       Object.assign(dishes[0],{steps:south.steps,portion:south.portion})
@@ -169,8 +223,8 @@ const Nutrition = (() => {
       const veg=pick('vegetable',offset*2+i)
       const fat=pick('fat',offset*2+i)
       const parts=[]
-      if(main)parts.push([main,gramsFor(main)])
-      if(grain)parts.push([grain,grainGrams(grain,extended?260:aerobic?220:180)])
+      if(main)parts.push([main,portionFor(main)])
+      if(grain)parts.push([grain,grainGrams(grain,work.grain)])
       if(veg)parts.push([veg,180])
       if(book && main){
         if(veg!=='Tomato' && book.usable('Tomato'))parts.push(['Tomato',80])
@@ -188,70 +242,76 @@ const Nutrition = (() => {
     if(intake.some(item=>item.snack))add('Snack','Replaced by logged food',[])
     else if(planned.length)dishes.push({label:'Snack',name:'Your planned snack',items:planned,...nutrients(planned)})
     else add('Snack',nameFor(extras),extras)
-    if(logged.length)dishes.push({label:'Already eaten',name:'Logged foods',items:logged,...nutrients(logged)})
+    for(const dish of dishes)if(taken.has(dish.label))dish.items=[]
+    if(eaten.length)dishes.push({label:'Already eaten',name:'Logged foods',items:logged,...actual})
     const missing=roles.filter(role=>!pools[role].length && !(role==='breakfast'&&(breakfast||south)))
     const labels={protein:'protein (dal or chana)',grain:'staples (rice or roti)',vegetable:'vegetables',fruit:'fruit',breakfast:'breakfast foods',side:'sides (curd or nuts)',fat:'cooking oil or avocado'}
     const gaps=missing.length?'Missing groups — '+missing.map(k=>labels[k]).join(', ')+'. ':''
 
-    const strengthGoal=goal.areas.some(a=>['pulling','strength','core','shoulders','power','pushing','legs','arms','calves','glutes','composition'].includes(a))
+    const strengthGoal=work.strength||goal.areas.some(a=>resistanceAreas.includes(a))
     const showProtein=Boolean(goal.weight && goal.adult && strengthGoal && pools.protein.length)
     const [low,high]=references.protein.values.gramsPerKgPerDay.map(g=>Math.round(g*goal.weight))
-    if(showProtein){
+    if(showProtein && (!taken.has('Lunch')||!taken.has('Dinner'))){
       // Rank only compatible portions. Never inflate portions indefinitely to reach a reference.
-      const shortlist=new Set([dishes[1].items[0][0],dishes[2].items[0][0],...pools.protein.filter(r=>!pools.protein[0].requested||r.requested).slice(0,18).map(r=>r.label)])
-      const choices=[...shortlist].flatMap(name=>{
-        const grams=Math.round(gramsFor(name)*size)
+      const shortlist=new Set([dishes[1].items[0]?.[0],dishes[2].items[0]?.[0],...pools.protein.filter(r=>!pools.protein[0].requested||r.requested).slice(0,18).map(r=>r.label)])
+      const choices=[...shortlist].filter(Boolean).flatMap(name=>{
+        const grams=Math.round(portionFor(name)*size)
         return [[name,grams],[name,Math.min(name==='Boiled egg'?150:250,Math.round(grams*1.3))]]
       })
       const [morning,lunch,dinner,evening]=dishes
-      const fixed=[...logged,...morning.items,...evening.items,...lunch.items.slice(1),...dinner.items.slice(1)]
-      const baseProtein=nutrients(fixed).protein
+      const fixed=[...morning.items,...evening.items,...lunch.items.slice(1),...dinner.items.slice(1)]
+      const baseProtein=actual.protein+nutrients(fixed).protein
       let best=Infinity
       let selected
-      for(const a of choices)for(const b of choices){
-        const amount=baseProtein+nutrients([a,b]).protein
+      const available=dish=>dish.items.length?choices:[[null,0]]
+      for(const a of available(lunch))for(const b of available(dinner)){
+        const amount=baseProtein+nutrients([a,b].filter(([name])=>name)).protein
         const gap=Math.max(0,low-amount,amount-high)
-        const score=Number(pools.protein[0].pin && ![a[0],b[0]].includes(pools.protein[0].label))*10000+gap*10+Number(a[0]===b[0])*3+Number(a[0]!==lunch.items[0][0])+Number(b[0]!==dinner.items[0][0])+(a[1]+b[1])/1000
+        const score=Number(pools.protein[0].pin && ![a[0],b[0]].includes(pools.protein[0].label))*10000+gap*10+Number(a[0]===b[0])*3+Number(a[0]!==lunch.items[0]?.[0])+Number(b[0]!==dinner.items[0]?.[0])+(a[1]+b[1])/1000
         if(score<best){
           selected=[a,b]
           best=score
         }
       }
       for(const [i,dish] of [lunch,dinner].entries()){
+        if(!dish.items.length)continue
         dish.items[0]=selected[i]
         dish.name=nameFor(dish.items)
         Object.assign(dish,nutrients(dish.items))
       }
     }
-    if(book)for(const dish of dishes)book.prepare(dish)
+    if(book)for(const dish of dishes)if(dish.items.length)book.prepare(dish)
     for(let i=3;i>=0;i--)if(!dishes[i].items.length)dishes.splice(i,1)
-    if(!dishes.length)return {meals:[],dishes:[],refs:['food'],note:goal.onlyAvailable?'No usable foods selected. In Food settings, add foods under Foods I can buy or switch off “Use only foods I select”. Check Foods to avoid for conflicts.':'No meal ingredients available. In Food settings, check Foods to avoid and select foods you can buy.'}
+    if(!dishes.length)return {actual,eaten,work,meals:[],dishes:[],refs:['food'],note:goal.onlyAvailable?'No usable foods selected. In Food settings, add foods under Foods I can buy or switch off “Use only foods I select”. Check Foods to avoid for conflicts.':'No meal ingredients available. In Food settings, check Foods to avoid and select foods you can buy.'}
     const items=dishes.flatMap(d=>d.items)
-    const total=nutrients(items)
+    const remaining=dishes.filter(d=>d.label!=='Already eaten')
+    const total=sumMeals([...remaining,...eaten])
     const produce=items.reduce((sum,[name,g])=>sum+(byId.get(foods[name].fdc).tags.some(t=>['fruit','vegetable'].includes(t))?g:0),0)
     const refs=guidance.meal(goal,aerobic,strengthGoal)
-    let note=session ? session.minutes+' min · '+session.title+'. ' : 'Recovery day. '
+    let note=work.description+'. '
+    if(work.strength)note+='Resistance training increases the suggested protein portions. '
+    if(work.grain>180)note+='Staple portions reflect workout type, duration and effort. '
     if(book&&!south)note+='For a South Indian breakfast, select dry rava, or dry white rice and dry urad dal. '
     if(missing.length)note+='Partial menu. '+gaps+'Adjust Food settings to add choices. Totals cover listed foods only. '
     if(pools.grain.length && pools.protein.length)note+=extended?'Larger grain servings reflect the longer session.':aerobic?'The bowls include extra carbohydrate for aerobic work.':'Spread protein foods across meals.'
     if(refs.includes('quickRecovery'))note+=' When sessions are close together, include carbohydrate in recovery meals.'
     if(extended && session.minutes<=references.fuel.values.minutes[1]) refs.push('fuel')
     if(showProtein){
-      note+=' For healthy adults training for muscle, the sports nutrition reference at your weight is '+low+'–'+high+' g protein/day. Your example menu supplies about '+total.protein+' g.'
-      if(total.protein<low)note+=' This leaves a gap of '+(low-total.protein)+' g below the reference with these ingredients.'
+      note+=' For healthy adults training for muscle, the sports nutrition reference at your weight is '+low+'–'+high+' g protein/day. Your day including suggested meals supplies about '+total.protein+' g.'
+      if(total.protein<low)note+=' This leaves a gap of '+Number((low-total.protein).toFixed(1))+' g below the reference with these ingredients.'
       if(total.protein>high)note+=' This example exceeds the reference range.'
       refs.push('protein','plateau')
     }
     const micros={}
     for(const key of ['fiber','calcium','iron','potassium','sodium','b12']){
-      if(items.every(([name])=>foods[name][key]!=null)){
+      if(!eaten.some(r=>r.manual)&&items.every(([name])=>foods[name][key]!=null)){
         micros[key]=Math.round(items.reduce((sum,[name,g])=>sum+foods[name][key]*g/100,0)*10)/10
       }
     }
     if(intake.some(item=>item.planned) && (!planned.length||intake.some(item=>item.snack)))note+=' A custom snack is hidden by your dietary settings or a logged replacement.'
-    if(logged.length)note+=' Includes logged foods in the totals and protein comparison. Portions are examples, not an energy allowance.'
-    return {meals:dishes.map(d=>d.name),dishes,note,total,produce,refs,micros}
+    if(eaten.length)note+=' Logged meals replace suggestions. Portions are examples.'
+    return {work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
-  return {recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
+  return {activity,diary,sumMeals,slots,recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
 })()
 if(typeof module!=='undefined') module.exports=Nutrition

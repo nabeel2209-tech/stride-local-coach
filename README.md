@@ -37,7 +37,13 @@ Replace the arguments with a source identifier and a permitted plain-text excerp
 
 Set the primary focus and any supporting work independently for each goal. For a new activity, start with a comfortable baseline. The Plan tab shows upcoming sessions. Open a session for timed blocks, exercise cues and a **Why this plan?** panel linking to relevant findings. Log actual time and effort to adjust later sessions. An event taper is available for trained runners and cyclists on blocks of at least four weeks.
 
-Nutrition shows a menu for each date in the block. Change the day with the arrows and expand dishes for weights and USDA entries. Food settings control exclusions, serving size, diet and an optional protein comparison for healthy adults training for muscle. Menus recalculate after logging. The menu uses the active goal and one activity per day. When multiple sessions are logged on one date, the most recent takes precedence. Do not add menus from different goals together.
+### Daily nutrition and food diary
+
+Nutrition opens on today's date. Pick any date using the calendar or arrows. For the active goal, all workouts completed on that date take priority over scheduled activity. The planner adjusts staple and protein portions using workout type, minutes and effort. It also ranks eligible Indian breakfasts by estimated macros. These are bounded planning heuristics. Exact dietary needs cannot be inferred from exercise alone.
+
+Use **Ate this** to save a suggested dish, **Adjust portion** to edit weights, or **Ate something else** for a replacement. Search for multiple ingredients by name or USDA ID and enter edible weights in grams. Alternatively choose **Enter macros** for a whole meal with known nutrition. Each occupied meal slot removes its suggestion. Extras add to the day. Edit or remove entries in Nutrition. Eaten totals include only logged foods. The projection includes remaining suggestions. Manual entries omit micronutrient estimates. Use Food settings for the optional adult protein comparison.
+
+The diary is stored in this browser under the active goal. Keep one food log per day and avoid adding menus from different goals together.
 
 ## Library and preferences
 
@@ -59,7 +65,7 @@ Select cooked white rice for meals and dry white rice plus dry urad dal for idli
 2. The planner ranks 887 exercises using the goal, muscles, equipment, level, preferences and training focus. It separates main movements from stretches. Original drills cover gaps. Use **Plan → Exercise preferences** to change future sessions. Some advanced or partner exercises require explicit selection. Verify equipment and technique before starting.
 3. All 7,793 foods are classified by USDA category, description, preparation and nutrients. 1,785 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
 4. In local server mode, Qwen receives the highest-ranking choices and relevant findings in a second pass. Returned IDs are checked against that shortlist. The browser rechecks suitability and generates sessions, portion weights, daily totals and research links. Exercise order, rest cues, recovery, carbohydrate portions and optional protein comparisons use selected evidence and planner heuristics. Individual studies do not validate complete plans.
-5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Log a food**, choose a weight for any USDA record. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
+5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Browse food library**, choose a weight for any USDA record. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
 
 Filters use names and categories. They can miss ingredients, cross-contact or preparation details. Verify labels independently. Only select specialist exercises you can perform safely.
 
