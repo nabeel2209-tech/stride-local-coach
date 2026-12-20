@@ -2,6 +2,22 @@ const Nutrition = (() => {
   const guidance=typeof module==='undefined'?Guidance:require('./guidance.js')
   const {foods,references}=typeof module==='undefined'?Knowledge:require('./knowledge.js')
   const byId=new Map()
+  // Local names map to existing USDA records. These are ingredients, not recipe estimates.
+  const india=new Map([
+    ['Cooked lentils','Masoor dal'],['Cooked pigeon peas','Toor dal / arhar dal'],
+    ['Cooked mung beans','Moong dal'],['Cooked chickpeas','Chana / chole'],
+    ['Cooked kidney beans','Rajma'],['Cooked black-eyed peas','Lobia'],
+    ['Cooked white rice','Chawal'],['Cooked brown rice','Brown rice'],['Cooked millet','Millet'],
+    [171844,'Roti / chapati (prepared)'],[170440,'Aloo (boiled)'],[171284,'Dahi / plain curd'],
+    [173806,'Moongphali / roasted peanuts'],[171410,'Groundnut oil'],[171016,'Til / sesame oil'],
+    ['Cooked okra','Bhindi'],['Cooked cauliflower','Gobi'],['Cooked eggplant','Baingan'],
+    ['Cooked peas','Matar'],['Spinach','Palak'],['Cucumber','Kheera'],['Tomato','Tamatar'],
+    ['Carrot','Gajar'],['Cabbage','Patta gobi'],['Banana','Kela'],['Apple','Seb'],
+    ['Papaya','Papita'],['Guava','Amrood'],['Orange','Santra'],['Mango','Aam'],
+    ['Watermelon','Tarbooz'],['Pomegranate arils','Anar'],['Dry oats','Oats'],
+    ['Boiled egg','Anda'],['Roasted chicken','Chicken'],['Almonds','Badam'],['Cashews','Kaju']
+  ].map(([key,name])=>[foods[key]?.fdc??key,name]))
+  const display=label=>india.get(foods[label]?.fdc)||label
   const roles=['protein','grain','vegetable','fruit','breakfast','side','fat']
   // Classify every USDA row. A zero-role record remains available as a weighed intake.
   function classify(label,food){
@@ -12,10 +28,12 @@ const Nutrition = (() => {
     const dairy=c===1&&!/egg/.test(name)
     const diet=animal||/meat|chicken|beef|pork|fish|egg\b|lard|bacon|turkey|shellfish|gelatin|shrimp|anchov/.test(name)?'mixed':
       dairy||/milk|cream|butter|yogurt|whey|cheese|honey/.test(name)?'vegetarian':'vegan'
-    const unsuitable=/feet,|with peel|elderberr|breadfruit|plantain|orange peel|, skin,|skin only|souffle|chili with|lupins|poppy seed|taro|fiddlehead|pokeberry|unripe|marrow|tripe|gizzard|brain|industrial|lecithin|cosmetic|infant|babyfood|alcohol|formula|uncooked|dehydrated|unprepared|not prepared|powder|concentrate|seasoning|condiment|artificial|syrup|candied|in brine|pickled|raw sprouts|sprouted|wild game|organ meats|giblets|liver|kidney, cooked|lungs|brains|heart,|tongue|blood|rendered|shortening|discard|inedible/.test(name)
+    const unsuitable=/feet,|oranges, raw, with peel|elderberr|breadfruit|plantain|orange peel|, skin,|skin only|souffle|chili with|lupins|poppy seed|taro|fiddlehead|pokeberry|unripe|marrow|tripe|gizzard|brain|industrial|lecithin|cosmetic|infant|babyfood|alcohol|formula|uncooked|dehydrated|unprepared|not prepared|powder|concentrate|seasoning|condiment|artificial|syrup|candied|in brine|pickled|raw sprouts|sprouted|wild game|organ meats|giblets|liver|kidney, cooked|lungs|brains|heart,|tongue|blood|rendered|shortening|discard|inedible/.test(name)
     const cooked=/\bcooked\b|roasted|grilled|steamed|baked|broiled|boiled|poached|canned/.test(name)
     const whole=!/hot peppers|juice|nectar|peel only|flour|leaves only|jam|sauce|pie filling|\boil\b|seeds only|drink|dried|frozen|puree|chips/.test(name)
     if(!unsuitable && kcal>0 && (sodium??0)<650){
+      if(food.fdc===171844)tags.push('grain','breakfast')
+      if(food.fdc===173806)tags.push('side')
       if(animal && cooked && !/raw|breaded|fried|bones|fat only|skin only/.test(name) && protein>=14 && fat<22)tags.push('protein')
       if(c===16 && (cooked||/^tofu/.test(name)) && protein>=5 && kcal<245 && !/raw beans|flour|fried|soy sauce/.test(name))tags.push('protein')
       if(c===1 && /^(yogurt|cheese, cottage|egg, whole, cooked)/.test(name) && protein>=7 && kcal<200)tags.push('protein')
@@ -58,7 +76,9 @@ const Nutrition = (() => {
       if(!entry.tags.length||!allowed(entry,goal,blocked))continue
       const {label,food,tags}=entry
       const requested=preferred.has(label)
-      const picked=ai.has(food.fdc)
+      if(goal.onlyAvailable && !requested)continue
+      if(goal.india && !requested && !india.has(food.fdc))continue
+      const picked=ai.has(food.fdc) && !goal.india
       for(const role of tags){
         let score=(requested?500:0)+(picked?120:0)+(label===goal.grain?80:0)
         const text=food.name.toLowerCase()
@@ -75,7 +95,7 @@ const Nutrition = (() => {
         if(label.length<25)score+=3
         if(/without salt|plain|unsalted/.test(text))score+=2
         if(/added sugar|sweetened|with salt|fried/.test(text))score-=6
-        pools[role].push({label,score,pin:requested||picked,fdc:food.fdc})
+        pools[role].push({label,score,requested,pin:requested||picked,fdc:food.fdc})
       }
     }
     for(const pool of Object.values(pools))pool.sort((a,b)=>b.score-a.score||a.fdc-b.fdc)
@@ -98,6 +118,8 @@ const Nutrition = (() => {
     function pick(role,position){
       const list=pools[role]
       if(!list.length)return null
+      const selected=list.filter(r=>r.requested)
+      if(selected.length)return selected[position%selected.length].label
       const pins=list.filter(r=>r.pin)
       if(pins.length && position%2===0)return pins[Math.floor(position/2)%pins.length].label
       return list[position%list.length].label
@@ -114,36 +136,50 @@ const Nutrition = (() => {
     const planned=intake.filter(item=>item.planned && allowed(byId.get(item.fdc),goal))
       .map(item=>[byId.get(item.fdc).label,item.grams])
     const logged=intake.filter(item=>!item.planned).map(item=>[byId.get(item.fdc).label,item.grams])
-    if(roles.some(role=>!pools[role].length)){
-      return {meals:[],dishes:[],...(logged.length?{total:nutrients(logged),micros:{},produce:0}:{}),note:'No complete menu fits these exclusions. Review available ingredients in Food settings.',refs:['food']}
-    }
-    const breakfast=pick('breakfast',offset)
+    const title=label=>goal.india?display(label):label
+    const nameFor=items=>items.slice(0,2).map(([label])=>title(label)).join(' + ')
+    const grainGrams=(name,grams)=>foods[name].fdc===171844?Math.round(grams*0.45):grams
+    const breakfast=pick('breakfast',offset)||pick('grain',offset)||pick('protein',offset)
     const fruit=pick('fruit',offset*2)
     const side=pick('side',offset*2)
     const snack=pick('side',offset*2+1)
     const sideGrams=name=>foods[name].category===1?180:name==='Avocado'?90:30
-    add('Breakfast',fruit+' & '+breakfast.toLowerCase(),[[breakfast,breakfast==='Dry oats'?75:225],[fruit,150],[side,sideGrams(side)]])
+    const morningItems=[]
+    if(breakfast)morningItems.push([breakfast,breakfast==='Dry oats'?75:
+      byId.get(foods[breakfast].fdc).tags.includes('protein')?gramsFor(breakfast):grainGrams(breakfast,225)])
+    if(fruit)morningItems.push([fruit,150])
+    if(side)morningItems.push([side,sideGrams(side)])
+    add('Breakfast',nameFor(morningItems),morningItems)
     for(let i=0;i<2;i++){
       const main=pick('protein',offset*2+i)
       const grain=pick('grain',offset*2+i)
       const veg=pick('vegetable',offset*2+i)
       const fat=pick('fat',offset*2+i)
-      add(i?'Dinner':'Lunch',main+' with '+grain.toLowerCase(),[
-        [main,gramsFor(main)],[grain,extended?260:aerobic?220:180],[veg,180],[fat,foods[fat].category===4?15:85]
-      ])
+      const parts=[]
+      if(main)parts.push([main,gramsFor(main)])
+      if(grain)parts.push([grain,grainGrams(grain,extended?260:aerobic?220:180)])
+      if(veg)parts.push([veg,180])
+      if(fat && parts.length)parts.push([fat,foods[fat].category===4?15:85])
+      add(i?'Dinner':'Lunch',nameFor(parts),parts)
     }
     const second=pick('fruit',offset*2+1)
+    const extras=[]
+    if(second)extras.push([second,150])
+    if(snack)extras.push([snack,sideGrams(snack)])
     if(intake.some(item=>item.snack))add('Snack','Replaced by logged food',[])
     else if(planned.length)dishes.push({label:'Snack',name:'Your planned snack',items:planned,...nutrients(planned)})
-    else add('Snack',second+' & '+snack.toLowerCase(),[[second,150],[snack,sideGrams(snack)]])
+    else add('Snack',nameFor(extras),extras)
     if(logged.length)dishes.push({label:'Already eaten',name:'Logged foods',items:logged,...nutrients(logged)})
+    const missing=roles.filter(role=>!pools[role].length && !(role==='breakfast'&&breakfast))
+    const labels={protein:'protein (dal or chana)',grain:'staples (rice or roti)',vegetable:'vegetables',fruit:'fruit',breakfast:'breakfast foods',side:'sides (curd or nuts)',fat:'cooking oil or avocado'}
+    const gaps=missing.length?'Missing groups — '+missing.map(k=>labels[k]).join(', ')+'. ':''
 
     const strengthGoal=goal.areas.some(a=>['pulling','strength','core','shoulders','power','pushing','legs','arms','calves','glutes','composition'].includes(a))
-    const showProtein=Boolean(goal.weight && goal.adult && strengthGoal)
+    const showProtein=Boolean(goal.weight && goal.adult && strengthGoal && pools.protein.length)
     const [low,high]=references.protein.values.gramsPerKgPerDay.map(g=>Math.round(g*goal.weight))
     if(showProtein){
       // Rank only compatible portions. Never inflate portions indefinitely to reach a reference.
-      const shortlist=new Set([dishes[1].items[0][0],dishes[2].items[0][0],...pools.protein.slice(0,18).map(r=>r.label)])
+      const shortlist=new Set([dishes[1].items[0][0],dishes[2].items[0][0],...pools.protein.filter(r=>!pools.protein[0].requested||r.requested).slice(0,18).map(r=>r.label)])
       const choices=[...shortlist].flatMap(name=>{
         const grams=Math.round(gramsFor(name)*size)
         return [[name,grams],[name,Math.min(name==='Boiled egg'?150:250,Math.round(grams*1.3))]]
@@ -164,17 +200,19 @@ const Nutrition = (() => {
       }
       for(const [i,dish] of [lunch,dinner].entries()){
         dish.items[0]=selected[i]
-        dish.name=selected[i][0]+' with '+dish.items[1][0].toLowerCase()
+        dish.name=nameFor(dish.items)
         Object.assign(dish,nutrients(dish.items))
       }
     }
-    if(!dishes[3].items.length)dishes.splice(3,1)
+    for(let i=3;i>=0;i--)if(!dishes[i].items.length)dishes.splice(i,1)
+    if(!dishes.length)return {meals:[],dishes:[],refs:['food'],note:goal.onlyAvailable?'No usable foods selected. In Food settings, add foods under Foods I can buy or switch off “Use only foods I select”. Check Foods to avoid for conflicts.':'No meal ingredients available. In Food settings, check Foods to avoid and select foods you can buy.'}
     const items=dishes.flatMap(d=>d.items)
     const total=nutrients(items)
     const produce=items.reduce((sum,[name,g])=>sum+(byId.get(foods[name].fdc).tags.some(t=>['fruit','vegetable'].includes(t))?g:0),0)
     const refs=guidance.meal(goal,aerobic,strengthGoal)
     let note=session ? session.minutes+' min · '+session.title+'. ' : 'Recovery day. '
-    note+=extended?'Larger grain servings reflect the longer session.':aerobic?'The bowls include extra carbohydrate for aerobic work.':'Spread protein foods across meals.'
+    if(missing.length)note+='Partial menu. '+gaps+'Adjust Food settings to add choices. Totals cover listed foods only. '
+    if(pools.grain.length && pools.protein.length)note+=extended?'Larger grain servings reflect the longer session.':aerobic?'The bowls include extra carbohydrate for aerobic work.':'Spread protein foods across meals.'
     if(refs.includes('quickRecovery'))note+=' When sessions are close together, include carbohydrate in recovery meals.'
     if(extended && session.minutes<=references.fuel.values.minutes[1]) refs.push('fuel')
     if(showProtein){
@@ -193,6 +231,6 @@ const Nutrition = (() => {
     if(logged.length)note+=' Includes logged foods in the totals and protein comparison. Portions are examples, not an energy allowance.'
     return {meals:dishes.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
-  return {day,nutrients,byId,index,allowed,candidates,roles}
+  return {india,display,day,nutrients,byId,index,allowed,candidates,roles}
 })()
 if(typeof module!=='undefined') module.exports=Nutrition

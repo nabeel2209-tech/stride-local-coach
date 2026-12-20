@@ -1,3 +1,7 @@
+# Nutrition availability fix
+
+OpenAI Codex (GPT-6) updated the deterministic menu builder and ingredient controls. No new model or nutrition values were added. Node ran 32 passing tests, including a 30-day rotation for three diets, a missing oil group, limited shopping lists and conflicting exclusions. See nutrition-india.test.cjs. This verifies menu construction only, without assessing nutritional adequacy.
+
 # Hosted browser AI
 
 [Public app](https://nabeel2209-tech.github.io/stride-local-coach/) · [Deployment](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/50597214178)
