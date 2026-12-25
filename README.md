@@ -12,7 +12,7 @@ The model file is about 23 MB plus the runtime. Caching depends on browser setti
 
 ## Run locally
 
-Download the [v0.4.0 archive](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/tags/v0.4.0.zip), extract it, and open **index.html**. No build or account required. The sample plan is replaced when you create your first goal. Browser storage is specific to the browser and origin. File mode and server mode have separate histories.
+Download the [current source archive](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/heads/main.zip), extract it, and open **index.html**. No build or account required. The sample plan is replaced when you create your first goal. Browser storage is specific to the browser and origin. File mode and server mode have separate histories. For photo scanning, use the hosted site or serve the app over HTTP.
 
 For local AI, use Node 22+ and Ollama with the qwen2.5:7b model installed. Start Ollama if needed, then run these commands from the project directory.
 
@@ -36,6 +36,30 @@ Replace the arguments with a source identifier and a permitted plain-text excerp
 ## Using the coach
 
 Set the primary focus and any supporting work independently for each goal. For a new activity, start with a comfortable baseline. The Plan tab shows upcoming sessions. Open a session for timed blocks, exercise cues and a **Why this plan?** panel linking to relevant findings. Log actual time and effort to adjust later sessions. An event taper is available for trained runners and cyclists on blocks of at least four weeks.
+
+### Goals and movement guides
+
+Create up to three active goals. Open **Goals** to switch, archive or restore plans. Each has its own schedule, diary and progress. **Developer mode** removes the cap in this browser. Anyone using the app can turn it on. Switching it off retains the current goal and up to two others, with additional goals archived. Earlier users with more than three goals can restore extras from the archive.
+
+In a session, open **How to do it** under a movement. The Library also has stick figures and written instructions for all 887 exercises, including 123 stretches. Figures show estimated body positions with equipment omitted. Some references use one pose, a related movement or a simplified drawing. Read the steps before trying a movement. Seek qualified instruction for unfamiliar techniques.
+
+### Usual diet
+
+In **New goal** or **Nutrition → Food settings**, list one meal per line, separating dishes with commas or “with”. For example, enter the following.
+
+```text
+Idli with sambar and coconut chutney
+Rice, dal, curd, bhindi
+Roti with paneer curry
+```
+
+Review the cuisine and frequent ingredients before creating the plan. You can override the cuisine. A local dictionary recognizes dishes and ingredients. Indian profiles activate regional recipes. Mediterranean and East Asian preferences adjust ingredient ranking. Unrecognized names appear in the preview and have no effect on ranking. Repeated ingredients from the list have extra weight. The optional diary setting also counts each ingredient once per logged entry across the last 60 entries for this goal. Manual macro totals have no ingredients to learn from. Diet, exclusions and strict shopping lists take priority.
+
+### Photo estimates
+
+In **Nutrition**, use **Take photo** on a phone or **Choose photo** for an existing image. Use an overhead shot with a clear view of the dishes. The first scan downloads about 90 MB of [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) weights plus a browser runtime. Images stay in memory on this device. Only the confirmed food log is stored. If loading fails, type the meal or enter measured amounts.
+
+The scanner compares the plate and nine overlapping regions with 47 food labels, including Indian dishes. Typical servings and the number of matching regions provide a rough portion estimate. It can miss small sides, confuse similar curries or misjudge quantities. It cannot measure depth, oil or hidden ingredients. Edit the text or tap a missing side and review the totals before choosing **Log meal**. The diary then updates the remaining meals against your targets.
 
 ### Daily calorie and macro estimates
 
@@ -63,11 +87,11 @@ The diary is stored in this browser under the active goal. Keep one food log per
 
 ## Library and preferences
 
-Library searches 887 exercises, 7,793 USDA foods and 76 research summaries. Change the gram weight to calculate a serving. Nutrient totals omit fields missing for any ingredient. Two exercise entries have no instructions. Search results include advanced techniques and raw ingredients.
+Library searches 887 exercises, 7,793 USDA foods, one paneer label and 76 research summaries. Change the gram weight to calculate a serving. Nutrient totals omit fields missing for any ingredient. Search results include advanced techniques and raw ingredients.
 
 ### Indian staples and available foods
 
-In Nutrition, select **Try South Indian breakfasts & Indian meals** to rotate among common ingredients plus your preferences. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. Local names link to USDA ingredient approximations. Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
+In Nutrition, select **Try South Indian breakfasts & Indian meals** to rotate among common ingredients plus your preferences. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. The Indian pantry contains 100 entries. Local names link to USDA ingredient approximations or the [Everest paneer label](https://www.tesco.com/shop/en-GB/products/282412588). Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
 
 ### Measured recipes
 
@@ -79,7 +103,7 @@ Select cooked white rice for meals and dry white rice plus dry urad dal for idli
 
 1. In local server mode, Qwen identifies up to three training areas. Explicit activity names and user-confirmed settings take priority. Offline mode uses keywords and named exercise matching.
 2. The planner ranks 887 exercises using the goal, muscles, equipment, level, preferences and training focus. It separates main movements from stretches. Original drills cover gaps. Use **Plan → Exercise preferences** to change future sessions. Some advanced or partner exercises require explicit selection. Verify equipment and technique before starting.
-3. All 7,793 foods are classified by USDA category, description, preparation and nutrients. 1,785 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
+3. All 7,794 food entries are classified by category, description, preparation and nutrients. 1,789 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
 4. In local server mode, Qwen receives the highest-ranking choices and relevant findings in a second pass. Returned IDs are checked against that shortlist. The browser rechecks suitability and generates sessions, portion weights, daily totals and research links. Exercise order, rest cues, recovery, carbohydrate portions and optional protein comparisons use selected evidence and planner heuristics. Individual studies do not validate complete plans.
 5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Browse food library**, choose a weight for any USDA record. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
 

@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {interpret} from './model.mjs'
 
 const port = Number(process.env.PORT || 4173)
-const files = {'/food-text.js':'food-text.js','/targets.js':'targets.js','/recipes.js':'recipes.js','/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
+const files = {'/exercise-frames.js':'exercise-frames.js','/food-vectors.json':'food-vectors.json','/photo.js':'photo.js','/vision-worker.js':'vision-worker.js','/goals.js':'goals.js','/guides.js':'guides.js','/food-text.js':'food-text.js','/targets.js':'targets.js','/recipes.js':'recipes.js','/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
 createServer(async (req,res)=>{
   try {
     req.url=req.url.split('?')[0]
@@ -23,7 +23,7 @@ createServer(async (req,res)=>{
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result))
     } else if(req.method==='GET' && Object.hasOwn(files,req.url)){
       const file=files[req.url]
-      const type=file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html'
+      const type=file.endsWith('.json')?'application/json':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html'
       const content=await readFile(new URL(file,import.meta.url))
       res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(content)
     } else res.writeHead(404).end()

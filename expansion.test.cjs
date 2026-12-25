@@ -1,6 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const {references,foods}=require('./knowledge')
+const {references}=require('./knowledge')
+const {foods}=require('./nutrition')
 const Catalog=require('./catalog')
 const Training=require('./training')
 const {plan,match,mealPlan,related,library}=require('./engine')

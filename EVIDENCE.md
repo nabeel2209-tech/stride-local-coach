@@ -1,3 +1,33 @@
+# Photo diary, usual meals, goal manager and movement guides
+
+OpenAI Codex (GPT-6) implemented the local UI, meal ranking, portion heuristics, goal management, diagrams, build scripts and tests. The hosted planner continues to use MiniLM for semantic ranking. Ingredient frequencies, restrictions and macro calculations run locally.
+
+## Photo recognition
+
+Transformers.js 2.17.2 runs quantized [CLIP ViT-B/32](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523) in a browser worker. The checked-in index holds 47 food prompt embeddings and a non-food prompt. Cosine similarity on a full frame and nine crops suggests dishes. Region counts and typical portions give editable serving guesses. The thresholds are heuristics. There is no calibrated accuracy, depth measurement or reliable ingredient detection. No model weights or meal images are bundled.
+
+One smoke test used a resized and cropped copy of [Idly Chutney Sambar by Sarathprabhavu](https://commons.wikimedia.org/wiki/File:Idly_Chutney_Sambar.jpg) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Node ran the worker code with a JPEG decoder, a local copy of the same browser runtime and a worker shim. Idli was the top full-image match and won seven of nine regions, yielding an estimated three pieces. Sambar and chutney were optional sides. This single example cannot establish recognition accuracy or verify portions. The phone camera itself was not tested.
+
+Rebuild the index with Node 22+ and a local copy of [the browser runtime](https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js) saved as transformers.mjs. Run the following from the repository root. Model files download on demand.
+
+```sh
+node tools/build-food-index.mjs /path/to/transformers.mjs
+```
+
+## Movement guide production
+
+The offline extraction uses [MoveNet SinglePose Thunder](https://huggingface.co/Xenova/movenet-singlepose-thunder/resolve/38296077a99667cdad67af5096ce7eeb9b327453/onnx/model.onnx) and the [Free Exercise DB archive](https://codeload.github.com/yuhonas/free-exercise-db/zip/40ffb4040e8a7cc3f54d9f2b112ee24ad2a150f0). Python with ONNX Runtime 1.19.2, Pillow 11.3.0 and NumPy 2.0.2 produced 1,729 usable frames for 870 exercises. The rest use related or hand-authored poses. Free Exercise DB provides 885 sets of steps. Stride supplies instructions for Iron Cross, Side Jackknife and additional session drills. Estimated landmarks may be incorrect or obscured. Diagrams have no equipment or load information and have not been professionally reviewed.
+
+```sh
+python3 tools/build-frames.py /path/to/movenet.onnx /path/to/free-exercise-db.zip
+```
+
+## Verification
+
+Run `node --test` for 63 tests. Cases include all 887 guide outputs, 47 food label conversions, synthetic region scores, user exclusions, repeated ingredients, the archive and the developer toggle. Nutrition retains the 7,793 USDA entries and adds [Everest paneer](https://www.tesco.com/shop/en-GB/products/282412588) as a product-specific example. Recipes and portions vary.
+
+A simulated DOM walkthrough created four fictional plans, switched goals, toggled developer mode, archived and restored goals, and opened session diagrams. The photo UI replayed the worker scores described above. Adding sambar and coconut chutney yielded a 507 kcal estimate with 15 g protein, 81 g carbohydrates and 14 g fat. Confirming breakfast left 1,863 kcal against a fictional 2,370 kcal target and changed the lunch suggestion.
+
 # Meal descriptions and menu rotation
 
 OpenAI Codex (GPT-6) added local portion parsing, ingredient-based nutrient estimates, optional MiniLM suggestions for unknown text, and rotation across compatible recipes. The model ranks candidates only. Weights and nutrition use local calculations. Recipes and serving defaults are estimates.

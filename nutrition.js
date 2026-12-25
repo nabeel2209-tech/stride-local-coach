@@ -1,12 +1,31 @@
 const Nutrition = (() => {
   const guidance=typeof module==='undefined'?Guidance:require('./guidance.js')
-  const {foods,references}=typeof module==='undefined'?Knowledge:require('./knowledge.js')
+  const {foods:usda,references}=typeof module==='undefined'?Knowledge:require('./knowledge.js')
   const targets=typeof module==='undefined'?Targets:require('./targets.js')
   const recipes=typeof module==='undefined'?IndianRecipes:require('./recipes.js')
+  // Product label outside the USDA snapshot. Negative IDs are local to Stride.
+  const foods={...usda}
+  foods.Paneer={name:'Paneer (Everest whole milk)',fdc:-1,category:1,kcal:347,protein:20.9,carbs:4.1,fat:27.7,
+    source:'https://www.tesco.com/shop/en-GB/products/282412588'}
   const byId=new Map()
   // Local names map to existing USDA records. These are ingredients, not recipe estimates.
   const india=new Map([
     ...recipes.pantry,
+    ['Paneer','Paneer · whole milk'],[174288,'Besan / gram flour'],[168893,'Atta / whole wheat flour'],
+    [168943,'Jowar flour'],[169697,'Makka / maize meal'],[171845,'Naan'],[169714,'Rice flour'],
+    [169999,'Sweet corn'],[168449,'Kaddu / pumpkin'],[169146,'Beetroot'],[168532,'Drumstick pods'],
+    [168394,'Karela / bitter gourd'],[168415,'Turai / ridge gourd'],[169233,'Lauki / bottle gourd'],
+    [168452,'Mooli / radish'],[169257,'Sarson / mustard greens'],[169211,'Bamboo shoots'],
+    [170005,'Spring onion'],[169230,'Lehsun / garlic'],[170497,'Hari mirch'],[170922,'Dhania seeds'],
+    [171324,'Methi seeds'],[170931,'Black pepper'],[171319,'Chili powder'],[173474,'Pudina / mint'],
+    [170172,'Coconut milk'],[170174,'Coconut water'],[167763,'Imli / tamarind'],[171314,'Ghee'],
+    [170150,'Til seeds'],[171017,'Sunflower oil'],[168191,'Khajur / dates'],[171265,'Whole milk'],
+    [172427,'Cooked urad'],[172688,'Wheat bread'],[172185,'Omelette'],[168928,'Cooked pasta'],
+    ['Firm tofu','Tofu'],['Cooked soybeans','Soybeans'],['Cooked green beans','French beans'],
+    ['Cooked mushrooms','Mushrooms'],['Green bell pepper','Capsicum'],['Baked sweet potato','Shakarkandi'],
+    ['Cooked barley','Jau / barley'],['Cooked quinoa','Quinoa'],['Greek yogurt','Greek yogurt'],
+    ['Pistachios','Pista'],['Walnuts','Akhrot'],['Pumpkin seeds','Pumpkin seeds'],
+    ['Pear','Nashpati'],['Strawberries','Strawberries'],['Grapes','Grapes / angoor'],
     ['Cooked lentils','Masoor dal'],['Cooked pigeon peas','Toor dal / arhar dal'],
     ['Cooked mung beans','Moong dal'],['Cooked chickpeas','Chana / chole'],
     ['Cooked kidney beans','Rajma'],['Cooked black-eyed peas','Lobia'],
@@ -29,12 +48,14 @@ const Nutrition = (() => {
     const tags=[]
     const animal=[5,7,10,13,15,17].includes(c)
     const dairy=c===1&&!/egg/.test(name)
-    const diet=food.fdc===170169?'vegan':animal||/meat|chicken|beef|pork|fish|egg\b|lard|bacon|turkey|shellfish|gelatin|shrimp|anchov/.test(name)?'mixed':
+    const diet=[170169,170172].includes(food.fdc)?'vegan':animal||/meat|chicken|beef|pork|fish|egg\b|lard|bacon|turkey|shellfish|gelatin|shrimp|anchov/.test(name)?'mixed':
       dairy||/milk|cream|butter|yogurt|whey|cheese|honey/.test(name)?'vegetarian':'vegan'
     const unsuitable=/feet,|oranges, raw, with peel|elderberr|breadfruit|plantain|orange peel|, skin,|skin only|souffle|chili with|lupins|poppy seed|taro|fiddlehead|pokeberry|unripe|marrow|tripe|gizzard|brain|industrial|lecithin|cosmetic|infant|babyfood|alcohol|formula|uncooked|dehydrated|unprepared|not prepared|powder|concentrate|seasoning|condiment|artificial|syrup|candied|in brine|pickled|raw sprouts|sprouted|wild game|organ meats|giblets|liver|kidney, cooked|lungs|brains|heart,|tongue|blood|rendered|shortening|discard|inedible/.test(name)
     const cooked=/\bcooked\b|roasted|grilled|steamed|baked|broiled|boiled|poached|canned/.test(name)
     const whole=!/hot peppers|juice|nectar|peel only|flour|leaves only|jam|sauce|pie filling|\boil\b|seeds only|drink|dried|frozen|puree|chips/.test(name)
     if(!unsuitable && kcal>0 && (sodium??0)<650){
+      if(food.fdc===-1||food.fdc===172185)tags.push('protein')
+      if(food.fdc===171845||food.fdc===172688)tags.push('grain')
       if(food.fdc===171844)tags.push('grain','breakfast')
       if(food.fdc===173806)tags.push('side')
       if(animal && cooked && !/raw|breaded|fried|bones|fat only|skin only/.test(name) && protein>=14 && fat<22)tags.push('protein')
@@ -44,6 +65,7 @@ const Nutrition = (() => {
       if(c===11 && cooked && /potato|yam,|plantain|corn, sweet/.test(name) && carbs>=12 && kcal<185)tags.push('grain')
       if(c===11 && whole && carbs<18 && (cooked||/^(tomatoes|spinach|cucumber|lettuce|carrots|peppers, sweet|cabbage|radishes|celery|arugula|kale|cauliflower|broccoli)/.test(name)) &&
          !/garlic|pepper, hot|hot chili|jalapeno|hot chile|seaweed|shallot|chives|ginger|horseradish|hot green|onions|peppers, hot/.test(name))tags.push('vegetable')
+      if(food.fdc===168191)tags.push('side')
       if(c===9 && whole && /raw|canned/.test(name) && carbs>5 && kcal<125 && !/lemon|lime|rhubarb|olive|avocado|cranberr|zest/.test(name))tags.push('fruit')
       if((c===20 && cooked && kcal<200 && !/pasta|flour|, dry/.test(name) && /oats|millet|quinoa|amaranth|buckwheat|rice, brown/.test(name))||label==='Dry oats'||(c===8 && /cooked with water/.test(name)))tags.push('breakfast')
       if((c===12 && fat>20 && !/brazil|butter|paste|oil|flour|acorn|ginkgo|cottonseed|pili|coconut milk/.test(name))||/^yogurt/.test(name)||label==='Avocado')tags.push('side')
@@ -68,10 +90,31 @@ const Nutrition = (() => {
     if(goal.diet==='vegetarian')return entry.diet!=='mixed'
     return true
   }
+  function habits(goal){
+    const counts=new Map()
+    const record=(labels,weight=1)=>{
+      for(const name of new Set(labels))if(foods[name])counts.set(name,(counts.get(name)||0)+weight)
+    }
+    for(const label of goal.regularFoods||[])record([label],2)
+    if(goal.learnDiet!==false){
+      for(const row of (goal.intake||[]).filter(r=>!r.planned).slice(-60)){
+        if(row.items)record(row.items.map(pair=>pair[0]))
+        else if(byId.has(row.fdc))record([byId.get(row.fdc).label])
+      }
+    }
+    return counts
+  }
   function candidates(goal,session){
     const pools=Object.fromEntries(roles.map(key=>[key,[]]))
     const blocked=exclusions(goal)
     const preferred=new Set(goal.prefer)
+    const counts=habits(goal)
+    const style={
+      south:/Chawal|Toor|Moong|Urad|Coconut|Dahi|Tomato|Til |Millet|Drumstick/i,
+      north:/Roti|Paneer|Rajma|Chana|Naan|Aloo|Palak|Masoor|Dahi/i,
+      mediterranean:/olive|Greek yogurt|Chickpeas|salmon|cucumber|tomato|lentils|bulgur|almond|walnut/i,
+      east:/rice|tofu|soybeans|sesame|cabbage|mushrooms|fish|ginger|noodles/i
+    }[goal.cuisine]
     const ai=new Set(goal.aiFoods)
     const terms=(goal.name||'').toLowerCase().split(/[^a-z]+/).filter(t=>t.length>3)
     const endurance=['cycling','walking','running','hiking','rowing','swimming','soccer','basketball','badminton','tennis','sprint'].includes(session?.area)
@@ -84,6 +127,8 @@ const Nutrition = (() => {
       const picked=ai.has(food.fdc)
       for(const role of tags){
         let score=(requested?500:0)+(picked?120:0)+(label===goal.grain?80:0)
+        score+=Math.min(8,counts.get(label)||0)*45
+        if(style?.test(display(label)))score+=35
         const text=food.name.toLowerCase()
         score+=terms.filter(t=>text.includes(t)).length*20
         score+=Math.min(4,food.fiber||0)-Math.min(6,(food.sodium||0)/100)
@@ -106,6 +151,7 @@ const Nutrition = (() => {
   }
   function gramsFor(name){
     const food=foods[name]
+    if(name==='Paneer')return 80
     if(name==='Boiled egg')return 100
     return Math.max(90,Math.min(200,Math.round(24000/food.kcal/5)*5))
   }
@@ -117,7 +163,7 @@ const Nutrition = (() => {
     return Object.fromEntries(Object.entries(total).map(([k,v])=>[k,Math.round(v)]))
   }
   function recipeBook(goal,pools=candidates(goal)){
-    return recipes.create({foods,byId,allowed,blocked:exclusions(goal),goal,display,pools})
+    return recipes.create({foods,byId,allowed,blocked:exclusions(goal),goal,display,pools,counts:habits(goal)})
   }
   const slots=['Breakfast','Lunch','Dinner','Snack']
   const enduranceAreas=['cycling','walking','running','hiking','rowing','swimming','soccer','basketball','badminton','tennis','sprint']
@@ -166,6 +212,7 @@ const Nutrition = (() => {
     const budget=estimate?targets.difference(estimate.target,actual):null
     const taken=new Set(eaten.map(row=>row.slot))
     const book=goal.india||goal.onlyAvailable?recipeBook(goal,pools):null
+    const familiarFoods=habits(goal)
     const swaps=goal.recipeSwaps?.[date]||0
     const rotation=offset+swaps
     function pick(role,position){
@@ -177,7 +224,9 @@ const Nutrition = (() => {
       const index=paired?Math.floor(position/2):position
       const slot=paired?position%2:0
       const stride=paired&&list.length%2===1?2:1
-      const at=(index*stride+slot+swaps)%list.length
+      const familiar=list.filter(e=>e.requested||familiarFoods.has(e.label))
+      const length=familiar.length&&index%3!==2?Math.min(list.length,Math.max(familiar.length,paired?3:2)):list.length
+      const at=(index*(length===list.length?stride:1)+slot+swaps)%length
       return list[at].label
     }
     const {aerobic,extended}=work
@@ -232,7 +281,12 @@ const Nutrition = (() => {
       if(veg)parts.push([veg,180])
       if(book && main){
         if(veg!=='Tomato' && book.usable('Tomato'))parts.push(['Tomato',80])
-        for(const [id,g] of [[170000,35],[170923,1],[172231,1],[169231,4]]){
+        const seasoning=[[170000,35],[170923,1],[172231,1],[169231,4]]
+        for(const pair of [[169230,4],[170497,2],[170922,1],[171324,1],[170931,1],[171319,1]]){
+          const label=book.label(pair[0])
+          if(familiarFoods.has(label)||goal.prefer?.includes(label))seasoning.push(pair)
+        }
+        for(const [id,g] of seasoning){
           if(book.usable(id))parts.push([book.label(id),g])
         }
       }
@@ -324,6 +378,6 @@ const Nutrition = (() => {
     const limited=goal.onlyAvailable&&(book.choices.length<2||pools.protein.length<2&&pools.grain.length<2)
     return {limited,estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
-  return {activity,diary,sumMeals,slots,recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
+  return {foods,habits,activity,diary,sumMeals,slots,recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
 })()
 if(typeof module!=='undefined') module.exports=Nutrition

@@ -22,7 +22,7 @@ const IndianRecipes=(()=>{
     ['Millet pongal',[['Cooked millet',180],[moong,120]],'2 katoris',['Simmer cooked millet and moong with enough water to loosen.','Mash gently and stir until the grains form a soft porridge.']]
   ]
   const simple=['Idli','Plain dosa','Pesarattu','Onion uttapam']
-  function create({foods,byId,allowed,blocked,goal,display,pools}){
+  function create({foods,byId,allowed,blocked,goal,display,pools,counts}){
     const label=key=>typeof key==='number'?byId.get(key).label:key
     const preferred=new Set(goal.prefer)
     const usable=key=>{
@@ -30,8 +30,22 @@ const IndianRecipes=(()=>{
       return (!goal.onlyAvailable||preferred.has(name)) && allowed(byId.get(foods[name].fdc),goal,blocked)
     }
     const oil=pools.fat.find(x=>foods[x.label].category===4)?.label
-    const choices=breakfasts.filter(([,parts])=>parts.every(([key])=>usable(key))).map(([name,parts,yieldText,steps])=>{
-      const score=parts.filter(([key])=>preferred.has(label(key))).length*10+
+    const options=breakfasts.slice()
+    if(goal.cuisine==='north'||goal.regularFoods?.length){
+      options.push(['Besan chilla',[[174288,75],[170000,30]],'2 chillas',['Whisk gram flour with water into a smooth batter. Fold in finely chopped onion.','Spread thin rounds on a hot nonstick pan. Cook on both sides until set and browned.']],
+        ['Paneer roti roll',[[171844,80],['Paneer',70]],'2 rolls',['Warm the rotis. Crumble and heat the paneer in a nonstick pan.','Divide the hot paneer between the rotis and roll tightly.']])
+    }
+    if(goal.cuisine==='north'){
+      options.push(
+        ['Aloo paratha',[[168893,65],[170440,100]],'2 parathas',['Knead the atta with water, rest briefly and divide in two. Mash the boiled potato and split between flattened dough rounds.','Seal the edges, roll gently and cook both sides on a hot tawa until browned and cooked through.']],
+        ['Chana roti roll',[[171844,80],['Cooked chickpeas',100],['Cucumber',50]],'2 rolls',['Warm the cooked chana and mash lightly. Thinly slice the cucumber.','Warm the rotis, fill with the chana and cucumber and roll tightly.']],
+        ['Moong chilla',[[174256,80],[170000,30]],'2 chillas',['Soak green moong until soft. Drain, blend with a little water and stir in minced onion.','Spread two thin rounds on a hot nonstick pan and cook both sides until fully set.']],
+        ['Dahi with banana and oats',[['Dry oats',50],[171284,150],['Banana',100]],'2 katoris',['Cook the oats with water until soft and let cool.','Fold in the curd and top with sliced banana.']])
+    }
+    const choices=options.filter(([,parts])=>parts.every(([key])=>usable(key))).map(([name,parts,yieldText,steps])=>{
+      const score=(goal.cuisine==='north'&&/roll|chilla|paratha|Dahi/.test(name)?14:0)+
+        (goal.regularDishes||[]).filter(d=>name.toLowerCase().includes(d)).length*16+
+        parts.reduce((sum,[key])=>sum+Math.min(6,counts.get(label(key))||0),0)+parts.filter(([key])=>preferred.has(label(key))).length*10+
         Number(goal.aiBreakfast===name)*3+Number(parts.some(([key])=>goal.aiFoods?.includes(foods[label(key)].fdc)))
       return {name,parts,yieldText,steps,score}
     }).sort((a,b)=>b.score-a.score)
@@ -60,7 +74,8 @@ const IndianRecipes=(()=>{
           add(oil,5)
           steps.splice(1,0,'Use the measured oil to lightly grease the tawa between batches.')
         }
-        const chutney=[170169,173806].filter(usable).sort((a,b)=>Number(preferred.has(label(b)))-Number(preferred.has(label(a))))[0]
+        const affinity=id=>Number(preferred.has(label(id)))*100+(counts.get(label(id))||0)
+        const chutney=[170169,173806].filter(usable).sort((a,b)=>affinity(b)-affinity(a))[0]
         if(chutney){
           const ingredient=chutney===170169?'coconut':'roasted peanut'
           name+=' with '+ingredient+' chutney'
@@ -70,7 +85,7 @@ const IndianRecipes=(()=>{
         }
       }else{
         const seasoning=[[170923,1],[169231,4]].filter(([id])=>usable(id))
-        if(oil || seasoning.length){
+        if(name!=='Dahi with banana and oats' && (oil || seasoning.length)){
           if(oil)add(oil,5)
           seasoning.forEach(([id,g])=>add(id,g))
           const aromatics=seasoning.map(([id])=>display(label(id))).join(' and ')
@@ -96,6 +111,7 @@ const IndianRecipes=(()=>{
       if(id===171844)return amount(g,40)+' rotis'
       if(foods[key].category===4)return amount(g,5)+' tsp oil'
       if(key==='Boiled egg')return amount(g,50)+' eggs'
+      if(key==='Paneer')return g+' g paneer'
       if(key==='Roasted chicken')return g+' g chicken'
       if(tags.includes('grain')||tags.includes('protein')||id===171284||tags.includes('vegetable')){
         const count=amount(g,tags.includes('vegetable')?100:150)
@@ -117,10 +133,10 @@ const IndianRecipes=(()=>{
           if(fruit&&side)steps.push('Add the measured side just before serving.')
         }
       }else{
-        const seasonings=dish.items.filter(([key])=>[170000,170923,172231,169231].includes(foods[key].fdc))
+        const seasonings=dish.items.filter(([key])=>[170000,170923,172231,169231,169230,170497,170922,171324,170931,171319].includes(foods[key].fdc))
         const oil=dish.items.some(([key])=>foods[key].category===4)
         const rotis=grain && foods[grain].fdc===171844
-        const curry={'Cooked kidney beans':'Rajma curry','Cooked chickpeas':'Chana masala','Cooked lentils':'Masoor dal',
+        const curry={'Paneer':'Paneer masala','Cooked kidney beans':'Rajma curry','Cooked chickpeas':'Chana masala','Cooked lentils':'Masoor dal',
           'Cooked mung beans':'Moong dal','Cooked pigeon peas':'Toor dal','Cooked black-eyed peas':'Lobia curry',
           'Boiled egg':'Anda curry','Roasted chicken':'Chicken masala'}
         const tomato=dish.items.some(([key])=>key==='Tomato')
@@ -130,7 +146,7 @@ const IndianRecipes=(()=>{
         dish.name=combine?curry[protein]+' khichdi':[protein && (curry[protein]||display(protein)),grain&&display(grain)].filter(Boolean).join(' with ')
         if(palak&&!combine)dish.name='Dal palak'+(grain?' with '+display(grain):'')
         if(veg && !palak && !(protein && veg==='Tomato'))dish.name+=(dish.name?' + ':'')+display(veg)+(veg==='Cucumber'?' salad':' sabzi')
-        if(seasonings.length)steps.push('Finely chop any onion or ginger. Soften '+seasonings.map(([key])=>display(key)).join(', ')+(oil?' in the measured oil':' with a splash of water')+' over medium heat until fragrant.')
+        if(seasonings.length)steps.push('Finely chop any onion, ginger, garlic or green chilli. Soften '+seasonings.map(([key])=>display(key)).join(', ')+(oil?' in the measured oil':' with a splash of water')+' over medium heat until fragrant.')
         else if(oil)steps.push('Warm the measured oil in a pan over medium heat.')
         if(tomato)steps.push('Dice the tomato and cook down until pulpy. Press with a spoon to form the base of the sauce.')
         if(palak)steps.push('Rinse and chop the spinach. Stir it into the pan and cook until wilted.')

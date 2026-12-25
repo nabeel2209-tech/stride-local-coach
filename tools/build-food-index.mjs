@@ -1,0 +1,23 @@
+// Use the same browser runtime as vision-worker.js. See EVIDENCE.md.
+import fs from 'node:fs'
+import {pathToFileURL} from 'node:url'
+const runtime=pathToFileURL(process.argv[2])
+
+globalThis.self=globalThis
+globalThis.location=new URL('https://nabeel2209-tech.github.io/stride-local-coach/')
+globalThis.process=undefined
+const {env,CLIPTextModelWithProjection,AutoTokenizer}=await import(runtime)
+env.allowLocalModels=false
+env.backends.onnx.wasm.numThreads=1
+const key='Xenova/clip-vit-base-patch32',opts={revision:'6b7c523703ae26e39be4b03774966f8571c7f523'}
+const tokenizer=await AutoTokenizer.from_pretrained(key,opts)
+const model=await CLIPTextModelWithProjection.from_pretrained(key,opts)
+const labels=JSON.parse(fs.readFileSync(new URL('./food-prompts.json',import.meta.url)))
+const vectors=[]
+for(let i=0;i<labels.length;i+=8){
+ const texts=labels.slice(i,i+8).map(([,desc])=>'a photo of '+desc+' served on a plate')
+ const {text_embeds}=await model(tokenizer(texts,{padding:true,truncation:true}))
+ vectors.push(...text_embeds.tolist())
+}
+console.log(vectors.length,vectors[0].length)
+fs.writeFileSync(new URL('../food-vectors.json',import.meta.url),JSON.stringify(labels.map(([label],i)=>[label,vectors[i].map(x=>+x.toFixed(5))])))

@@ -57,6 +57,29 @@ const FoodText=(()=>{
     const key=name.toLowerCase().replace(/s$/,'')
     add(key+'|'+key+'s',g,'piece',name)
   }
+  const extras=[
+    ['naan|naans',90,'piece',171845],['paratha|parathas',80,'piece',[[168893,50],[171314,8]]],
+    ['poori|puri|pooris|puris',35,'piece',[[168893,22],[171016,6]]],
+    ['vada|medu vada|vadas',55,'piece',[[174259,25],[171016,9]]],
+    ['samosa|samosas',90,'piece',[[168893,25],[170440,45],[171016,12],['Cooked peas',8]]],
+    ['paneer',100,'serving','Paneer'],['palak paneer',150,'katori',[['Paneer',60],['Spinach',80],[171016,5],[170000,10]]],
+    ['paneer curry|paneer masala|paneer butter masala',150,'katori',[['Paneer',70],['Tomato',50],[170000,15],[171314,8],['Cashews',8]]],
+    ['pasta',150,'bowl',168928],['pizza|cheese pizza',110,'slice',170317],
+    ['noodles|egg noodles',180,'bowl',168919],['besan chilla|chilla',80,'piece',[[174288,38],[170000,15],[171016,3]]],
+    ['aloo|potato|potatoes',150,'katori',170440],['bhindi|okra',100,'katori','Cooked okra'],
+    ['palak|spinach',100,'katori','Spinach'],['gobi|cauliflower',100,'katori','Cooked cauliflower'],
+    ['baingan|eggplant',100,'katori','Cooked eggplant'],['matar|peas',100,'katori','Cooked peas'],
+    ['cucumber|kheera',100,'serving','Cucumber'],['tomato|tamatar',100,'piece','Tomato'],
+    ['badam',1.2,'piece','Almonds'],['peanuts|groundnuts',30,'serving',173806],
+    ['kaju',1.6,'piece','Cashews'],['rava|sooji',50,'serving',168933],
+    ['urad dal',150,'katori',172427],['chana dal',150,'katori','Cooked chickpeas'],
+    ['hummus',30,'serving',172454],['pita|pita bread',60,'piece',174916],
+    ['feta|feta cheese',30,'serving',173420],['bulgur',150,'bowl',170287],['salmon',100,'serving',175168],
+    ['edamame',100,'serving',168411],['soy sauce',15,'tbsp',174277],['bok choy|pak choi',100,'serving',170391],
+    ['broccoli',100,'serving',169967],
+    ['watermelon',150,'serving','Watermelon'],['coconut water',240,'glass',170174]
+  ]
+  for(const args of extras)add(...args)
   const words={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5,quarter:0.25}
   const units={g:1,gm:1,gms:1,gram:1,kg:1000,ml:1,katori:150,bowl:150,tbsp:15,tablespoon:15,tsp:5,teaspoon:5,cup:240,glass:240,plate:300,piece:null,pc:null,slice:null,serving:null}
   const normal=s=>s.toLowerCase().trim().replace(/\s+/g,' ')
@@ -97,6 +120,36 @@ const FoodText=(()=>{
     return {parts,items,unknown,total:n.nutrients(items),chunks}
   }
   const names=[...new Set([...rules.values()].map(r=>r.name))]
-  return {parse,names}
+  // Pantry aliases are for recognizing habits only. Never assume 100 g of a
+  // spice or an oil when someone logs a meal without specifying an amount.
+  const localNames=new Map()
+  for(const [id,description] of n.india){
+    const label=n.byId.get(id).label
+    for(const alias of description.toLowerCase().split(' · ')[0].split(' / ')){
+      localNames.set(alias.replace(/ *\(.*\)/,''),label)
+    }
+  }
+  function regular(text){
+    const parsed=parse(text)
+    const regularFoods=parsed.parts.flatMap(p=>p.items.map(([name])=>name))
+    const regularDishes=parsed.parts.map(p=>p.name)
+    const unknown=parsed.unknown.filter(({key})=>{
+      const label=localNames.get(key)
+      if(!label)return true
+      regularFoods.push(label)
+      regularDishes.push(key)
+      return false
+    })
+    const south=regularDishes.some(d=>/idli|dosa|chutney|sambar|pongal|uttapam|pesarattu|upma|curd rice/.test(d))
+    const north=regularDishes.some(d=>/roti|naan|paratha|paneer|rajma|chole|chilla/.test(d))
+    const indian=regularDishes.some(d=>/dal|biryani|poori|chana|bhindi|lauki|karela|khichdi|besan|jeera|atta|aloo|palak/.test(d))
+    const east=regularDishes.some(d=>/edamame|soy sauce|bok choy/.test(d))
+    const mediterranean=regularDishes.some(d=>/hummus|pita|bulgur|feta/.test(d))
+    const cuisine=Number(east)+Number(mediterranean)+Number(south||north||indian)>1?'global':
+      south&&north?'indian':south?'south':north?'north':indian?'indian':
+      east?'east':mediterranean?'mediterranean':'global'
+    return {regularFoods,regularDishes,cuisine,unknown}
+  }
+  return {parse,names,regular}
 })()
 if(typeof module!=='undefined')module.exports=FoodText

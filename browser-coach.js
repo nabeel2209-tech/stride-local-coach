@@ -39,7 +39,7 @@ const BrowserCoach=(()=>{
     }
     if(goal.india||goal.onlyAvailable){
       groups.push(Nutrition.recipeBook(goal).choices.map(({name,parts,score})=>({
-        key:'breakfast',id:name,pin:score>=10,text:name+' South Indian breakfast '+parts.map(([key])=>typeof key==='number'?Nutrition.india.get(key):key).join(' ')
+        key:'breakfast',id:name,pin:score>=10,text:name+' Indian breakfast '+parts.map(([key])=>typeof key==='number'?Nutrition.india.get(key):key).join(' ')
       })))
     }
     const findings=[...sources].map(id=>({key:'evidence',id,text:Knowledge.references[id].finding}))

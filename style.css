@@ -121,3 +121,20 @@ nav{gap:0;overflow-x:auto}nav button{padding:9px 5px;font-size:13px}
 #quickLog .unmatched{font-size:14px;margin:8px 0;overflow-wrap:anywhere;color:#834322}
 #parsedMeal .ingredient b{white-space:nowrap}
 #quickLog button:disabled{cursor:default}
+.goalActions,.capture{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#manage{color:#25543c;background:#eef4eb}
+.capture label{cursor:pointer;position:relative;margin:4px 0 8px;padding:10px 13px;border-radius:12px;background:#e9f1e5}
+.capture input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.capture label:focus-within{outline:2px solid #25543c}
+#photoStatus img{display:block;max-height:260px;max-width:100%;border-radius:12px;margin:10px auto}
+#photoStatus button{padding:8px;color:#25543c}
+#ateText{margin-top:10px}
+textarea{font:inherit;font-size:16px;color:inherit;display:block;margin-top:6px;width:100%;padding:12px;border:1px solid #cdd2c9;border-radius:10px;resize:vertical}
+.usualPreview{background:#f0f3e9;border-radius:12px;padding:10px;margin-bottom:12px}
+.usualPreview:empty{display:none}
+.guide{margin:10px 0 14px;background:#f1f5ed;border-radius:16px;padding:10px}
+.guide svg{display:block;max-height:205px;width:100%}
+.guide figcaption{text-align:center;font-size:12px;color:#476051}
+.guideSteps{line-height:1.55;padding-left:22px}
+.guideSteps li{margin-bottom:8px}
+@media(max-width:530px){.goalActions{gap:2px}.goalActions button{padding:10px 9px}.logo{font-size:26px}.top{gap:12px}.bar{gap:6px}}

@@ -1,7 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const n=require('./nutrition')
-const {foods}=require('./knowledge')
+const {foods}=n
 const goal={areas:['strength'],diet:'vegetarian',india:true,adult:true,weight:65}
 const items=m=>m.dishes.flatMap(d=>d.items)
 test('Indian staples rotate for a month and preserve dietary restrictions',()=>{
