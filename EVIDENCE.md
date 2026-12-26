@@ -1,3 +1,11 @@
+# Date-based menu rotation and meal-specific preferences
+
+OpenAI Codex (GPT-6) reproduced a sequence of identical menus on dates before the goal start. The previous implementation clamped all such dates to zero. The parser also discarded meal labels and merged familiar foods into one list. The fix uses signed day offsets, separate meal preferences, workout-day rotation and a seven-day preview. Rest days and logged sessions use the same calendar as the planner. Local logic rotates foods and fits remaining portions. No new inference service or profile upload is involved.
+
+The planner uses USDA SR Legacy records and adds the [Vijay Gold medium poha product listing](https://www.bigbasket.com/pd/40216184/vijay-medium-poha-1-kg/) for dry rice flakes. See README for portion and ingredient assumptions. Variety depends on available recipes and dietary restrictions. The parser recognizes supported foods and familiar patterns. It cannot infer an exact recipe or a supplement brand from text.
+
+Run `node --test` for 75 tests. Regression cases cover dates spanning a year boundary and a future goal start, preference migration, menu variety, explicit quantities, dietary restrictions, moved workouts, replacements and day-specific swaps. Simulated DOM tests verified a saved profile upgrade, preserved food logs, shopping-list conflict controls, week navigation and workout meal logging. One unrestricted fixture yielded seven different suggestions for each main slot and snack over seven days. No clinical evaluation was performed.
+
 # Routine summaries and animated movement guides
 
 OpenAI Codex (GPT-6) implemented a display layer over the existing session planner using the supplied visual reference. The app computes scheduled day numbers, per-category minutes, interval cues and the next session locally. A category shortcut goes to its first occurrence. Earlier logs preserve actual minutes separately from the original timed steps. No new model inference or training is involved.

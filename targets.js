@@ -37,11 +37,11 @@ const Targets=(()=>{
   }
   // Coordinate search over discrete serving choices. Logged food and planned snacks are fixed.
   function fit({dishes,actual,target,foods,nutrients,pools,rotatedProtein,gramsFor,size,breakfast}){
-    const planned=dishes.slice(0,4)
+    const planned=dishes.filter(d=>d.label!=='Already eaten')
     const variables=[]
     const bases=planned.slice(1,3).map(d=>d.items[0]?.[0])
     for(const dish of planned){
-      if(!dish.items.length||dish.name==='Your planned snack')continue
+      if(!dish.items.length||dish.name==='Your planned snack'||!['Breakfast','Lunch','Dinner','Snack'].includes(dish.label))continue
       const original=dish.items
       if(dish.label==='Breakfast'||dish.label==='Snack'){
         const options=[1,.7,.85,1.15,1.3].map(scale=>({
@@ -51,10 +51,11 @@ const Targets=(()=>{
         continue
       }
       original.forEach(([name,g],i)=>{
+        if(name===dish.fixedGrain||dish.accompaniments?.includes(name))return
         const role=['protein','grain','fat'].find(r=>pools[r].some(x=>x.label===name))
         if(!role)return
         const options=[{name,g,scale:1}]
-        const alternates=role==='protein'&&!pools.protein.some(x=>x.requested)?
+        const alternates=role==='protein'&&!dish.keepProtein&&!pools.protein.some(x=>x.requested)?
           rotatedProtein.filter(k=>!bases.includes(k)):[]
         for(const key of [name,...alternates]){
           const base=key===name?g:gramsFor(key)*size

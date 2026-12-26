@@ -51,15 +51,22 @@ Sessions and the Library show stick figures and written instructions for all 887
 
 ### Usual diet
 
-In **New goal** or **Nutrition → Food settings**, list one meal per line, separating dishes with commas or “with”. For example, enter the following.
+In **New goal** or **Nutrition → Food settings**, label each meal on its own line. Use “or” for alternatives and “with” for combinations. Here is a sample.
 
 ```text
-Idli with sambar and coconut chutney
-Rice, dal, curd, bhindi
-Roti with paneer curry
+Breakfast - upma, poha or dosa
+Lunch - roti and dal daily with vegetables
+Snack - guava or apple
+Pre-workout - banana
+Post-workout - milk and dates
+Dinner - rice with rajma
 ```
 
-Review the cuisine and frequent ingredients before creating the plan. You can override the cuisine. A local dictionary recognizes dishes and ingredients. Indian profiles activate regional recipes. Mediterranean and East Asian preferences adjust ingredient ranking. Unrecognized names appear in the preview and have no effect on ranking. Repeated ingredients from the list have extra weight. The optional diary setting also counts each ingredient once per logged entry across the last 60 entries for this goal. Manual macro totals have no ingredients to learn from. Diet, exclusions and strict shopping lists take priority.
+Open **Nutrition → 7-day menu** to review the week starting on any date. Select **View day** to edit or log a meal. Calendar rotation continues before the first session. Your breakfast list guides recipe choices. Daily lunch staples can stay the same while compatible sides change. “Rarely” makes an ingredient eligible on one day in fourteen. A “light rice” portion defaults to 100 g cooked, and a “protein shake” uses 30 g generic whey powder with water unless adjusted. Mutton and fish use cooked goat and tilapia as estimates. Confirm the ingredients, quantities and product labels.
+
+Workout slots appear on scheduled and recorded training days when there are matching usual foods. They count towards the same budget. Logging a replacement removes the corresponding suggestion. An individual day can be changed with **Try other recipes for this day**. Existing saved meal descriptions are parsed locally on load. Check the preview for unrecognized entries and conflicts. Use **Add missing usual ingredients to my shopping list** to include compatible ingredients when strict selection is enabled.
+
+Review the cuisine and meal matches before creating the plan. You can override the cuisine. A local dictionary recognizes dishes and ingredients. Indian profiles activate regional recipes. Mediterranean and East Asian preferences adjust ingredient ranking. Unrecognized names appear in the preview and have no effect on ranking. Repeated ingredients from the list have extra weight. The optional diary setting also counts each ingredient once per logged entry across the last 60 entries for this goal. Manual macro totals have no ingredients to learn from. Diet, exclusions and strict shopping lists take priority.
 
 ### Photo estimates
 
@@ -93,11 +100,11 @@ The diary is stored in this browser under the active goal. Keep one food log per
 
 ## Library and preferences
 
-Library searches 887 exercises, 7,793 USDA foods, one paneer label and 76 research summaries. Change the gram weight to calculate a serving. Nutrient totals omit fields missing for any ingredient. Search results include advanced techniques and raw ingredients.
+Library searches 887 exercises, 7,793 USDA foods, two product labels and 76 research summaries. Change the gram weight to calculate a serving. Nutrient totals omit fields missing for any ingredient. Search results include advanced techniques and raw ingredients.
 
 ### Indian staples and available foods
 
-In Nutrition, select **Try South Indian breakfasts & Indian meals** to rotate among common ingredients plus your preferences. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. The Indian pantry contains 100 entries. Local names link to USDA ingredient approximations or the [Everest paneer label](https://www.tesco.com/shop/en-GB/products/282412588). Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
+In Nutrition, select **Try South Indian breakfasts & Indian meals** to rotate among common ingredients plus your preferences. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. The Indian pantry contains 108 entries. Local names link to USDA ingredient approximations, the [Vijay Gold medium poha label](https://www.bigbasket.com/pd/40216184/vijay-medium-poha-1-kg/) or the [Everest paneer label](https://www.tesco.com/shop/en-GB/products/282412588). Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
 
 ### Measured recipes
 
@@ -109,7 +116,7 @@ Select cooked white rice for meals and dry white rice plus dry urad dal for idli
 
 1. In local server mode, Qwen identifies up to three training areas. Explicit activity names and user-confirmed settings take priority. Offline mode uses keywords and named exercise matching.
 2. The planner ranks 887 exercises using the goal, muscles, equipment, level, preferences and training focus. It separates main movements from stretches. Original drills cover gaps. Use **Plan → Exercise preferences** to change future sessions. Some advanced or partner exercises require explicit selection. Verify equipment and technique before starting.
-3. All 7,794 food entries are classified by category, description, preparation and nutrients. 1,789 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
+3. All 7,795 food entries are classified by category, description, preparation and nutrients. 1,789 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
 4. In local server mode, Qwen receives the highest-ranking choices and relevant findings in a second pass. Returned IDs are checked against that shortlist. The browser rechecks suitability and generates sessions, portion weights, daily totals and research links. Exercise order, rest cues, recovery, carbohydrate portions and optional protein comparisons use selected evidence and planner heuristics. Individual studies do not validate complete plans.
 5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Browse food library**, choose a weight for any USDA record. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
 

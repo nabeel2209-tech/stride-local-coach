@@ -3,6 +3,8 @@ const escapeText = value=>String(value).replaceAll('&','&amp;').replaceAll('<','
 const today=()=>Stride.dateString(new Date())
 const demo={name:'Build hiking endurance',start:today(),days:3,weeks:6,minutes:35,baseline:25,level:'New',areas:['hiking','strength','walking'],diet:'vegetarian',logs:[],demo:true}
 let state=JSON.parse(localStorage.getItem('stride-v1')||'null') || {goals:[demo],active:0}
+state.goals=state.goals.map(Nutrition.restorePreferences)
+if(state.archived)state.archived=state.archived.map(Nutrition.restorePreferences)
 if(!state.developer&&GoalManager.count(state)>3)GoalManager.mode(state,false)
 let page='Today'
 let week=0
@@ -150,6 +152,16 @@ function trainingSettings(){
 
 
 let foodDay=null
+let lastToday=today()
+function refreshDay(){
+  const date=today()
+  if(lastToday===date||$('modal').open||$('ateText')?.value||$('photoStatus')?.childElementCount)return
+  if(foodDay===lastToday)foodDay=date
+  lastToday=date
+  render()
+}
+window.addEventListener('focus',refreshDay)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()})
 function research(ids=[]){
   if(!ids.length)return ''
   return '<details class="research"><summary>Why this plan? · '+ids.length+' sources</summary><p>Published guidance informs the plan. Exercise choices, portion sizes and time adjustments are Stride estimates.</p>'+
@@ -169,7 +181,7 @@ document.addEventListener('input',event=>{
   if(event.target.name==='india'){
     event.target.form.elements.styleChoice.value=event.target.checked?'indian':'global'
   }
-  if(['usual','styleChoice','learnDiet','india'].includes(event.target.name))showHabits(event.target.form)
+  if(['usual','styleChoice','learnDiet','india','diet','prefer','exclude','onlyAvailable'].includes(event.target.name))showHabits(event.target.form)
   const field=event.target.dataset.foodFilter
   if(!field)return
   const list=event.target.nextElementSibling
@@ -275,29 +287,49 @@ function regularDiet(form){
   return {...parsed,usual,styleChoice:style,cuisine:style==='auto'?parsed.cuisine:style,learnDiet:form.elements.learnDiet.checked}
 }
 function showHabits(form){
-  const {unknown,regularFoods,cuisine,learnDiet}=regularDiet(form)
+  const {unknown,regularFoods,cuisine,learnDiet,mealPrefs}=regularDiet(form)
   form.elements.india.checked=['north','south','indian'].includes(cuisine)
   const counts=Nutrition.habits({regularFoods,learnDiet,intake:form.id==='preferences'?current().intake:[]})
   const top=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>Nutrition.display(k))
-  form.querySelector('.usualPreview').textContent=cuisineLabels[cuisine]+' · '+(top.length?'Frequent ingredients include '+top.join(', '):'List a few meals to personalize your plan.')+
-    (unknown.length?' · Unrecognized entries: '+unknown.map(x=>x.chunk).join(', '):'')
+  const data=new FormData(form)
+  const settings={mealPrefs,diet:data.get('diet'),onlyAvailable:data.has('onlyAvailable'),prefer:data.getAll('prefer'),exclude:data.getAll('exclude')}
+  const warning=preferenceNote(settings)
+  const details=Object.entries(mealPrefs).map(([slot,parts])=>{
+    const foods=[...new Set(parts.map(p=>p.name+(p.daily?' (daily)':p.rare?' (rarely)':'')))]
+    return '<div><b>'+escapeText(slot)+'</b> · '+escapeText(foods.join(', '))+'</div>'
+  })
+  form.querySelector('.usualPreview').innerHTML='<b>'+escapeText(cuisineLabels[cuisine])+'</b>'+
+    (details.length?details.join(''):top.length?' · Frequent ingredients include '+escapeText(top.join(', ')):' · List a few meals to personalize your plan.')+
+    (unknown.length?'<p>Could not match '+escapeText(unknown.map(x=>x.chunk).join(', '))+'.</p>':'')+
+    (warning?'<p class="foodWarning">'+escapeText(warning)+'</p>':'')
+  const include=form.querySelector('.addUsual')
+  const {missing}=mealConflicts(settings)
+  include.hidden=!missing.length
+  include.onclick=()=>{
+    const search=form.querySelector('[data-food-filter=prefer]')
+    search.value=''
+    search.nextElementSibling.innerHTML=foodChoices('prefer',[...settings.prefer,...missing])
+    showHabits(form)
+  }
 }
 function foodLink(food){return food.source||'https://fdc.nal.usda.gov/food-details/'+food.fdc+'/nutrients'}
 
 function foodSettings(goal){
   const style=goal.styleChoice||(goal.india?'indian':'auto')
   return `<h3>My usual food</h3>
-  <label>Regular diet · one meal per line<textarea name="usual" rows="3" maxlength="1500" placeholder="Idli with sambar and coconut chutney&#10;Rice, dal, curd&#10;2 rotis with paneer curry">${escapeText(goal.usual||'')}</textarea></label>
+  <label>Regular diet · one labelled meal per line<textarea name="usual" rows="7" maxlength="1500" placeholder="Breakfast - idli or poha&#10;Lunch - rice and dal daily with vegetables&#10;Snack - apple and almonds&#10;Pre-workout - banana&#10;Post-workout - milk and dates&#10;Dinner - roti with paneer">${escapeText(goal.usual||'')}</textarea></label>
+  <p>Use “or” for alternatives. Mark staples “daily” and occasional choices “rarely”. Workout meals appear on scheduled or logged training days.</p>
   <label>Preferred cuisine<select name="styleChoice">${Object.entries(cuisineLabels).map(([key,text])=>'<option value="'+key+'" '+(style===key?'selected':'')+'>'+text+'</option>').join('')}</select></label>
   <label class="check"><input type="checkbox" name="learnDiet" ${goal.learnDiet===false?'':'checked'}> Learn from the last 60 food entries in this goal</label>
-  <p class="usualPreview" aria-live="polite"></p>
+  <div class="usualPreview" aria-live="polite"></div>
+  <button type="button" class="addUsual dark" hidden>Add missing usual ingredients to my shopping list</button>
   <label>Meal preference<select name="diet">${['mixed','vegetarian','vegan'].map(d=>'<option '+(goal.diet===d?'selected':'')+'>'+d+'</option>').join('')}</select></label>
   <div class="pair"><label>Serving size<select name="portion">${[0.9,1,1.15,1.3].map(p=>'<option value="'+p+'" '+((goal.portion||1)===p?'selected':'')+'>'+Math.round(p*100)+'%</option>').join('')}</select></label>
   ${goal.profile?'<p>Weight and nutrition goal are in Edit profile.</p>':`  <label>Weight in kg · optional<input type="number" name="weight" min="30" max="300" step="0.1" value="${goal.weight||''}"></label>
   <label class="check"><input type="checkbox" name="adult" ${goal.adult?'checked':''}> Show muscle protein reference for healthy exercising adults</label>
 `}</div>
   <label class="check"><input type="checkbox" name="india" ${goal.india?'checked':''}> Indian staples and my preferred foods</label>
-  <p>Select cooked white rice for meals. For idli and dosa, select dry white rice and urad dal. For upma, select rava. Diet and exclusions still apply. Estimates use USDA records and a product label for paneer.</p>
+  <p>Select cooked white rice for meals. For idli and dosa, select dry white rice and urad dal. For upma, select rava. Diet and exclusions still apply. Estimates use USDA records and labels for paneer and poha. A protein shake defaults to 30 g whey powder in water. Check your own label.</p>
   <label class="check"><input type="checkbox" name="onlyAvailable" ${goal.onlyAvailable?'checked':''}> Use only foods I select below, even with Indian staples enabled</label>
   <p>Search by local name, English name or USDA ID. Foods to avoid stay excluded, including common variants. Check labels for allergens.</p>
   `+['prefer','exclude'].map(field=>'<details><summary>'+(field==='exclude'?'Foods to avoid · exclude':'Foods I can buy · prefer')+'</summary><input aria-label="'+(field==='exclude'?'Search foods to avoid':'Search foods I can buy')+'" type="search" data-food-filter="'+field+'" placeholder="Try rajma, dahi or roti"><div class="choices">'+foodChoices(field,goal[field]||[])+'</div></details>').join('')
@@ -321,7 +353,7 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
   openModal(prior?'Edit food log':'Log what you ate',`<form id="mealEntry">
     <p>${dateLabel(foodDay)} · Choose the meal this replaces, or Extra to keep all suggestions.</p>
     ${prior||suggestion?'':'<button type="button" id="describeMeal">Type what I ate instead</button>'}
-    <div class="pair"><label>Meal<select name="slot">${[...Nutrition.slots,'Extra'].map(s=>'<option '+(s===(prior?.slot||slot)?'selected':'')+'>'+s+'</option>').join('')}</select></label>
+    <div class="pair"><label>Meal<select name="slot">${[...Nutrition.logSlots,'Extra'].map(s=>'<option '+(s===(prior?.slot||slot)?'selected':'')+'>'+s+'</option>').join('')}</select></label>
     <label>Entry method<select id="method"><option value="foods">Ingredients</option><option value="manual">Enter macros</option></select></label></div>
     <label>Meal name<input name="mealName" maxlength="100" placeholder="e.g. Homemade biryani" value="${escapeText(source?.name||'')}"></label>
     <fieldset id="weighed">
@@ -396,7 +428,7 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
 
 function quickLog(food){
   const taken=new Set(food.eaten.map(r=>r.slot))
-  const first=Nutrition.slots.find(s=>!taken.has(s))||'Extra'
+  const first=food.remaining?.[0]?.label||'Extra'
   return `<form id="quickLog">
     <label for="ateText">What did you eat?</label>
     <div class="capture"><label>Take photo<input type="file" id="takePhoto" accept="image/*" capture="environment"></label><label>Choose photo<input type="file" id="choosePhoto" accept="image/*"></label></div>
@@ -404,7 +436,7 @@ function quickLog(food){
     <div id="photoStatus" aria-live="polite"></div>
     <input id="ateText" maxlength="300" autocomplete="off" placeholder="3 idlis with sambar and coconut chutney">
     <div id="parsedMeal" aria-live="polite"></div>
-    <div class="quickActions"><select aria-label="Log as meal" id="quickSlot">${[...Nutrition.slots,'Extra'].map(s=>'<option value="'+s+'" '+(s===first?'selected':'')+'>'+s+(taken.has(s)&&s!=='Extra'?' + more':'')+'</option>').join('')}</select>
+    <div class="quickActions"><select aria-label="Log as meal" id="quickSlot">${[...Nutrition.logSlots,'Extra'].map(s=>'<option value="'+s+'" '+(s===first?'selected':'')+'>'+s+(taken.has(s)&&s!=='Extra'?' + more':'')+'</option>').join('')}</select>
     <button class="orange" type="submit" disabled>Log meal</button></div>
     <p>Choose the meal this replaces. Extra keeps all suggestions.</p>
   </form>`
@@ -421,8 +453,8 @@ function wireQuickLog(){
   let parsed
   function update(){
     parsed=FoodText.parse(input.value)
-    const explicit=input.value.match(/\b(breakfast|lunch|dinner|snack)\b/i)
-    if(explicit)slot.value=explicit[0][0].toUpperCase()+explicit[0].slice(1).toLowerCase()
+    const explicit=FoodText.mealLabel(input.value)
+    if(explicit)slot.value=explicit
     const ready=parsed.parts.length>0&&!parsed.unknown.length
     form.querySelector('[type=submit]').disabled=!ready
     output.innerHTML=parsed.parts.map(p=>'<div class="ingredient"><span>'+escapeText(p.name)+' · '+escapeText(p.portion)+' (≈ '+p.grams+' g)</span><b>'+p.kcal+' kcal</b></div>').join('')+
@@ -462,9 +494,53 @@ function wireQuickLog(){
   }
 }
 
+function mealConflicts(goal){
+  const incompatible=new Set(),missing=new Set()
+  for(const parts of Object.values(goal.mealPrefs||{}))for(const part of parts){
+    for(const [key] of part.items){
+      const entry=Nutrition.byId.get(Nutrition.foods[key]?.fdc)
+      if(!entry||!Nutrition.allowed(entry,goal))incompatible.add(part.name)
+      else if(goal.onlyAvailable&&!goal.prefer?.includes(key))missing.add(key)
+    }
+  }
+  return {incompatible:[...incompatible],missing:[...missing]}
+}
+function preferenceNote(goal){
+  const {incompatible,missing}=mealConflicts(goal)
+  const notes=[]
+  if(incompatible.length)notes.push('Your '+(goal.diet||'mixed')+' diet or exclusions limit '+incompatible.join(', ')+'.')
+  if(missing.length)notes.push('Your shopping list is missing '+missing.slice(0,4).map(Nutrition.display).join(', ')+(missing.length>4?' and '+(missing.length-4)+' more':'')+'.')
+  return notes.join(' ')
+}
+function showWeek(){
+  const start=new Date(foodDay+'T12:00:00')
+  const days=Array.from({length:7},(_,i)=>{
+    const date=new Date(start)
+    date.setDate(date.getDate()+i)
+    const key=Stride.dateString(date),food=Stride.mealPlan(current(),key)
+    const meals=[...food.eaten.map(row=>[row.slot,'✓ '+(row.name||'Logged')]),...(food.remaining||[]).map(row=>[row.label,row.name])]
+    const priority=slot=>Nutrition.logSlots.includes(slot)?Nutrition.logSlots.indexOf(slot):100
+    meals.sort((a,b)=>priority(a[0])-priority(b[0]))
+    return '<section class="weekDay"><div class="heading"><h3>'+date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</h3><button type="button" data-menu-date="'+key+'">View day →</button></div>'+
+      '<p>'+escapeText(food.work.description)+'</p>'+
+      (meals.length?'<dl>'+meals.map(([slot,name])=>'<dt>'+escapeText(slot)+'</dt><dd>'+escapeText(name)+'</dd>').join('')+'</dl>':'<p>Review food settings for available meals.</p>')+
+      (food.total?'<p>'+macroLine(food.total)+'</p>':'')+'</section>'
+  }).join('')
+  openModal('7-day menu','<p>From the selected day. ✓ marks logged meals. Estimates include remaining suggestions.</p>'+days)
+  for(const button of $('modal').querySelectorAll('[data-menu-date]'))button.onclick=()=>{
+    foodDay=button.dataset.menuDate
+    $('modal').close()
+    render()
+  }
+}
 function nutritionCard(goal,food){
   const action='<button id="diet">Food settings ↗</button>'
   const days='<div class="heading"><button aria-label="Previous day" data-day="-1">←</button><input aria-label="Food log date" id="diaryDate" type="date" value="'+foodDay+'"><button aria-label="Next day" data-day="1">→</button></div>'
+  const warning=preferenceNote(goal)
+  const mealControls='<div class="menuControls"><button type="button" class="dark" id="weekMenu">7-day menu</button>'+
+    (foodDay!==today()?'<button id="todayMenu">Today</button>':'')+
+    '<button id="changeRecipes">Try other recipes for this day</button></div>'+
+    (warning?'<p class="foodWarning">'+escapeText(warning)+' Check Food settings.</p>':'')
   const indian=goal.india||goal.onlyAvailable
   const past=foodDay<=today()
   const menu=(food.remaining||[]).map((d,i)=>`<details class="dish"><summary><small>${d.label}</small><h3>${escapeText(d.name)}</h3>
@@ -477,8 +553,8 @@ function nutritionCard(goal,food){
     '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g planned snack <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
   const diary=targetPanel(food)+'<div class="dayActual"><small>Eaten · '+dateLabel(foodDay)+'</small><h3>'+macroLine(food.actual)+'</h3></div>'+logged+
     (past?quickLog(food)+'<button id="logMeal">Log ingredients or enter macros</button>':'<p>Future menu preview</p>')
-  const preset=indian?'<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><button id="changeRecipes">Try other recipes for this day</button><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>':'<button class="dark" id="indiaMenu">Try South Indian breakfasts & Indian meals</button>'
-  return card('Daily menu',days+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+(food.limited?'<p class="note">Few combinations fit this shopping list. Add another protein, staple or breakfast ingredient for more variety.</p>':'')+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
+  const preset=indian?'<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>':'<button class="dark" id="indiaMenu">Try South Indian breakfasts & Indian meals</button>'
+  return card('Daily menu',days+mealControls+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+(food.limited?'<p class="note">Some meals may repeat with this shopping list. Add more vegetables, fruit, sides or breakfast options for variety.</p>':'')+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
 }
 function foodHistory(goal){
   const days=[...new Set((goal.intake||[]).filter(r=>!r.planned).map(r=>r.date))].sort().reverse()
@@ -597,7 +673,7 @@ function newGoal(){
     button.textContent=hosted?'Loading browser AI and matching your goal…':'Checking local coach…'
     const profile=Object.fromEntries(['level','days','baseline','minutes','weeks','equipment','terrain','diet','priority'].map(key=>[key,fields[key].value]))
     const dietInfo=readFood(form)
-    for(const field of ['india','onlyAvailable','regularFoods','regularDishes','cuisine'])profile[field]=dietInfo[field]
+    for(const field of ['india','onlyAvailable','regularFoods','regularDishes','cuisine','mealPrefs'])profile[field]=dietInfo[field]
     for(const field of ['prefer','exclude'])profile[field]=new FormData(form).getAll(field)
     let result={}
     let areas=Stride.match(goal),advice='Offline match · Check the focus and your comfortable duration before continuing.'
@@ -788,6 +864,8 @@ document.addEventListener('click',e=>{
     render()
   }
   if(e.target.id==='exercisePrefs')trainingSettings()
+  if(e.target.id==='weekMenu')return showWeek()
+  if(e.target.id==='todayMenu'){foodDay=today();render();return}
   if(e.target.id==='changeRecipes'){
     current().recipeSwaps??={}
     const swaps=current().recipeSwaps

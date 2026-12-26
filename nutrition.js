@@ -2,15 +2,21 @@ const Nutrition = (() => {
   const guidance=typeof module==='undefined'?Guidance:require('./guidance.js')
   const {foods:usda,references}=typeof module==='undefined'?Knowledge:require('./knowledge.js')
   const targets=typeof module==='undefined'?Targets:require('./targets.js')
+  const rotationEngine=typeof module==='undefined'?MealRotation:require('./meal-rotation')
   const recipes=typeof module==='undefined'?IndianRecipes:require('./recipes.js')
   // Product label outside the USDA snapshot. Negative IDs are local to Stride.
   const foods={...usda}
   foods.Paneer={name:'Paneer (Everest whole milk)',fdc:-1,category:1,kcal:347,protein:20.9,carbs:4.1,fat:27.7,
     source:'https://www.tesco.com/shop/en-GB/products/282412588'}
+  foods['Dry poha']={name:'Rice flakes, medium poha, dry (Vijay Gold)',fdc:-2,category:20,kcal:356.7,protein:8.03,carbs:79.03,fat:.94,fiber:8.05,
+    source:'https://www.bigbasket.com/pd/40216184/vijay-medium-poha-1-kg/'}
   const byId=new Map()
   // Local names map to existing USDA records. These are ingredients, not recipe estimates.
   const india=new Map([
     ...recipes.pantry,
+    [-2,'Poha / aval · dry rice flakes'],[172470,'Peanut butter'],['Avocado','Avocado'],
+    [175304,'Mutton · roasted goat'],[175177,'Fish · cooked tilapia'],[173180,'Whey protein powder'],
+    [173181,'Soy protein powder'],[171890,'Black coffee'],
     ['Paneer','Paneer · whole milk'],[174288,'Besan / gram flour'],[168893,'Atta / whole wheat flour'],
     [168943,'Jowar flour'],[169697,'Makka / maize meal'],[171845,'Naan'],[169714,'Rice flour'],
     [169999,'Sweet corn'],[168449,'Kaddu / pumpkin'],[169146,'Beetroot'],[168532,'Drumstick pods'],
@@ -48,7 +54,7 @@ const Nutrition = (() => {
     const tags=[]
     const animal=[5,7,10,13,15,17].includes(c)
     const dairy=c===1&&!/egg/.test(name)
-    const diet=[170169,170172].includes(food.fdc)?'vegan':animal||/meat|chicken|beef|pork|fish|egg\b|lard|bacon|turkey|shellfish|gelatin|shrimp|anchov/.test(name)?'mixed':
+    const diet=[170169,170172,172470].includes(food.fdc)?'vegan':animal||/meat|chicken|beef|pork|fish|egg\b|lard|bacon|turkey|shellfish|gelatin|shrimp|anchov/.test(name)?'mixed':
       dairy||/milk|cream|butter|yogurt|whey|cheese|honey/.test(name)?'vegetarian':'vegan'
     const unsuitable=/feet,|oranges, raw, with peel|elderberr|breadfruit|plantain|orange peel|, skin,|skin only|souffle|chili with|lupins|poppy seed|taro|fiddlehead|pokeberry|unripe|marrow|tripe|gizzard|brain|industrial|lecithin|cosmetic|infant|babyfood|alcohol|formula|uncooked|dehydrated|unprepared|not prepared|powder|concentrate|seasoning|condiment|artificial|syrup|candied|in brine|pickled|raw sprouts|sprouted|wild game|organ meats|giblets|liver|kidney, cooked|lungs|brains|heart,|tongue|blood|rendered|shortening|discard|inedible/.test(name)
     const cooked=/\bcooked\b|roasted|grilled|steamed|baked|broiled|boiled|poached|canned/.test(name)
@@ -81,7 +87,7 @@ const Nutrition = (() => {
     const family=text=>text.toLowerCase().replace(/^(nuts|seeds|oil|fish|crustaceans|mollusks),\s*/,'').split(',')[0].replace(/\b(cooked|firm|raw|dry|baked|boiled|roasted|grilled|plain|fresh|unsalted|steamed|nuts|seeds)\b/g,'').trim().replace(/ies$/,'y').replace(/s$/,'')
     const terms=new Set([...exact].map(label=>family(foods[label]?.name||label)).filter(t=>t.length>=3))
     if(!terms.size)return entry=>exact.has(entry.label)
-    return entry=>exact.has(entry.label)||terms.has(family(entry.food.name)) ||
+    return entry=>exact.has(entry.label)||(terms.has('peanut')&&entry.food.fdc===172470)||terms.has(family(entry.food.name)) ||
       entry.food.name.toLowerCase().split(/[^a-z]+/).some(w=>terms.has(w)||terms.has(w.replace(/s$/,'')))
   }
   function allowed(entry,goal,blocked=exclusions(goal)){
@@ -203,32 +209,32 @@ const Nutrition = (() => {
     }
     return measured
   }
-  function day(goal,session,offset=0,date=null){
+  function restorePreferences(goal){
+    if(!goal.usual||goal.mealPrefs)return goal
+    const parser=typeof module==='undefined'?FoodText:require('./food-text')
+    const {unknown,...parsed}=parser.regular(goal.usual)
+    const cuisine=goal.styleChoice&&goal.styleChoice!=='auto'?goal.styleChoice:parsed.cuisine
+    return {...goal,...parsed,cuisine,india:['south','north','indian'].includes(cuisine)||(!goal.styleChoice&&goal.india)}
+  }
+  const logSlots=[...slots,...rotationEngine.trainingSlots]
+  function day(goal,session,offset=0,date=null,trainingIndex=offset){
+    goal=restorePreferences(goal)
     const work=activity(session)
-    const pools=candidates(goal,work)
+    // Keep the order stable between rest and training days. Workouts change the amounts.
+    const pools=candidates(goal,date?null:work)
     const eaten=diary(goal,date)
     const actual=sumMeals(eaten)
     const estimate=targets.estimate(goal.profile)
     const budget=estimate?targets.difference(estimate.target,actual):null
     const taken=new Set(eaten.map(row=>row.slot))
-    const book=goal.india||goal.onlyAvailable?recipeBook(goal,pools):null
+    const book=goal.india||goal.onlyAvailable||goal.mealPrefs?.Breakfast?.some(p=>['poha','potato sandwich','avocado toast'].includes(p.name))?recipeBook(goal,pools):null
     const familiarFoods=habits(goal)
     const swaps=goal.recipeSwaps?.[date]||0
     const rotation=offset+swaps
-    function pick(role,position){
-      const list=pools[role]
-      if(!list.length)return null
-      // An increment of two never changes the lunch choice in a two-item pool.
-      // Use a coprime stride and a separate slot index. Preferences rank first.
-      const paired=role!=='breakfast'
-      const index=paired?Math.floor(position/2):position
-      const slot=paired?position%2:0
-      const stride=paired&&list.length%2===1?2:1
-      const familiar=list.filter(e=>e.requested||familiarFoods.has(e.label))
-      const length=familiar.length&&index%3!==2?Math.min(list.length,Math.max(familiar.length,paired?3:2)):list.length
-      const at=(index*(length===list.length?stride:1)+slot+swaps)%length
-      return list[at].label
-    }
+    const blocked=exclusions(goal)
+    const usable=key=>!!foods[key]&&(!goal.onlyAvailable||goal.prefer?.includes(key))&&allowed(byId.get(foods[key].fdc),goal,blocked)
+    const rotationPlan=rotationEngine.create({goal,pools,foods,byId,usable,offset,swaps,trainingIndex})
+    const {pick}=rotationPlan
     const {aerobic,extended}=work
     const size=Number(goal.portion)||1
     const dishes=[]
@@ -244,10 +250,10 @@ const Nutrition = (() => {
     const nameFor=items=>items.slice(0,2).map(([label])=>title(label)).join(' + ')
     const grainGrams=(name,grams)=>foods[name].fdc===171844?(grams>=220?120:80):grams
     const portionFor=name=>Math.min(name==='Boiled egg'?150:250,Math.round(gramsFor(name)*work.protein))
-    const breakfast=pick('breakfast',offset)||pick('grain',offset*2)||pick('protein',offset*2)
-    const fruit=pick('fruit',offset*2)
-    const side=pick('side',offset*2)
-    const snack=pick('side',offset*2+1)
+    const breakfast=pick('breakfast','Breakfast')||pick('grain','Breakfast')||pick('protein','Breakfast')
+    const fruit=pick('fruit','Breakfast')
+    const side=pick('side','Breakfast')
+    const snack=rotationPlan.snack('side')
     const sideGrams=name=>foods[name].category===1?180:name==='Avocado'?90:30
     const morningItems=[]
     if(breakfast)morningItems.push([breakfast,breakfast==='Dry oats'?75:
@@ -255,7 +261,7 @@ const Nutrition = (() => {
     if(fruit)morningItems.push([fruit,150])
     if(side)morningItems.push([side,sideGrams(side)])
     // Rerank compatible recipes after a workout. Explicit ingredient priorities stay first.
-    if(book && work.actual && (work.strength||work.aerobic)){
+    if(book && !book.personal && work.actual && (work.strength||work.aerobic)){
       const scored=book.choices.map((recipe,i)=>{
         const {items}=book.breakfast(i,size)
         const macros=nutrients(items)
@@ -264,17 +270,16 @@ const Nutrition = (() => {
       })
       book.choices.splice(0,book.choices.length,...scored.sort((a,b)=>b.score-a.score).map(x=>x.recipe))
     }
-    const breakfastIndex=rotation
+    // Skip tomorrow's default when swapping a full week of breakfast choices.
+    const breakfastIndex=book?.personal&&book.choices.length===7?offset+3*swaps:rotation
     const south=book?.breakfast(breakfastIndex,size)
     if(south){
       add('Breakfast',south.name,south.items)
       Object.assign(dishes[0],{steps:south.steps,portion:south.portion})
     }else add('Breakfast',nameFor(morningItems),morningItems)
     for(let i=0;i<2;i++){
-      const main=pick('protein',offset*2+i)
-      const grain=pick('grain',offset*2+i)
-      const veg=pick('vegetable',offset*2+i)
-      const fat=pick('fat',offset*2+i)
+      const slot=i?'Dinner':'Lunch'
+      const {protein:main,grain,veg,fat,accompaniments,grainWeight,keepSeparate,keepProtein}=rotationPlan.main(slot,dishes[1]?.items[0]?.[0])
       const parts=[]
       if(main)parts.push([main,portionFor(main)])
       if(grain)parts.push([grain,grainGrams(grain,work.grain)])
@@ -291,15 +296,31 @@ const Nutrition = (() => {
         }
       }
       if(fat && parts.length)parts.push([fat,foods[fat].category===4?15:85])
-      add(i?'Dinner':'Lunch',nameFor(parts),parts)
+      for(const key of accompaniments)parts.push([key,foods[key].fdc===171284?120:100])
+      add(slot,nameFor(parts),parts)
+      const dish=dishes.at(-1)
+      if(grainWeight){
+        dish.items.find(([key])=>key===grain)[1]=grainWeight
+        dish.fixedGrain=grain
+        Object.assign(dish,nutrients(dish.items))
+      }
+      if(accompaniments.length)dish.accompaniments=accompaniments
+      if(keepSeparate)dish.keepSeparate=true
+      if(keepProtein)dish.keepProtein=true
     }
-    const second=pick('fruit',offset*2+1)
+    const second=rotationPlan.snack('fruit')
     const extras=[]
     if(second)extras.push([second,150])
     if(snack)extras.push([snack,sideGrams(snack)])
     if(intake.some(item=>item.snack))add('Snack','Replaced by logged food',[])
     else if(planned.length)dishes.push({label:'Snack',name:'Your planned snack',items:planned,...nutrients(planned)})
     else add('Snack',nameFor(extras),extras)
+    if(session)for(const slot of rotationEngine.trainingSlots){
+      if(!taken.has(slot)&&goal.mealPrefs?.[slot]?.length){
+        const extra=rotationPlan.workout(slot,nutrients)
+        if(extra)dishes.push(extra)
+      }
+    }
     for(const dish of dishes)if(taken.has(dish.label))dish.items=[]
     if(eaten.length)dishes.push({label:'Already eaten',name:'Logged foods',items:logged,...actual})
     const missing=roles.filter(role=>!pools[role].length && !(role==='breakfast'&&(breakfast||south)))
@@ -312,8 +333,8 @@ const Nutrition = (() => {
     // Rotate through compatible proteins before fitting portions. A small pantry
     // keeps both meal choices. A larger one offers an additional alternative.
     const rotatedProtein=pools.protein.length?Array.from({length:Math.min(3,pools.protein.length)},(_,i)=>
-      pick('protein',offset*2+i)):[]
-    if(showProtein && (!taken.has('Lunch')||!taken.has('Dinner'))){
+      pick('protein','Lunch',i)).filter(Boolean):[]
+    if(showProtein && !dishes.some(d=>d.keepProtein) && (!taken.has('Lunch')||!taken.has('Dinner'))){
       // Rank only compatible portions. Never inflate portions indefinitely to reach a reference.
       const shortlist=new Set([dishes[1].items[0]?.[0],dishes[2].items[0]?.[0],...(offset||swaps?rotatedProtein:pools.protein.filter(r=>!pools.protein[0].requested||r.requested).slice(0,18).map(r=>r.label))])
       const choices=[...shortlist].filter(Boolean).flatMap(name=>{
@@ -321,7 +342,7 @@ const Nutrition = (() => {
         return [[name,grams],[name,Math.min(name==='Boiled egg'?150:250,Math.round(grams*1.3))]]
       })
       const [morning,lunch,dinner,evening]=dishes
-      const fixed=[...morning.items,...evening.items,...lunch.items.slice(1),...dinner.items.slice(1)]
+      const fixed=[...morning.items,...evening.items,...lunch.items.slice(1),...dinner.items.slice(1),...dishes.slice(4).filter(d=>d.label!=='Already eaten').flatMap(d=>d.items)]
       const baseProtein=actual.protein+nutrients(fixed).protein
       let best=Infinity
       let selected
@@ -375,9 +396,9 @@ const Nutrition = (() => {
     }
     if(intake.some(item=>item.planned) && (!planned.length||intake.some(item=>item.snack)))note+=' A custom snack is hidden by your dietary settings or a logged replacement.'
     if(eaten.length)note+=' Logged meals replace suggestions. Portions are examples.'
-    const limited=goal.onlyAvailable&&(book.choices.length<2||pools.protein.length<2&&pools.grain.length<2)
+    const limited=goal.onlyAvailable&&(book.choices.length<3||pools.protein.length<2&&pools.grain.length<2||pools.vegetable.length<2||pools.side.length*pools.fruit.length<3)
     return {limited,estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
-  return {foods,habits,activity,diary,sumMeals,slots,recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
+  return {foods,habits,activity,diary,sumMeals,slots,logSlots,restorePreferences,recipeBook,india,display,day,nutrients,byId,index,allowed,candidates,roles}
 })()
 if(typeof module!=='undefined') module.exports=Nutrition

@@ -207,3 +207,15 @@ dialog.routine{width:min(620px,96vw);padding:clamp(18px,4vw,30px);color:#191a1d;
   .movementKey .keyDemo{width:28%}
   .cueCards{grid-template-columns:1fr}
 }
+
+.menuControls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.menuControls button{padding:10px 12px}
+.weekDay{padding:14px 0;border-bottom:1px solid var(--line)}
+.weekDay .heading{margin:0}
+.weekDay dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;line-height:1.4}
+.weekDay dt{font-weight:bold}
+.weekDay dd{margin:0;overflow-wrap:anywhere}
+.usualPreview{margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+.usualPreview>div{margin:5px 0}
+.usualPreview p{margin-top:9px}
+.foodWarning{background:#fff1d6;color:#76401b;border-radius:12px;padding:12px;font-size:14px}

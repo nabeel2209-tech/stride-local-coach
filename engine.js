@@ -235,12 +235,14 @@ const Stride = (() => {
     if(!day)return menu.day(goal,last||plan(goal)[0])
     const offset=Math.round((new Date(day+'T12:00:00')-new Date(goal.start+'T12:00:00'))/86400000)
     const completed=goal.logs.filter(s=>s.completed===day)
-    const planned=completed.length?null:plan(goal).find(s=>s.date===day&&!s.done)
+    const calendar=plan(goal)
+    const planned=completed.length?null:calendar.find(s=>s.date===day&&!s.done)
+    const trainingIndex=new Set(calendar.map(s=>s.done?s.completed:s.date).filter(date=>date&&date<day)).size
     const session=completed.length?{
       sessions:completed,minutes:completed.reduce((sum,s)=>sum+s.minutes,0),
       title:completed.map(s=>s.title+' ('+s.minutes+' min, '+s.effort+')').join(' + '),actual:true
     }:planned
-    return menu.day(goal,session,Math.max(0,offset),day)
+    return menu.day(goal,session,offset,day,trainingIndex)
   }
 
   function dateFor(goal,index) {

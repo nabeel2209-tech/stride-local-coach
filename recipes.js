@@ -42,12 +42,28 @@ const IndianRecipes=(()=>{
         ['Moong chilla',[[174256,80],[170000,30]],'2 chillas',['Soak green moong until soft. Drain, blend with a little water and stir in minced onion.','Spread two thin rounds on a hot nonstick pan and cook both sides until fully set.']],
         ['Dahi with banana and oats',[['Dry oats',50],[171284,150],['Banana',100]],'2 katoris',['Cook the oats with water until soft and let cool.','Fold in the curd and top with sliced banana.']])
     }
+    const favourites=goal.mealPrefs?.Breakfast?.map(item=>item.name)||[]
+    const specials=[
+      ['poha','Poha',[[-2,60]],'1½ katoris',['Rinse the dry poha briefly and drain until soft.','Fold the flakes into the pan with a splash of water. Cover and steam until hot and fluffy.']],
+      ['potato sandwich','Potato sandwich',[[172688,60],[170440,90]],'1 sandwich',['Mash the boiled potato. Spread between the bread slices.','Toast both sides in a dry pan until golden and hot through.']],
+      ['avocado toast','Avocado toast',[[172688,60],['Avocado',90]],'2 slices',['Toast the bread. Mash the weighed avocado flesh and spread it over the toast.']],
+      ['oats','Oat porridge',[['Dry oats',65]],'1½ katoris',['Simmer the oats in water until soft. Stir to thicken.']],
+      ['egg','Boiled eggs on toast',[['Boiled egg',100],[172688,60]],'2 slices',['Toast the bread. Slice the peeled cooked eggs and arrange them on top.']],
+      ['omelette','Omelette with toast',[[172185,100],[172688,60]],'1 omelette + 2 slices',['Serve the cooked omelette with warm toast.']],
+      ['paratha','Plain paratha',[[168893,80],[171314,10]],'2 parathas',['Knead the flour with water, rest and divide into two. Roll out and fold with the measured ghee. Roll again and cook thoroughly on both sides on a hot tawa.']]
+    ]
+    for(const [key,...option] of specials){
+      if(favourites.includes(key)||goal.regularDishes?.includes(key)||preferred.has(label(option[1][0][0])))options.push(option)
+    }
     const choices=options.filter(([,parts])=>parts.every(([key])=>usable(key))).map(([name,parts,yieldText,steps])=>{
       const score=(goal.cuisine==='north'&&/roll|chilla|paratha|Dahi/.test(name)?14:0)+
         (goal.regularDishes||[]).filter(d=>name.toLowerCase().includes(d)).length*16+
         parts.reduce((sum,[key])=>sum+Math.min(6,counts.get(label(key))||0),0)+parts.filter(([key])=>preferred.has(label(key))).length*10+
         Number(goal.aiBreakfast===name)*3+Number(parts.some(([key])=>goal.aiFoods?.includes(foods[label(key)].fdc)))
-      return {name,parts,yieldText,steps,score}
+      const alias={'Plain dosa':'dosa','Rava upma':'upma','Ven pongal':'pongal','Onion uttapam':'uttapam','Thayir sadam':'curd rice'}
+      const canonical=alias[name]||specials.find(row=>row[1]===name)?.[0]||name.toLowerCase()
+      const priority=favourites.indexOf(canonical)
+      return {name,parts,yieldText,steps,score,priority}
     }).sort((a,b)=>b.score-a.score)
     // With a short list, vary the preparation as well as the staple.
     if(goal.onlyAvailable && choices.length<3 && usable(rice)){
@@ -61,9 +77,18 @@ const IndianRecipes=(()=>{
           steps:['Drain the cooked dal well. Mash with the warm cooked rice until the mixture holds together.','Shape into small balls with damp hands and steam until hot throughout.']})
       }
     }
+    // Keep familiar dishes in the rotation even after AI ranking. Fill a short
+    // list with compatible alternatives, without repeating a single favourite daily.
+    const usual=choices.filter(c=>c.priority>=0).sort((a,b)=>a.priority-b.priority)
+    if(usual.length){
+      const rest=choices.filter(c=>!usual.includes(c))
+      const cycle=usual.slice()
+      while(cycle.length<7&&rest.length)cycle.push(rest.shift())
+      choices.splice(0,choices.length,...cycle)
+    }
     function breakfast(index,size){
       if(!choices.length)return null
-      const recipe=choices[index%choices.length]
+      const recipe=choices[((index%choices.length)+choices.length)%choices.length]
       const items=recipe.parts.map(([key,g])=>[label(key),g])
       const steps=[...recipe.steps]
       let name=recipe.name
@@ -83,7 +108,11 @@ const IndianRecipes=(()=>{
           portion+=' + 2 tbsp chutney'
           steps.push('Grind the '+ingredient+' with a little water into a thick chutney. Serve alongside.')
         }
-      }else{
+      }else if(!specials.some(row=>row[1]===name&&name!=='Poha')){
+        if(name==='Poha'&&usable(170000)){
+          add(170000,25)
+          steps.splice(1,0,'Finely chop the onion and soften in a pan with a little water.')
+        }
         const seasoning=[[170923,1],[169231,4]].filter(([id])=>usable(id))
         if(name!=='Dahi with banana and oats' && (oil || seasoning.length)){
           if(oil)add(oil,5)
@@ -108,7 +137,7 @@ const IndianRecipes=(()=>{
     function measure([key,g]){
       const id=foods[key].fdc
       const tags=byId.get(id).tags
-      if(id===171844)return amount(g,40)+' rotis'
+      if(id===171844)return g===40?'1 roti':amount(g,40)+' rotis'
       if(foods[key].category===4)return amount(g,5)+' tsp oil'
       if(key==='Boiled egg')return amount(g,50)+' eggs'
       if(key==='Paneer')return g+' g paneer'
@@ -124,7 +153,7 @@ const IndianRecipes=(()=>{
       const pick=role=>dish.items.find(([key])=>byId.get(foods[key].fdc).tags.includes(role))?.[0]
       const protein=pick('protein'),grain=pick('grain'),veg=pick('vegetable')
       const steps=[]
-      dish.portion=dish.items.filter(([key])=>!pantry.some(([id])=>id===foods[key].fdc)||foods[key].fdc===170169).map(measure).join(' · ')
+      dish.portion=dish.items.filter(([key])=>!pantry.some(([id])=>id===foods[key].fdc)||foods[key].fdc===170169).map(([key,g])=>key===rice&&dish.fixedGrain===key&&g===100?'Light rice · 100 g (⅔ katori)':measure([key,g])).join(' · ')
       if(dish.label==='Snack'||dish.label==='Breakfast' && !grain&&!protein){
         const fruit=pick('fruit'),side=pick('side')
         if(fruit||side){
@@ -138,11 +167,12 @@ const IndianRecipes=(()=>{
         const rotis=grain && foods[grain].fdc===171844
         const curry={'Paneer':'Paneer masala','Cooked kidney beans':'Rajma curry','Cooked chickpeas':'Chana masala','Cooked lentils':'Masoor dal',
           'Cooked mung beans':'Moong dal','Cooked pigeon peas':'Toor dal','Cooked black-eyed peas':'Lobia curry',
-          'Boiled egg':'Anda curry','Roasted chicken':'Chicken masala'}
+          'Boiled egg':'Anda curry','Roasted chicken':'Chicken masala',
+          [label(175304)]:'Mutton curry',[label(175177)]:'Fish curry'}
         const tomato=dish.items.some(([key])=>key==='Tomato')
         const palak=veg==='Spinach' && /dal$/.test(curry[protein])
         const riceDal=protein && grain===rice && /dal$/.test(curry[protein])
-        const combine=riceDal && (rotation%2===0)===(dish.label==='Dinner')
+        const combine=riceDal && !dish.keepSeparate && (rotation%2===0)===(dish.label==='Dinner')
         dish.name=combine?curry[protein]+' khichdi':[protein && (curry[protein]||display(protein)),grain&&display(grain)].filter(Boolean).join(' with ')
         if(palak&&!combine)dish.name='Dal palak'+(grain?' with '+display(grain):'')
         if(veg && !palak && !(protein && veg==='Tomato'))dish.name+=(dish.name?' + ':'')+display(veg)+(veg==='Cucumber'?' salad':' sabzi')
@@ -155,15 +185,23 @@ const IndianRecipes=(()=>{
           if(combine)steps.push('Stir in the cooked dal and white rice. Add water to loosen, simmer until soft and mash gently.')
           else if(['Cooked chickpeas','Cooked kidney beans','Cooked black-eyed peas'].includes(protein))steps.push('Add the fully cooked '+display(protein)+' with a splash of water. Crush a few beans against the pan and simmer until the gravy coats the rest.')
           else if(protein==='Boiled egg')steps.push('Halve the peeled boiled eggs. Nestle them in the sauce, add a splash of water and simmer until hot.')
+          else if(protein===label(175304)||protein===label(175177))steps.push('Fold in the cooked '+(protein===label(175304)?'goat':'boneless fish')+' and heat through gently with a splash of water.')
           else if(protein==='Roasted chicken')steps.push('Shred the roast chicken and toss it through the pan with a splash of water. Heat thoroughly.')
           else steps.push('Stir in the prepared '+display(protein)+' with a little water. Simmer until hot and thickened.')
         }
         if(grain&&!combine)steps.push(rotis?'Warm the prepared rotis on a dry tawa and serve alongside.':'Serve the weighed portion of '+display(grain)+' warm.')
         if(!steps.length)steps.push('Serve the listed ingredients in the measured amounts.')
       }
+      if(dish.accompaniments?.length){
+        for(const key of dish.accompaniments){
+          const curd=foods[key].fdc===171284
+          dish.name+=' + '+(curd?'dahi':display(key))
+          steps.push(curd?'Serve the measured plain curd alongside.':'Warm the cooked '+display(key)+' with a splash of water and serve alongside.')
+        }
+      }
       dish.steps=steps
     }
-    return {choices,breakfast,prepare,usable,label}
+    return {choices,breakfast,prepare,usable,label,personal:usual.length>0}
   }
   return {pantry,create}
 })()

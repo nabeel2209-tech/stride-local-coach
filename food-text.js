@@ -12,7 +12,7 @@ const FoodText=(()=>{
   }
   const rice='Cooked white rice',dal='Cooked pigeon peas'
   const batter=[[169756,20],[174259,20/3]]
-  add('idli|idlis|idly|idlies|idlys|rice idli|steamed idli',50,'piece',batter)
+  add('idli|idili|idilis|idlis|idly|idlies|idlys|rice idli|steamed idli',50,'piece',batter)
   add('sambar|sambhar|sambaar|sambaru|sambaaru',150,'katori',[[dal,55],['Tomato',25],['Carrot',20],[170000,10],[171016,3],[170923,1]])
   add('coconut chutney|coconut chatni|coconut chutni|nariyal chutney|thengai chutney',15,'tbsp',170169,2)
   add('peanut chutney|groundnut chutney',15,'tbsp',[[173806,10]],2)
@@ -51,7 +51,7 @@ const FoodText=(()=>{
   add('ghee',5,'tsp',173412)
   add('sugar',4,'tsp',169655)
   add('oil|sesame oil',5,'tsp',171016)
-  add('bread|whole wheat bread',30,'slice',172688)
+  add('bread|whole wheat bread|toast|wheat toast',30,'slice',172688)
   add('oats|dry oats',40,'serving','Dry oats')
   for(const [name,g] of Object.entries({Banana:118,Apple:180,Orange:130,Mango:200,Guava:100,Almonds:1.2,Cashews:1.6})){
     const key=name.toLowerCase().replace(/s$/,'')
@@ -80,17 +80,28 @@ const FoodText=(()=>{
     ['watermelon',150,'serving','Watermelon'],['coconut water',240,'glass',170174]
   ]
   for(const args of extras)add(...args)
+  add('poha|aval|kanda poha|aval upma',180,'katori',[['Dry poha',60],[170000,25],[171016,5]])
+  add('potato sandwich|aloo sandwich|potato sandwiches',150,'piece',[[172688,60],[170440,90]])
+  add('avocado toast|avocado tost|avocado on toast',90,'slice',[[172688,30],['Avocado',60]])
+  add('peanut butter|pb',16,'tbsp',172470)
+  add('date|dates|khajur',24,'piece',168191)
+  add('protein shake|whey protein shake|whey shake|whey protein|whey|protein powder',30,'scoop',173180)
+  add('soy protein|soy protein shake',30,'scoop',173181)
+  add('mutton|goat|roasted goat',100,'serving',175304)
+  add('fish|grilled fish|tilapia',100,'serving',175177)
+  add('light rice|little rice|small portion of rice',100,'serving',rice)
+  add('avocado',100,'serving','Avocado')
   const words={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5,quarter:0.25}
-  const units={g:1,gm:1,gms:1,gram:1,kg:1000,ml:1,katori:150,bowl:150,tbsp:15,tablespoon:15,tsp:5,teaspoon:5,cup:240,glass:240,plate:300,piece:null,pc:null,slice:null,serving:null}
+  const units={g:1,gm:1,gms:1,gram:1,kg:1000,ml:1,katori:150,bowl:150,tbsp:15,tablespoon:15,tsp:5,teaspoon:5,cup:240,glass:240,plate:300,piece:null,pc:null,slice:null,scoop:null,serving:null}
   const normal=s=>s.toLowerCase().trim().replace(/\s+/g,' ')
   for(const entry of n.index){
     const key=normal(entry.label)
     if(!rules.has(key)&&/^[a-z -]+$/.test(key))add(key,100,'serving',entry.label)
   }
   function parse(text){
-    const clean=normal(text.replace(/\n/g,',')).replace(/^(?:today )?(?:i )?(?:just )?(?:ate|had|have eaten|consumed)\s+/,'')
+    const clean=normal(text.replace(/\n/g,',').replace(/\b(?:pre[\s-]*work[\s-]*out|post[\s-]*work[\s-]*out|before (?:the )?(?:gym|training|workout)|after (?:the )?(?:gym|training|workout))\b\s*[:–—-]?/gi,'')).replace(/peanut butter on (?:wheat )?toast/g,'peanut butter with toast').replace(/^(?:today )?(?:i )?(?:just )?(?:ate|had|have eaten|consumed)\s+/,'')
       .replace(/[.!]+$/,'').replace(/\b(\d+) 1\/2\b/g,'$1.5').replace(/\b(\d+) 1\/4\b/g,'$1.25').replace(/(\d)½/g,'$1.5').replace(/½|1\/2/g,'0.5').replace(/¼|1\/4/g,'0.25')
-      .replace(/\b(for )?(breakfast|lunch|dinner|snack)\b\s*:?/g,'').replace(/(\d)(gms?|grams?|ml|kg|g)\b/g,'$1 $2')
+      .replace(/\b(for )?(breakfast|lunch|dinner|snacks?)\b\s*[:–—-]?/g,'').replace(/(\d)(gms?|grams?|ml|kg|g)\b/g,'$1 $2')
       .replace(/\s+(?=\d+(?:\.\d+)?\s+[a-z])/g,(space,i,str)=>/[a-z]$/.test(str.slice(0,i))?',':space)
     const chunks=clean.split(/[,;+&]|\b(?:and|with|plus|along with)\b/).map(normal).filter(Boolean)
     const parts=[],unknown=[]
@@ -129,27 +140,72 @@ const FoodText=(()=>{
       localNames.set(alias.replace(/ *\(.*\)/,''),label)
     }
   }
+  const headings=/\b(?:pre[\s-]*work[\s-]*out|post[\s-]*work[\s-]*out|before (?:the )?(?:gym|training|workout)|after (?:the )?(?:gym|training|workout)|breakfast|lunch|dinner|(?:evening )?snacks?)\b/gi
+  function mealLabel(text){
+    const label=text.match(headings)?.[0].toLowerCase()
+    if(!label)return null
+    if(/^(pre|before)/.test(label))return 'Pre-workout'
+    if(/^(post|after)/.test(label))return 'Post-workout'
+    if(/snack/.test(label))return 'Snack'
+    return label[0].toUpperCase()+label.slice(1)
+  }
   function regular(text){
-    const parsed=parse(text)
-    const regularFoods=parsed.parts.flatMap(p=>p.items.map(([name])=>name))
-    const regularDishes=parsed.parts.map(p=>p.name)
-    const unknown=parsed.unknown.filter(({key})=>{
-      const label=localNames.get(key)
-      if(!label)return true
-      regularFoods.push(label)
-      regularDishes.push(key)
-      return false
-    })
+    const regularFoods=[],regularDishes=[],unknown=[],mealPrefs={}
+    // Preserve combinations within a meal and separate alternatives introduced by “or”.
+    const headingsFound=[...text.matchAll(headings)]
+    const sections=[]
+    if(headingsFound.length){
+      const before=text.slice(0,headingsFound[0].index).trim()
+      if(before)sections.push([null,before])
+      headingsFound.forEach((m,i)=>{
+        sections.push([mealLabel(m[0]),text.slice(m.index+m[0].length,headingsFound[i+1]?.index)])
+      })
+    }else{
+      const lines=text.split(/\n/).filter(s=>s.trim())
+      const order=lines.length===3?['Breakfast','Lunch','Dinner']:[]
+      lines.forEach((line,i)=>sections.push([order[i],line]))
+    }
+    for(const [slot,raw] of sections){
+      const chunks=raw.toLowerCase().replace(/^[\s:–—=-]+|[\s,.;-]+$/g,'').replace(/^(?:is |i (?:usually )?(?:have|eat) )/,'')
+        .replace(/([^0-9])\/(?=[^0-9])/g,'$1|').split(/\bor\b|[;|\n]/)
+      for(const option of chunks){
+        const daily=option.search(/\b(?:daily|every ?day)\b/)
+        const group=mealPrefs[slot]?.length||0
+        const parts=option.replace(/peanut butter on (?:wheat )?toast/g,'peanut butter with toast').split(/[,;+&]|\b(?:and|with|plus|along with)\b/)
+        let position=0
+        for(const piece of parts){
+          const start=option.indexOf(piece,position)
+          position=start+piece.length
+          const rare=/\b(?:rarely|occasionally|seldom)\b/.test(piece)
+          const key=piece.replace(/\b(?:rarely|occasionally|seldom|just|usually|daily|every ?day|sometimes)\b|[()]/g,' ').trim().replace(/\.$/,'')
+          if(!key)continue
+          const parsed=parse(key)
+          const entries=parsed.parts.map(p=>({name:p.name,items:p.items,grams:p.grams,
+            measured:!p.portion.startsWith('Assumed ')||p.name==='light rice'}))
+          for(const u of parsed.unknown){
+            const label=localNames.get(u.key)
+            if(label)entries.push({name:u.key,items:[[label,0]]})
+            else if(/^(?:mixed )?(?:veggies|vegetables|veg|sabzi)$/.test(u.key))entries.push({name:'vegetables',items:[]})
+            else unknown.push(u)
+          }
+          for(const entry of entries){
+            regularDishes.push(entry.name)
+            regularFoods.push(...entry.items.map(([name])=>name))
+            if(slot)(mealPrefs[slot]??=[]).push({...entry,group,rare,daily:daily>=0&&start<daily})
+          }
+        }
+      }
+    }
     const south=regularDishes.some(d=>/idli|dosa|chutney|sambar|pongal|uttapam|pesarattu|upma|curd rice/.test(d))
     const north=regularDishes.some(d=>/roti|naan|paratha|paneer|rajma|chole|chilla/.test(d))
-    const indian=regularDishes.some(d=>/dal|biryani|poori|chana|bhindi|lauki|karela|khichdi|besan|jeera|atta|aloo|palak/.test(d))
+    const indian=regularDishes.some(d=>/dal|poha|biryani|poori|chana|bhindi|lauki|karela|khichdi|besan|jeera|atta|aloo|palak/.test(d))
     const east=regularDishes.some(d=>/edamame|soy sauce|bok choy/.test(d))
     const mediterranean=regularDishes.some(d=>/hummus|pita|bulgur|feta/.test(d))
     const cuisine=Number(east)+Number(mediterranean)+Number(south||north||indian)>1?'global':
       south&&north?'indian':south?'south':north?'north':indian?'indian':
       east?'east':mediterranean?'mediterranean':'global'
-    return {regularFoods,regularDishes,cuisine,unknown}
+    return {regularFoods,regularDishes,cuisine,mealPrefs,unknown}
   }
-  return {parse,names,regular}
+  return {parse,names,regular,mealLabel}
 })()
 if(typeof module!=='undefined')module.exports=FoodText
