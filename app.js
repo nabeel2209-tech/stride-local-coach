@@ -317,6 +317,7 @@ function foodLink(food){return food.source||'https://fdc.nal.usda.gov/food-detai
 function foodSettings(goal){
   const style=goal.styleChoice||(goal.india?'indian':'auto')
   return `<h3>My usual food</h3>
+  ${Object.keys(goal.mealChoices||{}).length?'<p class="note">Changing your regular diet text or cuisine refreshes saved menus for this goal. Logged food stays unchanged.</p>':''}
   <label>Regular diet · one labelled meal per line<textarea name="usual" rows="7" maxlength="1500" placeholder="Breakfast - idli or poha&#10;Lunch - rice and dal daily with vegetables&#10;Snack - apple and almonds&#10;Pre-workout - banana&#10;Post-workout - milk and dates&#10;Dinner - roti with paneer">${escapeText(goal.usual||'')}</textarea></label>
   <p>Use “or” for alternatives. Mark staples “daily” and occasional choices “rarely”. Workout meals appear on scheduled or logged training days.</p>
   <label>Preferred cuisine<select name="styleChoice">${Object.entries(cuisineLabels).map(([key,text])=>'<option value="'+key+'" '+(style===key?'selected':'')+'>'+text+'</option>').join('')}</select></label>
@@ -533,21 +534,98 @@ function showWeek(){
     render()
   }
 }
+function mealDetail(d,indian){
+  return `${d.items.map(([name,g])=>'<div class="ingredient"><a href="'+foodLink(Nutrition.foods[name])+'" target="_blank" rel="noopener noreferrer">'+escapeText(indian?Nutrition.display(name):name)+'</a><b>'+g+' g</b></div>').join('')}
+    ${d.steps?'<ol>'+d.steps.map(step=>'<li>'+escapeText(step)+'</li>').join('')+'</ol>':''}`
+}
+function chooseMeal(slot){
+  const goal=current(),date=foodDay,food=Stride.mealPlan(goal,date)
+  const selected=food.remaining?.find(d=>d.label===slot)
+  if(!selected)return
+  const options=Stride.mealOptions(goal,date,slot)
+  const target=food.estimate?.target
+  const indian=goal.india||goal.onlyAvailable
+  function changes(option){
+    const rows=[]
+    for(const d of option.remaining){
+      if(d.label===slot)continue
+      const before=food.remaining.find(row=>row.label===d.label)
+      const amounts=d.items.flatMap(([key,g],i)=>{
+        const old=before.items[i][1]
+        return g===old?[]:[escapeText(indian?Nutrition.display(key):key)+' '+old+' → '+g+' g']
+      })
+      if(amounts.length)rows.push('<p><b>'+escapeText(d.label)+'</b> · '+amounts.join(' · ')+'</p>')
+    }
+    return rows
+  }
+  const cards=options.map((option,i)=>{
+    const {dish,total}=option,updates=changes(option)
+    const summary=updates.length?updates.length+' other '+(updates.length===1?'serving changes':'servings change'):'Other portions unchanged'
+    const projection=target?'<table class="macros"><thead><tr><th>Day</th><th>Projected</th><th>Target</th></tr></thead><tbody>'+
+      Targets.keys.map((key,i)=>'<tr><td>'+['kcal','Protein (g)','Carbs (g)','Fat (g)'][i]+'</td><td>'+total[key]+'</td><td>'+target[key]+'</td></tr>').join('')+
+      '</tbody></table>':'<p>Projected day · '+macroLine(total)+'</p>'
+    return `<article class="mealOption">
+      <h3>${escapeText(dish.name)}</h3>
+      <p>≈ ${dish.portion?escapeText(dish.portion):dish.items.reduce((sum,[,g])=>sum+g,0)+' g of ingredients'}</p>
+      <p class="optionMacros">${macroLine(dish)}</p>
+      <div class="projection"><b>Day · ${total.kcal}${target?' / '+target.kcal:''} kcal</b><span>${summary}</span></div>
+      <details><summary>Daily macros & portion changes</summary>${projection}${updates.join('')}</details>
+      <details><summary>Ingredients${dish.steps?' & recipe':''}</summary>${mealDetail(dish,indian)}</details>
+      <button type="button" class="dark" data-select-meal="${i}" aria-label="Choose ${escapeText(dish.name)}">Choose this meal</button>
+    </article>`
+  }).join('')
+  const help=target?'Servings adjust toward your daily calorie and macro targets. Estimates can fall short or go over.':'Use Set daily targets in Nutrition to adjust serving sizes automatically.'
+  openModal('Change '+escapeText(slot.toLowerCase()),`
+    <p class="currentMeal"><b>${dateLabel(date)} · Current</b> · ${escapeText(selected.name)} · ${selected.kcal} kcal</p>
+    ${options[0]?.replacePlanned?'<p class="foodWarning">Choosing a snack replaces the weighed snack ingredients you planned for this date.</p>':''}
+    ${cards?'<p>Other dishes and logged food stay in place. '+help+'</p>'+cards:
+      '<p class="note">No other recipes match this meal and your current food settings. Check the ingredients available for this meal.</p>'}`)
+  for(const button of $('modal').querySelectorAll('[data-select-meal]'))button.onclick=()=>{
+    const option=options[Number(button.dataset.selectMeal)]
+    const draft=$('ateText')?.value,logSlot=$('quickSlot')?.value
+    function refresh(){
+      save()
+      if(draft&&$('ateText')){
+        $('ateText').value=draft
+        $('ateText').dispatchEvent(new Event('input'))
+        $('quickSlot').value=logSlot
+      }
+      const control=document.querySelector('[data-meal-options="'+slot+'"]')
+      control?.focus({preventScroll:true})
+      control?.parentElement.previousElementSibling.scrollIntoView({block:'nearest'})
+      return control
+    }
+    const undo=Nutrition.applyMealOption(goal,date,option)
+    $('modal').close()
+    const control=refresh()
+    const notice=document.createElement('div')
+    notice.className='mealNotice'
+    notice.setAttribute('role','status')
+    notice.innerHTML='<span>'+escapeText(slot)+' changed · Day ≈ '+option.total.kcal+' kcal</span><button type="button">Undo</button>'
+    control.parentElement.after(notice)
+    notice.scrollIntoView({block:'nearest'})
+    notice.querySelector('button').onclick=()=>{
+      undo()
+      refresh()
+    }
+  }
+}
 function nutritionCard(goal,food){
   const action='<button id="diet">Food settings ↗</button>'
   const days='<div class="heading"><button aria-label="Previous day" data-day="-1">←</button><input aria-label="Food log date" id="diaryDate" type="date" value="'+foodDay+'"><button aria-label="Next day" data-day="1">→</button></div>'
   const warning=preferenceNote(goal)
   const mealControls='<div class="menuControls"><button type="button" class="dark" id="weekMenu">7-day menu</button>'+
     (foodDay!==today()?'<button id="todayMenu">Today</button>':'')+
-    '<button id="changeRecipes">Try other recipes for this day</button></div>'+
+    '<button id="changeRecipes">Change all meals</button></div>'+
     (warning?'<p class="foodWarning">'+escapeText(warning)+' Check Food settings.</p>':'')
   const indian=goal.india||goal.onlyAvailable
   const past=foodDay<=today()
-  const menu=(food.remaining||[]).map((d,i)=>`<details class="dish"><summary><small>${d.label}</small><h3>${escapeText(d.name)}</h3>
+  const menu=(food.remaining||[]).map((d,i)=>`<details class="dish"><summary><small>${d.label}</small>${d.chosen?'<span class="choiceTag">Your choice</span>':''}<h3>${escapeText(d.name)}</h3>
     ${d.portion?'<p class="portion">≈ '+escapeText(d.portion)+'</p>':''}<p>${d.kcal} kcal · ${d.protein} g protein · ${d.carbs} g carbs · ${d.fat} g fat</p>${d.steps?'<span class="cook">Ingredients & recipe</span>':''}</summary>
-    ${d.items.map(([name,g])=>'<div class="ingredient"><a href="'+foodLink(Nutrition.foods[name])+'" target="_blank" rel="noopener noreferrer">'+escapeText(indian?Nutrition.display(name):name)+'</a><b>'+g+' g</b></div>').join('')}
-    ${d.steps?'<ol>'+d.steps.map(step=>'<li>'+escapeText(step)+'</li>').join('')+'</ol>':''}</details>
-    ${past?'<div class="mealActions"><button class="dark" data-eat="'+i+'">Ate this</button><button data-adjust="'+i+'">Adjust portion</button><button data-instead="'+d.label+'">Ate something else</button></div>':''}`).join('')
+    ${mealDetail(d,indian)}</details>
+    <div class="mealActions">
+      <button type="button" class="changeMeal" data-meal-options="${d.label}" aria-label="Change ${d.label.toLowerCase()}">Change meal</button>
+      ${past?'<button class="dark" data-eat="'+i+'">Ate this</button><button data-adjust="'+i+'">Adjust portion</button><button data-instead="'+d.label+'">Ate something else</button>':''}</div>`).join('')
   const logged=food.eaten.map(r=>'<article class="eaten"><small>✓ '+escapeText(r.slot)+'</small><h3>'+escapeText(r.name)+'</h3><p>'+macroLine(r)+'</p><button data-edit-meal="'+r.index+'">Edit</button><button data-remove-food="'+r.index+'">Remove</button></article>').join('')
   const intake=(goal.intake||[]).map((item,i)=>item.date===foodDay&&item.planned?
     '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g planned snack <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
@@ -815,6 +893,7 @@ document.addEventListener('click',e=>{
   const action=e.target.closest('[data-session]')||e.target
   const {page:target,session,week:offset}=action.dataset
   const {eat,adjust,instead,editMeal}=e.target.dataset
+  if(e.target.dataset.mealOptions)return chooseMeal(e.target.dataset.mealOptions)
   if(eat!==undefined||adjust!==undefined){
     const dish=Stride.mealPlan(current(),foodDay).remaining?.[Number(eat??adjust)]
     if(!dish||foodDay>today())return
@@ -867,12 +946,14 @@ document.addEventListener('click',e=>{
   if(e.target.id==='weekMenu')return showWeek()
   if(e.target.id==='todayMenu'){foodDay=today();render();return}
   if(e.target.id==='changeRecipes'){
+    if(current().mealChoices)delete current().mealChoices[foodDay]
     current().recipeSwaps??={}
     const swaps=current().recipeSwaps
     swaps[foodDay]=(swaps[foodDay]||0)+1
     save()
   }
   if(e.target.id==='indiaMenu'){
+    delete current().mealChoices
     current().styleChoice='indian'
     current().cuisine='indian'
     current().india=true
@@ -884,7 +965,11 @@ document.addEventListener('click',e=>{
     showHabits($('preferences'))
     $('preferences').onsubmit=event=>{
       event.preventDefault()
-      Object.assign(current(),readFood(event.target))
+      const settings=readFood(event.target)
+      const goal=current()
+      if((goal.usual||'')!==settings.usual||Boolean(goal.india)!==settings.india||
+        (goal.cuisine||'global')!==settings.cuisine)delete goal.mealChoices
+      Object.assign(goal,settings)
       $('modal').close()
       save()
     }

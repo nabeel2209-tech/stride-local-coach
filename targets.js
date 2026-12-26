@@ -35,6 +35,11 @@ const Targets=(()=>{
   function difference(target,used){
     return Object.fromEntries(keys.map(k=>[k,Number((target[k]-used[k]).toFixed(1))]))
   }
+  // Use the same relative energy and macro weights to rank complete previews.
+  const weights={kcal:5,protein:2,carbs:1,fat:1}
+  function fitError(amount,target,budget=target){
+    return keys.reduce((sum,k)=>sum+weights[k]*((amount[k]-Math.max(0,budget[k]))/target[k])**2,0)
+  }
   // Coordinate search over discrete serving choices. Logged food and planned snacks are fixed.
   function fit({dishes,actual,target,foods,nutrients,pools,rotatedProtein,gramsFor,size,breakfast}){
     const planned=dishes.filter(d=>d.label!=='Already eaten')
@@ -73,7 +78,7 @@ const Targets=(()=>{
     const budget=difference(target,actual)
     function error(){
       const rest=nutrients(planned.flatMap(d=>d.items))
-      return keys.reduce((sum,k)=>sum+({kcal:5,protein:2,carbs:1,fat:1})[k]*((rest[k]-Math.max(0,budget[k]))/target[k])**2,0)
+      return fitError(rest,target,budget)
     }
     for(let pass=0;pass<4;pass++){
       for(const v of variables){
@@ -94,6 +99,6 @@ const Targets=(()=>{
       Object.assign(dish,nutrients(dish.items))
     }
   }
-  return {estimate,difference,goals,activities,keys,fit}
+  return {estimate,difference,goals,activities,keys,fit,fitError}
 })()
 if(typeof module!=='undefined')module.exports=Targets

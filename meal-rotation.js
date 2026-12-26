@@ -84,7 +84,7 @@ const MealRotation=(()=>{
       }
       return selected.length?at(selected,turn+1).label:pick(role,'Snack')
     }
-    function workout(slot,nutrients){
+    function workout(slot,nutrients,variation=0){
       const options=new Map()
       for(const part of parts(slot)){
         const {group,items}=part
@@ -101,7 +101,29 @@ const MealRotation=(()=>{
       }
       const recipes=[...options.values()].filter(list=>list.length)
       if(!recipes.length)return null
-      const selected=at(recipes,trainingIndex+swaps)
+      let selected=at(recipes,trainingIndex+swaps)
+      if(variation){
+        // Offer the other saved combinations first. Keep portions intact and
+        // only include a supplement when it was in this slot's regular diet.
+        const combos=recipes.map((_,i)=>at(recipes,trainingIndex+swaps-variation+i))
+        for(const recipe of recipes){
+          if(recipe.length<2)continue
+          const powder=recipe.find(p=>p.items.some(([key])=>[173180,173181].includes(foods[key].fdc)))
+          if(powder&&recipe.length>2)combos.push([powder])
+          for(let i=recipe.length-1;i>=0;i--){
+            if(recipe[i]===powder)continue
+            combos.push(recipe.filter((_,j)=>i!==j))
+          }
+        }
+        const part=(name,id,grams)=>({name,grams,items:[[byId.get(id).label,grams]]})
+        const banana=part('banana',173944,118),curd=part('dahi',171284,150)
+        const bread=part('bread',172688,30),spread=part('peanut butter',172470,16)
+        const dates=part('date',168191,24)
+        for(const combo of [[curd,banana],[bread,spread],[banana,spread],[curd,dates],[banana],[dates]]){
+          if(combo.every(p=>p.items.every(([key])=>usable(key)&&eligible(key))))combos.push(combo)
+        }
+        selected=at(combos,variation)
+      }
       const items=selected.flatMap(p=>p.items.map(pair=>pair.slice()))
       const names=selected.map(p=>p.name==='date'?'dates':p.name==='protein shake'?'whey shake':p.name)
       const powder=items.find(([key])=>[173180,173181].includes(foods[key].fdc))

@@ -219,3 +219,27 @@ dialog.routine{width:min(620px,96vw);padding:clamp(18px,4vw,30px);color:#191a1d;
 .usualPreview>div{margin:5px 0}
 .usualPreview p{margin-top:9px}
 .foodWarning{background:#fff1d6;color:#76401b;border-radius:12px;padding:12px;font-size:14px}
+
+/* A single meal can change independently of the calendar rotation. */
+.changeMeal,.choiceTag,.mealNotice,.projection{background:#e5f1e7;color:#18452f}
+.changeMeal:hover{background:#d6e9da}
+.choiceTag{display:inline-block;border-radius:14px;margin-left:10px;padding:3px 9px;font-size:12px}
+.currentMeal{color:var(--ink);margin:0 0 8px}
+.mealOption{border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 0}
+.mealOption h3{font-size:19px;line-height:1.28}
+.mealOption p{margin:6px 0}
+.mealOption .optionMacros{color:var(--ink);font-weight:600}
+.mealOption details{padding:10px 0;font-size:14px}
+.mealOption ol{padding-left:20px}
+.mealOption li{margin-bottom:6px}
+.mealOption .ingredient b{white-space:nowrap}
+.mealOption>button{width:100%;margin-top:4px}
+.projection,.mealNotice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
+.mealNotice{margin:-4px 0 14px;padding:2px 10px}
+.mealNotice button{text-decoration:underline;padding:10px}
+@media(max-width:480px){
+  dialog:has(.mealOption){padding:16px}
+  .mealOption{padding:12px}
+  .mealOption .macros{font-size:12px}
+  .mealActions button{font-size:13px;padding:10px 8px}
+}

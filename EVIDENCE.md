@@ -1,3 +1,11 @@
+# Single-meal choices and serving adjustments
+
+OpenAI Codex (GPT-6) traced how the initial portion search could switch proteins, separated recipe selection from serving weights, added the meal picker and wrote regression tests. The picker reuses the existing ingredient and recipe rankings, including any saved model preferences. No new model call, training or remote food diary is required.
+
+For the selected date, Stride tries up to 14 rotations of the requested meal against the other displayed recipes. It subtracts logged food, preserves measured amounts and runs the local serving search for each candidate. The comparison weights relative squared errors in calories, protein, carbohydrate and fat by 5, 2, 1 and 1. It includes different main ingredients and prioritizes familiar workout combinations. These weights and the six-option display limit are product choices. The solver is approximate and can leave a gap. Without a daily target it offers recipe changes with standard or selected portions.
+
+Run `node --test` for 84 tests. `meal-options.test.cjs` compares previewed and saved totals across six slots, reloads, independent dates, undo, changes to workout and serving sizes, manual entries, weighed snacks, limited ingredients and dietary restrictions. A jsdom walkthrough also exercised the buttons, weekly navigation, logging, unsaved text and the whole-day reset. A fictional training day offered six alternatives per slot and every selected preview matched its saved totals. The DOM tests simulate browser APIs and do not verify layout on a physical phone. No clinical validation was performed.
+
 # Date-based menu rotation and meal-specific preferences
 
 OpenAI Codex (GPT-6) reproduced a sequence of identical menus on dates before the goal start. The previous implementation clamped all such dates to zero. The parser also discarded meal labels and merged familiar foods into one list. The fix uses signed day offsets, separate meal preferences, workout-day rotation and a seven-day preview. Rest days and logged sessions use the same calendar as the planner. Local logic rotates foods and fits remaining portions. No new inference service or profile upload is involved.

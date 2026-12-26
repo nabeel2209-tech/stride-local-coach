@@ -130,8 +130,9 @@ const IndianRecipes=(()=>{
           steps.push('Scatter crushed roasted peanuts on top.')
         }
       }
-      portion=portion.replace(/(\d+½?)/g,n=>String(Number(((parseInt(n)+(n.endsWith('½')?0.5:0))*size).toFixed(1))))
-      return {name,items,steps,portion}
+      const template=portion
+      portion=scalePortion(template,size)
+      return {name,items,steps,portion,template}
     }
     const amount=(g,unit)=>Number((g/unit).toFixed(1))
     function measure([key,g]){
@@ -203,6 +204,9 @@ const IndianRecipes=(()=>{
     }
     return {choices,breakfast,prepare,usable,label,personal:usual.length>0}
   }
-  return {pantry,create}
+  function scalePortion(portion,size){
+    return portion.replace(/(\d+½?)/g,n=>String(Number(((parseInt(n)+(n.endsWith('½')?0.5:0))*size).toFixed(1))))
+  }
+  return {pantry,create,scalePortion}
 })()
 if(typeof module!=='undefined')module.exports=IndianRecipes

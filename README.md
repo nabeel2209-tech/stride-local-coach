@@ -64,9 +64,17 @@ Dinner - rice with rajma
 
 Open **Nutrition → 7-day menu** to review the week starting on any date. Select **View day** to edit or log a meal. Calendar rotation continues before the first session. Your breakfast list guides recipe choices. Daily lunch staples can stay the same while compatible sides change. “Rarely” makes an ingredient eligible on one day in fourteen. A “light rice” portion defaults to 100 g cooked, and a “protein shake” uses 30 g generic whey powder with water unless adjusted. Mutton and fish use cooked goat and tilapia as estimates. Confirm the ingredients, quantities and product labels.
 
-Workout slots appear on scheduled and recorded training days when there are matching usual foods. They count towards the same budget. Logging a replacement removes the corresponding suggestion. An individual day can be changed with **Try other recipes for this day**. Existing saved meal descriptions are parsed locally on load. Check the preview for unrecognized entries and conflicts. Use **Add missing usual ingredients to my shopping list** to include compatible ingredients when strict selection is enabled.
+Workout slots appear on scheduled and recorded training days when there are matching usual foods. They count towards the same budget. Logging a replacement removes the corresponding suggestion. Existing saved meal descriptions are parsed locally on load. Check the preview for unrecognized entries and conflicts. Use **Add missing usual ingredients to my shopping list** to include compatible ingredients when strict selection is enabled.
 
 Review the cuisine and meal matches before creating the plan. You can override the cuisine. A local dictionary recognizes dishes and ingredients. Indian profiles activate regional recipes. Mediterranean and East Asian preferences adjust ingredient ranking. Unrecognized names appear in the preview and have no effect on ranking. Repeated ingredients from the list have extra weight. The optional diary setting also counts each ingredient once per logged entry across the last 60 entries for this goal. Manual macro totals have no ingredients to learn from. Diet, exclusions and strict shopping lists take priority.
+
+### Change one meal
+
+Open **Nutrition**, choose a date and tap **Change meal** beside a suggestion. Compare up to six recipes with serving sizes and nutrition estimates. Open **Daily macros & portion changes** to see the projected day and the ingredients that would change in other servings. Use **Ingredients & recipe** to review the food before choosing. A smaller shopping list or exclusions can leave fewer options.
+
+**Choose this meal** saves that selection for the active goal and date on this device. You can change several meals independently, plan ahead in the seven-day menu or use **Undo** immediately after a change. **Change all meals** resets the recipe choices for the displayed day and rotates the suggestions. Updating the usual diet text or cuisine refreshes saved menus for that goal. Food logs remain intact.
+
+**Set daily targets** enables portion fitting. The planner counts all logged food once, keeps the other dishes and their ingredients, and adjusts eligible serving weights. A measured staple, workout portion or explicitly weighed snack stays fixed during fitting. Choosing an alternative to the weighed snack itself replaces that snack. Changing a suggestion does not record it as eaten. Use **Ate this** or log the food you actually ate.
 
 ### Photo estimates
 
@@ -108,7 +116,7 @@ In Nutrition, select **Try South Indian breakfasts & Indian meals** to rotate am
 
 ### Measured recipes
 
-Expand a meal for weighed ingredients, cooking steps and USDA links. **Try other recipes for this day** rotates eligible choices for the displayed date. The browser model ranks compatible breakfast templates when generating a goal with Indian staples or a strict list. The planner rotates templates, combines compatible sides and recalculates nutrients as preferences change.
+Expand a meal for weighed ingredients, cooking steps and USDA links. **Change all meals** rotates eligible choices for the displayed date. The browser model ranks compatible breakfast templates when generating a goal with Indian staples or a strict list. The planner rotates templates, combines compatible sides and recalculates nutrients as preferences change.
 
 Select cooked white rice for meals and dry white rice plus dry urad dal for idli or dosa. The batter amounts are dry equivalents per serving. For rava upma choose dry rava. Water is implicit. Extra seasonings and changes to the recipe need separate accounting. A katori here means an estimated 150 g of cooked rice, dal or curd, or 100 g of vegetables. A prepared roti is estimated at 40 g. These are app conventions and actual serving sizes vary. Grams drive calculations. Daily totals use unrounded inputs.
 

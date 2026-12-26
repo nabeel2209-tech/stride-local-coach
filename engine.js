@@ -230,7 +230,7 @@ const Stride = (() => {
     const start=offset%ids.length
     return ids.slice(start).concat(ids.slice(0,start)).slice(0,limit)
   }
-  function mealPlan(goal,day){
+  function mealPlan(goal,day,optionSlot=null){
     const last=goal.logs.at(-1)
     if(!day)return menu.day(goal,last||plan(goal)[0])
     const offset=Math.round((new Date(day+'T12:00:00')-new Date(goal.start+'T12:00:00'))/86400000)
@@ -242,7 +242,12 @@ const Stride = (() => {
       sessions:completed,minutes:completed.reduce((sum,s)=>sum+s.minutes,0),
       title:completed.map(s=>s.title+' ('+s.minutes+' min, '+s.effort+')').join(' + '),actual:true
     }:planned
-    return menu.day(goal,session,offset,day,trainingIndex)
+    return menu.day(goal,session,offset,day,trainingIndex,optionSlot)
+  }
+
+  function mealOptions(goal,day,slot){
+    if(!day||!menu.logSlots.includes(slot))return []
+    return mealPlan(goal,day,slot)
   }
 
   function dateFor(goal,index) {
@@ -262,6 +267,6 @@ const Stride = (() => {
     }
     return rows
   }
-  return {library,match,reconcile,related,plan,mealPlan,dateString}
+  return {library,match,reconcile,related,plan,mealPlan,mealOptions,dateString}
 })()
 if(typeof module!=='undefined') module.exports=Stride
