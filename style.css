@@ -132,9 +132,78 @@ nav{gap:0;overflow-x:auto}nav button{padding:9px 5px;font-size:13px}
 textarea{font:inherit;font-size:16px;color:inherit;display:block;margin-top:6px;width:100%;padding:12px;border:1px solid #cdd2c9;border-radius:10px;resize:vertical}
 .usualPreview{background:#f0f3e9;border-radius:12px;padding:10px;margin-bottom:12px}
 .usualPreview:empty{display:none}
-.guide{margin:10px 0 14px;background:#f1f5ed;border-radius:16px;padding:10px}
-.guide svg{display:block;max-height:205px;width:100%}
-.guide figcaption{text-align:center;font-size:12px;color:#476051}
-.guideSteps{line-height:1.55;padding-left:22px}
-.guideSteps li{margin-bottom:8px}
 @media(max-width:530px){.goalActions{gap:2px}.goalActions button{padding:10px 9px}.logo{font-size:26px}.top{gap:12px}.bar{gap:6px}}
+
+/* Routine overview and exercise demonstrations */
+.categoryTiles,.cueCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.categoryTiles{gap:4px;border-radius:15px;overflow:hidden}
+.blockColor.warm{background:#ffc525;color:#191a1d}
+.blockColor.cardio{background:#d83520;color:white}
+.blockColor.core{background:#191a1d;color:white}
+.blockColor.stretch{background:#2458d7;color:white}
+.blockColor.strength{background:#9d3429;color:white}
+.blockColor.skills{background:#17695e;color:white}
+.categoryTiles button{position:relative;text-align:left;font-size:16px;font-weight:650;line-height:1.25;border-radius:0;padding:11px 14px}
+.categoryTiles button:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
+.categoryTiles button:last-child:nth-child(odd){grid-column:1/-1}
+.categoryTiles strong{display:block;font-size:21px;margin-bottom:3px;letter-spacing:-.4px;pointer-events:none}
+.categoryTiles button::after{content:'↓';position:absolute;top:12px;right:14px;font:500 20px/1 Arial}
+.categoryTiles button[data-session]::after{content:'↗'}
+.categoryTiles button,.cueCards h3,.routine h2,.stageTitle h3{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed}
+dialog.routine{width:min(620px,96vw);padding:clamp(18px,4vw,30px);color:#191a1d;overscroll-behavior:contain}
+.routine .heading{align-items:flex-start;margin-bottom:6px}
+.routine h2{font-weight:850;font-size:clamp(31px,7vw,43px);letter-spacing:-1.2px;line-height:1.12}
+.routine #close{background:#f2f3f4;border-radius:50%;height:36px;width:36px;padding:0;flex-shrink:0}
+.routine p{color:#555c66}
+.sessionDate{font-size:14px;font-weight:bold;color:#4b5662}
+.routine .brief{font-size:16px;line-height:1.5;margin:10px 0 18px}
+.movementKey{background:#f1f2f3;border-radius:15px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;margin:16px 0;padding:8px 12px 8px 0}
+.movementKey .keyDemo{width:32%;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:0}
+.keyDemo svg{width:100%;max-height:110px}
+.keyDemo .motionToggle{font-size:12px;color:#383d47;padding:3px 15px;text-decoration:underline}
+.movementKey>div{display:grid;gap:6px}
+.movementKey>div>div{display:flex;align-items:center;gap:10px}
+.movementKey i{width:25px;height:9px;flex-shrink:0;border-radius:8px;background:#191a1d}
+.movementKey>div>div:first-child i{opacity:.23}
+.movementKey>div>div:last-child i{background:#dc371f;height:4px}
+.cueCards{gap:10px}
+.cueCards>div{padding:13px 15px;border:1.5px solid #dce0e4;border-radius:14px}
+.cueCards h3{font-size:21px;line-height:1.2;letter-spacing:-.5px;margin:0 0 5px}
+.cueCards p{font-size:14px;line-height:1.42}
+.motionNote{margin:18px 0;font-size:13px}
+.stage{margin:14px 0 28px;scroll-margin-top:14px;outline:none}
+.stageTitle,.technique h4{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.stageTitle{border-bottom:2px solid #191a1d;padding-bottom:5px}
+.stageTitle h3{font-size:22px;font-weight:800;line-height:1.25}
+.stageTitle i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:9px}
+.stageTitle button{font-size:13px;flex-shrink:0;padding:10px 5px}
+.technique+.technique{border-top:1px solid #dce0e4;margin-top:24px}
+.technique h4{font-size:18px;line-height:1.3;margin:18px 0 6px;overflow-wrap:anywhere}
+.technique h4:first-letter{text-transform:uppercase}
+.technique h4 span{border-radius:9px;background:#f2f3f4;font-size:14px;flex-shrink:0;padding:6px 10px}
+.guide{background:#f2f3f4;border-radius:16px;margin:14px 0 12px;padding:10px 14px}
+.guide svg{display:block;width:100%;max-height:220px}
+.guide figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#535961;text-align:left;font-size:12px}
+.guide .motionToggle{background:#191a1d;border-radius:30px;min-width:70px;padding:10px 13px;color:white;font-size:13px}
+.guideSteps{padding-left:22px;margin-top:10px}
+.guideSteps li{line-height:1.52}
+.guideSteps li::marker{font-weight:bold}
+@media(max-width:480px){
+  dialog.routine{width:100%;max-width:100%;max-height:96dvh;border-radius:18px;padding:18px}
+  .categoryTiles button{padding:10px;font-size:14px}
+  .categoryTiles strong{font-size:18px}
+  .categoryTiles button::after{right:10px;font-size:16px}
+  .cueCards{gap:8px}
+  .cueCards>div{padding:10px}
+  .cueCards h3,.stageTitle h3{font-size:19px}
+  .cueCards p{font-size:13.5px}
+  .movementKey{gap:1px;font-size:12.5px;padding:10px 6px 10px 0}
+  .movementKey i{width:17px;height:7px}
+  .movementKey>div>div{gap:6px}
+  .guide svg{max-height:185px}
+}
+@media(max-width:360px){
+  .categoryTiles button::after{display:none}
+  .movementKey .keyDemo{width:28%}
+  .cueCards{grid-template-columns:1fr}
+}

@@ -41,7 +41,13 @@ Set the primary focus and any supporting work independently for each goal. For a
 
 Create up to three active goals. Open **Goals** to switch, archive or restore plans. Each has its own schedule, diary and progress. **Developer mode** removes the cap in this browser. Anyone using the app can turn it on. Switching it off retains the current goal and up to two others, with additional goals archived. Earlier users with more than three goals can restore extras from the archive.
 
-In a session, open **How to do it** under a movement. The Library also has stick figures and written instructions for all 887 exercises, including 123 stretches. Figures show estimated body positions with equipment omitted. Some references use one pose, a related movement or a simplified drawing. Read the steps before trying a movement. Seek qualified instruction for unfamiliar techniques.
+Open **Today → View routine** or choose a session in **Plan**. The day number counts calendar days from the start of this goal. The summary shows the planned time for each category, coaching cues and the next scheduled session. Tap a colour tile to go to the first movement in that category. The exercise order stays the same, even when a category occurs more than once. In a logged session, the recorded duration appears separately from the planned breakdown.
+
+![Squat, wall slide and bridge movement previews](evidence/routine.gif)
+
+The faded figure marks the starting position. The solid figure moves along the direction of the red arrow. Use **Pause** to show the finish or **Play** to restart. The 2.6-second loop illustrates a movement. Follow the written timing for reps, holds and rest. Reduced-motion settings start with a still view.
+
+Sessions and the Library show stick figures and written instructions for all 887 exercises, including 123 stretches. The app animates 868 exercises and keeps 19 static when a second distinct pose is unavailable. Figures show estimated body positions with equipment omitted. Some references use one pose, a related movement or a simplified drawing. Read the steps before trying a movement. Seek qualified instruction for unfamiliar techniques.
 
 ### Usual diet
 

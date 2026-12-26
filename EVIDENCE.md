@@ -1,3 +1,13 @@
+# Routine summaries and animated movement guides
+
+OpenAI Codex (GPT-6) implemented a display layer over the existing session planner using the supplied visual reference. The app computes scheduled day numbers, per-category minutes, interval cues and the next session locally. A category shortcut goes to its first occurrence. Earlier logs preserve actual minutes separately from the original timed steps. No new model inference or training is involved.
+
+The SVG renderer uses existing MoveNet landmarks with hand-authored sequences for selected common movements. It aligns photo poses, interpolates limb angles and draws a faded starting pose with a direction arrow. Animations stop outside the viewport. Reduced motion defaults to a still reference. Of 887 exercises, 868 have a movement preview and 19 show a still pose. These are approximate projections, with no form assessment or professional validation. The 2.6-second loop is a visual aid. Exercise timing comes from the plan.
+
+![Squat, wall slide and bridge at 25 frames per second](evidence/routine.gif)
+
+Run `node --test` for 68 tests, including category totals across 30 areas, mixed sections, effort history, finite animation coordinates and squat foot positions. A jsdom walkthrough with simulated visibility and animation frames checked navigation, playback, reduced motion, logging and review. The sample GIF was rendered from the app's SVG output using resvg and gifenc. Headless Chrome failed to launch in the sandbox, so these checks do not verify full page layout on a physical phone.
+
 # Photo diary, usual meals, goal manager and movement guides
 
 OpenAI Codex (GPT-6) implemented the local UI, meal ranking, portion heuristics, goal management, diagrams, build scripts and tests. The hosted planner continues to use MiniLM for semantic ranking. Ingredient frequencies, restrictions and macro calculations run locally.

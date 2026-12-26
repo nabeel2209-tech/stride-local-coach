@@ -13,9 +13,12 @@ function save(){
   render()
 }
 function openModal(title,html){
+  Motion.release($('modal'))
+  $('modal').classList.remove('routine')
   $('modal').innerHTML='<div class="heading"><h2>'+title+'</h2><button aria-label="Close" id="close">✕</button></div>'+html
   $('close').onclick=()=>$('modal').close()
   $('modal').showModal()
+  $('modal').scrollTop=0
 }
 function art(){
   const c=$('art')
@@ -99,6 +102,7 @@ function renderLibrary(){
     const valid=kind!=='foods'||(grams>=1&&grams<=5000)
     $('matches').textContent=valid?matching.length+' results · '+(kind==='foods'?'USDA and product labels · weights as described':kind==='exercises'?'Free Exercise DB · reference instructions':'Research summaries · open a record for its source'):'Enter 1 to 5,000 grams.'
     $('more').hidden=!valid||matching.length<=limit
+    Motion.release($('results'))
     $('results').innerHTML=valid?matching.slice(0,limit).map(entry=>{
       let summary,content
       if(kind==='research'){
@@ -115,6 +119,7 @@ function renderLibrary(){
       }
       return '<details><summary>'+summary+'</summary>'+content+'</details>'
     }).join(''):''
+    if(kind==='exercises')Motion.observe($('results'))
   }
   $('kind').onchange=()=>{
     $('search').value=''
@@ -497,6 +502,7 @@ function foodSummary(food){
 
 
 function render(){
+  Motion.release($('view'))
   const goal=current(), plan=Stride.plan(goal), next=plan.find(s=>!s.done)
   const count=goal.logs.length
   const nextWeek=Math.floor((next?.index??plan.length-1)/goal.days)
@@ -522,7 +528,8 @@ function render(){
   const focus=card('Training focus',goal.areas.map(a=>row('→',Stride.library[a][0],Stride.library[a][3]+' tracked')).join('')+
     (goal.areas.length?'<button class="dark" id="exercisePrefs">Exercise preferences</button>':'')+
     research([...new Set(plan.slice(week*goal.days,(week+1)*goal.days).flatMap(s=>s.refs||[]))])+'<p class="note">Foundation plan for healthy adults. Specialized skills and event readiness need a separate assessment. Adjust around other activities and rest as needed. Stop if a movement causes pain.</p>')
-  const left={Today:hero+schedule,Plan:schedule,Progress:log,Nutrition:nutrition}
+  const overview=page==='Today'&&next?card('Routine overview',categoryTiles(Routine.describe(next,plan,goal),next.index),'<button data-session="'+next.index+'">View routine →</button>'):''
+  const left={Today:hero+overview+schedule,Plan:schedule,Progress:log,Nutrition:nutrition}
   const right={Today:summary+card('Meal idea','<h3>'+escapeText(food.remaining?.find(d=>d.label==='Lunch')?.name||food.meals[0]||'Review your food log')+'</h3><p class="note">' +escapeText(food.note)+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)+foodHistory(goal)}
   $('view').innerHTML='<div class="grid"><div class="stack">'+left[page]+'</div><div class="stack">'+right[page]+'</div></div>'
   wireQuickLog()
@@ -656,18 +663,58 @@ function newGoal(){
     save()
   }
 }
-function showSession(index){
-  const goal=current(),s=Stride.plan(goal)[index]
+function categoryTiles(routine,sessionIndex){
+  return '<div class="categoryTiles">'+routine.tiles.map(t=>
+    '<button class="blockColor '+t.color+'" type="button" data-block="'+t.index+'" '+
+    (sessionIndex===undefined?'aria-controls="stage-'+t.index+'"':'data-session="'+sessionIndex+'"')+
+    '><strong>'+t.label+'</strong> '+t.minutes+' min</button>'
+  ).join('')+'</div>'
+}
+function routineOverview(s,r){
+  const legend='<div class="movementKey"><div class="keyDemo">'+Guides.example()+'<button type="button" class="motionToggle" hidden>Play</button></div>'+
+    '<div><div><i></i>Faded figure shows the start</div><div><i></i>Solid figure shows the finish</div><div><i></i>Arrow shows the direction</div></div></div>'
+  return '<div class="sessionDate">'+escapeText(s.title)+' · '+dateLabel(s.date)+'</div>'+
+    '<p class="brief">'+escapeText(r.summary)+'</p>'+categoryTiles(r)+legend+
+    '<div class="cueCards">'+r.cards.map(([key,body])=>'<div><h3>'+escapeText(key)+'</h3><p>'+escapeText(body)+'</p></div>').join('')+'</div>'
+}
+function routineGroup(group){
+  const heading='<div class="stageTitle"><h3><i class="blockColor '+group.color+'"></i>'+group.label+' · '+group.minutes+' min</h3><button type="button" data-overview>Overview ↑</button></div>'
+  return '<section class="stage" tabindex="-1" id="stage-'+group.index+'">'+heading+
+    group.steps.map(({name,time,detail})=>{
+      const exercise=Training.byName.get(name)
+      const guide=Guides.guide(name,exercise,detail)
+      return '<div class="technique">'+
+        '<h4>'+escapeText(name)+'<span>'+time+' min</span></h4><p>'+escapeText(detail)+'</p>'+
+        guide+'</div>'
+    }).join('')+'</section>'
+}
+function showSession(index,target){
+  const goal=current(),plan=Stride.plan(goal),s=plan[index]
   const canLog=index===goal.logs.length
-  openModal(s.title,'<p>'+dateLabel(s.date)+' · '+s.minutes+' min</p>'+s.steps.map(([title,time,detail])=>{
-    const exercise=Training.byName.get(title)
-    const guide='<details class="technique" '+(title===s.steps[1][0]?'open':'')+'><summary>How to do it · diagram & steps</summary>'+Guides.guide(title,exercise,detail)+'</details>'
-    return row(time+' min',title,detail)+guide
-  }).join('')+'<div class="note">'+s.reason+'</div>'+research(s.refs)+(canLog?`
+  const routine=Routine.describe(s,plan,goal)
+  openModal(routine.title,routineOverview(s,routine)+
+    '<p class="motionNote">Each loop shows the movement in 2.6 seconds. Follow the written pace and hold times.</p>'+
+    routine.groups.map(routineGroup).join('')+research(s.refs)+(canLog?`
     <form id="log"><label>Workout date<input type="date" name="completed" value="${today()}" max="${today()}" required></label><div class="pair"><label>Actual minutes<input type="number" name="minutes" min="1" max="600" required value="${s.minutes}"></label>
     <label>Effort<select name="effort"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></label></div>
     <label>Performance · ${s.unit} (optional)<input name="metric" type="number" min="0" step="any"></label>
     <button class="orange" type="submit">Log completed session</button></form>`:'<p class="note">'+(s.done?'Logged '+dateLabel(s.completed)+' · '+s.effort:'Preview · Complete earlier sessions first.')+'</p>'))
+  const modal=$('modal')
+  modal.classList.add('routine')
+  function jump(key){
+    const section=$('stage-'+key)
+    if(section){
+      section.focus({preventScroll:true})
+      section.scrollIntoView({block:'start'})
+    }
+  }
+  for(const tile of modal.querySelectorAll('[data-block]'))tile.onclick=()=>jump(tile.dataset.block)
+  for(const button of modal.querySelectorAll('[data-overview]'))button.onclick=()=>{
+    modal.scrollTop=0
+    modal.querySelector('[data-block]').focus({preventScroll:true})
+  }
+  Motion.observe(modal)
+  if(target!==undefined)jump(target)
   if(canLog)$('log').onsubmit=e=>{
     e.preventDefault()
     const data=Object.fromEntries(new FormData(e.target))
@@ -676,6 +723,9 @@ function showSession(index){
     save()
   }
 }
+$('modal').addEventListener('close',()=>{
+  if(!$('modal').open)Motion.release($('modal'))
+})
 document.addEventListener('change',event=>{
   if(event.target.id==='diaryDate' && event.target.value){
     foodDay=event.target.value
@@ -686,7 +736,8 @@ $('manage').onclick=manageGoals
 $('add').onclick=newGoal
 $('goals').onchange=e=>{state.active=Number(e.target.value);page='Today';save()}
 document.addEventListener('click',e=>{
-  const {page:target,session,week:offset}=e.target.dataset
+  const action=e.target.closest('[data-session]')||e.target
+  const {page:target,session,week:offset}=action.dataset
   const {eat,adjust,instead,editMeal}=e.target.dataset
   if(eat!==undefined||adjust!==undefined){
     const dish=Stride.mealPlan(current(),foodDay).remaining?.[Number(eat??adjust)]
@@ -723,7 +774,7 @@ document.addEventListener('click',e=>{
     $('search').focus()
   }
   if(offset){week+=Number(offset);render()}
-  if(session!==undefined)showSession(Number(session))
+  if(session!==undefined)showSession(Number(session),action.dataset.block)
   if(e.target.id==='undo'){current().logs.pop();save()}
   if(e.target.dataset.history){
     foodDay=e.target.dataset.history

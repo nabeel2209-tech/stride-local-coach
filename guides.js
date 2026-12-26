@@ -42,7 +42,7 @@ const Guides=(()=>{
     [/bird dog/i,[quadruped,change(quadruped,{3:[10,46],5:[-6,46],10:[77,49],12:[97,49]})],'Start on hands and knees. Reach one arm and the opposite leg away from you. Keep hips level, return and alternate.'],
     [/heel raise|calf raise|toe raise/i,[stand,change(stand,{11:[40,90],12:[60,90]})],'Use support. For heel raises, rise onto the balls of your feet. For toe raises, keep heels grounded and lift the forefoot. Lower slowly.'],
     [/hinge/i,[stand,hinge],'Soften your knees and send the hips back while keeping the spine long. Drive through your feet to stand.'],
-    [/squat|sit.to.stand|sit squats/i,[stand,squat],'Set a stable chair behind you. Bend hips and knees to lower toward the seat, then push through both feet to stand.'],
+    [/^(?!.*split squat).*squat|sit.to.stand/i,[stand,squat],'Set a stable chair behind you. Bend hips and knees to lower toward the seat, then push through both feet to stand.'],
     [/split squat|step.up/i,[walking,change(walking,{9:[33,80],10:[74,64],12:[76,88]})],'Use a stable support. Keep the leading knee tracking over the foot as you bend and straighten the legs.'],
     [/tree pose/i,[stand,tree],'Use a wall for balance. Rest one foot against the opposite ankle or calf, away from the knee joint. Return and switch.'],
     [/seated side|side bend/i,[stand,side],'Keep the hips steady. Reach one arm overhead and lean gently sideways, then return and switch sides.'],
@@ -58,38 +58,78 @@ const Guides=(()=>{
     [/walk|running|cool.down|heel.to.toe|toe tap|turn|stop/i,[stand,walking],'Use short controlled steps with a stable posture. Slow down gradually and keep your breathing easy.']
   ]
   const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-  function draw(p,x,y,width,height){
-    const xs=p.map(q=>q[0]),ys=p.map(q=>q[1])
-    const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2
-    const scale=Math.min((width-30)/Math.max(1,Math.max(...xs)-Math.min(...xs)),(height-28)/Math.max(1,Math.max(...ys)-Math.min(...ys)))
-    const coords=p.map(([a,b])=>[x+width/2+(a-cx)*scale,y+height/2+(b-cy)*scale])
-    const mid=i=>coords[i].map((v,k)=>(v+coords[i+1][k])/2)
-    const line=(ids,color,weight)=>'<polyline points="'+ids.map(id=>Array.isArray(id)?id.join(','):coords[id].join(',')).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linecap="round" stroke-linejoin="round"/>'
-    const dot=(i,r,c)=>'<circle cx="'+coords[i][0]+'" cy="'+coords[i][1]+'" r="'+r+'" fill="'+c+'"/>'
-    const ink='#153f33',far='#749b88'
-    return line([6,4,2],far,5)+line([8,10,12],far,6)+line([1,2],ink,5)+line([0,mid(1),mid(7)],ink,7)+line([7,8],ink,5)+line([7,9,11],ink,6)+line([1,3,5],ink,5)+dot(0,9,ink)+dot(5,3.6,'#e86132')+dot(6,3.6,'#e86132')+dot(11,3.5,ink)+dot(12,3.5,far)
+  const motion=typeof module==='undefined'?Motion:require('./motion')
+  // Authored side views keep the feet planted and make the direction visible.
+  const upright=[[52,7],[51,22],[53,22],[51,40],[53,40],[51,56],[53,56],[51,54],[53,54],[51,77],[53,77],[51,100],[53,100]]
+  const down=[[55,33],[46,46],[48,46],[64,45],[66,45],[80,44],[82,44],[31,74],[33,74],[54,78],[56,78],[51,100],[53,100]]
+  const bridge=change(floor,{9:[74,24],10:[76,26],11:[89,48],12:[91,50]})
+  const bug=change(arms([[26,29],[27,31],[26,12],[27,14]],floor),{9:[56,23],10:[58,26],11:[79,23],12:[81,26]})
+  const hamstring=change(floor,{9:[56,23],11:[79,23],3:[40,38],5:[55,31]})
+  const stride=[[55,9],[52,23],[55,23],[38,39],[65,40],[44,54],[81,40],[49,55],[52,55],[62,75],[39,75],[73,96],[26,93]]
+  const passing=[[55,7],[52,21],[55,21],[50,40],[56,40],[62,51],[68,51],[49,53],[52,53],[50,76],[63,73],[51,99],[42,86]]
+  const flip=p=>p.map((_,i)=>i===0?p[0]:p[i%2?i+1:i-1])
+  const gait=[stride,passing,flip(stride),flip(passing)]
+  const march=[knee,stand,change(stand,{10:[79,56],12:[77,78],4:[78,34],6:[69,48]}),stand]
+  // Two-link legs with each foot following the crank circle.
+  const cycling=Array.from({length:12},(_,i)=>{
+    const p=[[70,16],[57,24],[59,24],[71,36],[73,36],[82,49],[84,49],[37,53],[39,53]]
+    for(let side=0;side<2;side++){
+      const a=i*Math.PI/6+side*Math.PI,x=47+12*Math.cos(a),y=82+12*Math.sin(a)
+      const [hx,hy]=p[7+side],d=Math.hypot(x-hx,y-hy)
+      const k=Math.sqrt(Math.max(0,23**2-d*d/4))/d
+      p[9+side]=[(hx+x)/2+(y-hy)*k,(hy+y)/2-(x-hx)*k]
+      p[11+side]=[x,y]
+    }
+    return p
+  })
+  const circles=Array.from({length:8},(_,i)=>{
+    const x=4*Math.sin(i*Math.PI/4),y=7*Math.cos(i*Math.PI/4)
+    return arms([[22-x/2,22+y/2],[78+x/2,22+y/2],[5-x,22+y],[95+x,22+y]])
+  })
+  const sideSquat=[upright,down]
+  const illustrated={
+    Bodyweight_Squat:sideSquat,Sit_Squats:sideSquat,
+    Trail_Running_Walking:gait,Walking_Treadmill:gait,Jogging_Treadmill:gait,Running_Treadmill:gait,
+    Bicycling:cycling,Bicycling_Stationary:cycling,Arm_Circles:circles,
+    Butt_Lift_Bridge:[bridge,change(bridge,{7:[54,34],8:[56,36],9:[74,24],10:[76,26]})],
+    Dead_Bug:[bug,change(bug,{3:[10,42],5:[-6,39],10:[80,44],12:[102,41]})],
+    '90_90_Hamstring':[hamstring,change(hamstring,{11:[56,0]})]
+  }
+  function example(){
+    return motion.diagram('Squat example',sideSquat,false,'squat').svg
   }
   function guide(name,exercise,detail='',frames=typeof module==='undefined'?ExerciseFrames:require('./exercise-frames')){
     const matched=custom.find(([re])=>re.test(name))
-    let poses=exercise&&frames[exercise.id]
+    let poses=exercise&&illustrated[exercise.id]
+    if(!exercise){
+      if(/warm.up/i.test(name))poses=/pedal/i.test(detail)?cycling:/walk/i.test(detail)?gait:march
+      else if(/^(chair squats|sit.to.stands|sit squats)$/i.test(name))poses=sideSquat
+      else if(/march|knee lifts/i.test(name))poses=march
+      else if(/arm circles/i.test(name))poses=circles
+      else if(/glute bridge/i.test(name))poses=illustrated.Butt_Lift_Bridge
+      else if(/dead bug/i.test(name))poses=illustrated.Dead_Bug
+    }
+    const illustratedPose=!!poses
+    poses=poses||(exercise&&frames[exercise.id])
     const related={
       Bodyweight_Mid_Row:'Inverted_Row',Fan_Bike:'Bicycling_Stationary',Kettlebell_Overhead_Triceps_Extension:'Standing_Dumbbell_Triceps_Extension',
       Reverse_Band_Bench_Press:'Barbell_Bench_Press_-_Medium_Grip',Rowing_On_Water:'Rowing_Stationary'
     }
-    const exact=!!poses
+    const exact=!!poses&&!illustratedPose
     if(!poses&&exercise)poses=frames[related[exercise.id]]
-    if(!exercise&&/warm.up/i.test(name)&&/pedal/i.test(detail))poses=frames.Bicycling_Stationary
+    const photographed=!!poses&&!illustratedPose
     const extra={
       Iron_Cross:'Stand with light dumbbells at your sides. Bend into a squat while bringing your arms forward. Stand up as you open your arms to the sides. Lower with control.',
       Side_Jackknife:'Lie on one side with your knees slightly bent. Lift your upper body and legs toward one another. Lower gently, then repeat on the other side.'
     }
     const steps=exercise?.instructions?.length?exercise.instructions:[extra[exercise?.id]||(/warm.up|cool.down/i.test(name)&&detail)||matched?.[2]||detail||'Use the written session instructions and ask a coach to demonstrate unfamiliar movements.']
     poses=poses||matched?.[1]||[stand]
-    const chosen=poses.length<=2?poses:[poses[0],poses.at(-1)]
-    const svg=chosen.map((p,i)=>draw(p,170*i,0,156,155)).join('')
-    const diagram='<figure class="guide"><svg role="img" aria-label="'+escape(name).replaceAll('"','&quot;')+' position guide" viewBox="0 0 '+(chosen.length===1?156:326)+' 155">'+svg+(chosen.length===2?'<path d="M154 77h18m-6-6 6 6-6 6" fill="none" stroke="#ed6538" stroke-width="3"/>':'')+'</svg><figcaption>'+(exact?'Estimated from demonstration photos':'Simplified movement reference')+' · Equipment omitted</figcaption></figure>'
+    const {svg,moving}=motion.diagram(name,poses,photographed,poses===sideSquat?'squat':poses===gait?'gait':poses.at(-1)===overhead?'overhead':'')
+    const key=moving?'Faded start · Solid finish · Red arrow shows direction':'Single position'
+    const button=moving?'<button class="motionToggle" type="button" hidden>Play</button>':''
+    const diagram='<figure class="guide">'+svg+'<figcaption><span>'+key+'<br>'+(exact?'Estimated from photos':'Simplified guide')+' · Equipment omitted</span>'+button+'</figcaption></figure>'
     return diagram+'<ol class="guideSteps">'+steps.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol>'
   }
-  return {guide}
+  return {guide,example}
 })()
 if(typeof module!=='undefined')module.exports=Guides
