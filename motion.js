@@ -1,5 +1,6 @@
 // Pose order: head, paired shoulders, elbows, wrists, hips, knees and ankles.
 const Motion=(()=>{
+  const machines=typeof module==='undefined'?Machines:require('./machines')
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
   const mid=(p,i)=>mix(p[i],p[i+1],.5)
   const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
@@ -87,23 +88,27 @@ const Motion=(()=>{
     const tip=[polar(to,-8,tangent-.5),to,polar(to,-8,tangent+.5)]
     return '<path d="M'+round(from)+' Q'+round(ctrl)+' '+round(to)+' M'+tip.map(round).join(' L')+'" fill="none" stroke="#dc371f" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>'
   }
-  function diagram(name,input,photographed=false,variant=''){
-    const frames=fit(input,photographed)
+  function diagram(name,input,photographed=false,variant='',machineId){
+    const scene=machines.get(machineId)
+    const frames=scene?.poses||fit(input,photographed)
     const feet=variant==='squat'
-    const finish=variant==='gait' ? .25 : .5
+    const finish=scene?.finish??(variant==='gait' ? .25 : .5)
     const start=frames[0],end=poseAt(frames,finish)
-    const trace=feet?'M82 67 Q69 82 76 98 M69 93 L76 98 L79 89':
+    const trace=scene?scene.trace:feet?'M82 67 Q69 82 76 98 M69 93 L76 98 L79 89':
       variant==='overhead'?'M77 56 Q72 34 85 20 M78 22 L85 20 L86 28':''
     const pointer=trace?'<path d="'+trace+'" fill="none" stroke="#dc371f" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>':arrow(start,end)
     const moving=!!pointer
-    const ground=Math.max(...frames.flat().map(pt=>pt[1]))+5
-    const alt=(name+' · '+(moving?'movement from faded start to solid finish':'position reference')).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
-    const svg='<svg role="img" aria-label="'+alt+'" viewBox="0 0 240 158"'+(moving?' data-finish="'+finish+'" data-frames="'+JSON.stringify(frames)+'"':'')+'>'+
+    const ground=scene?145:Math.max(...frames.flat().map(pt=>pt[1]))+5
+    const alt=(name+(scene?' · '+scene.label:'')+' · '+(moving?'movement from faded start to solid finish':'position reference')).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+    const svg='<svg role="img" aria-label="'+alt+'" viewBox="0 0 240 158"'+(scene?' data-machine="'+scene.id+'"':'')+(moving?' data-finish="'+finish+'" data-frames="'+JSON.stringify(frames)+'"':'')+'>'+
       '<path d="M25 '+ground+' H215" stroke="#888e98" stroke-width="2.6" stroke-linecap="round"/>'+
-      (moving?body(start,false,feet):'')+body(end,true,feet)+pointer+'</svg>'
-    return {svg,moving}
+      (scene?machines.background(scene)+machines.markup(scene,end,'back'):'')+
+      (moving?body(start,false,feet):'')+body(end,true,feet)+
+      (scene?machines.markup(scene,end,'front'):'')+pointer+'</svg>'
+    return {svg,moving,equipment:scene?.label}
   }
   function paint(svg,p){
+    controls.get(svg).paintMachine?.(p)
     const bones=paths(p)
     const group=svg.querySelector('.solid')
     for(const line of group.querySelectorAll('polyline'))line.setAttribute('points',bones[line.dataset.bone].join(' '))
@@ -156,7 +161,7 @@ const Motion=(()=>{
     for(const svg of root.querySelectorAll('svg[data-frames]')){
       if(controls.has(svg))continue
       const button=svg.closest('.guide,.movementKey')?.querySelector('.motionToggle')
-      const state={frames:JSON.parse(svg.dataset.frames),play:!matchMedia('(prefers-reduced-motion: reduce)').matches,visible:false,button}
+      const state={frames:JSON.parse(svg.dataset.frames),paintMachine:machines.bind(svg),play:!matchMedia('(prefers-reduced-motion: reduce)').matches,visible:false,button}
       controls.set(svg,state)
       if(button){
         button.hidden=false

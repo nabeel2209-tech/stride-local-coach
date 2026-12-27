@@ -124,10 +124,11 @@ const Guides=(()=>{
     }
     const steps=exercise?.instructions?.length?exercise.instructions:[extra[exercise?.id]||(/warm.up|cool.down/i.test(name)&&detail)||matched?.[2]||detail||'Use the written session instructions and ask a coach to demonstrate unfamiliar movements.']
     poses=poses||matched?.[1]||[stand]
-    const {svg,moving}=motion.diagram(name,poses,photographed,poses===sideSquat?'squat':poses===gait?'gait':poses.at(-1)===overhead?'overhead':'')
+    const machineId=exercise?.id||(/rowing endurance/i.test(name)?'Rowing_Stationary':/warm.up/i.test(name)&&/pedal/i.test(detail)?'Bicycling_Stationary':null)
+    const {svg,moving,equipment}=motion.diagram(name,poses,photographed,poses===sideSquat?'squat':poses===gait?'gait':poses.at(-1)===overhead?'overhead':'',machineId)
     const key=moving?'Faded start · Solid finish · Red arrow shows direction':'Single position'
     const button=moving?'<button class="motionToggle" type="button" hidden>Play</button>':''
-    const diagram='<figure class="guide">'+svg+'<figcaption><span>'+key+'<br>'+(exact?'Estimated from photos':'Simplified guide')+' · Equipment omitted</span>'+button+'</figcaption></figure>'
+    const diagram='<figure class="guide">'+svg+'<figcaption><span>'+key+'<br>'+(equipment?'Illustration · '+escape(equipment):(exact?'Estimated from photos':'Simplified guide')+' · Equipment omitted')+'</span>'+button+'</figcaption></figure>'
     return diagram+'<ol class="guideSteps">'+steps.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol>'
   }
   return {guide,example}

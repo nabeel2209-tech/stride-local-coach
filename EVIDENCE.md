@@ -1,3 +1,11 @@
+# Machines and cable attachments
+
+OpenAI Codex (GPT-6) reproduced the missing apparatus in the arm curl and rope hammer curl. The previous photo landmarks described a body only. The new local SVG renderer pairs authored poses with machine frames, attachments and moving contact points. All 149 machine or cable entries and 12 additional setups use these illustrations. There is no new runtime model or external image request.
+
+![Arm curl machine, low pulley with split rope and leg extension](evidence/machines.gif)
+
+Run `node --test machines.test.cjs` to audit coverage, path updates across 33 samples per exercise and the wrist contacts and stack travel for both curls. The preview uses the app's SVG playback in jsdom, rendered by resvg and gifenc at 25 fps. These are simplified mechanical illustrations. Visual inspection and numerical checks cannot establish exercise safety, exact machine fit or realistic loading.
+
 # Single-meal choices and serving adjustments
 
 OpenAI Codex (GPT-6) traced how the initial portion search could switch proteins, separated recipe selection from serving weights, added the meal picker and wrote regression tests. The picker reuses the existing ingredient and recipe rankings, including any saved model preferences. No new model call, training or remote food diary is required.

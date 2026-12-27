@@ -47,7 +47,9 @@ Open **Today → View routine** or choose a session in **Plan**. The day number 
 
 The faded figure marks the starting position. The solid figure moves along the direction of the red arrow. Use **Pause** to show the finish or **Play** to restart. The 2.6-second loop illustrates a movement. Follow the written timing for reps, holds and rest. Reduced-motion settings start with a still view.
 
-Sessions and the Library show stick figures and written instructions for all 887 exercises, including 123 stretches. The app animates 868 exercises and keeps 19 static when a second distinct pose is unavailable. Figures show estimated body positions with equipment omitted. Some references use one pose, a related movement or a simplified drawing. Read the steps before trying a movement. Seek qualified instruction for unfamiliar techniques.
+Sessions and the Library show stick figures and written instructions for all 887 exercises, including 123 stretches. The app animates 871 exercises and keeps 16 static when a second distinct pose is unavailable. All 68 machine and 81 cable entries show the apparatus. Twelve additional exercises show equipment mentioned in their setup. Green pads and gold contacts distinguish the machine from the moving figure. Geometry, travel and stack height are illustrative. Actual machines vary and the illustration does not prescribe a load. Other guides can omit equipment. Some references use one pose, a related movement or a simplified drawing. Read the steps before trying a movement. Seek qualified instruction for unfamiliar techniques.
+
+![Machine curl, cable rope curl and leg extension](evidence/machines.gif)
 
 ### Usual diet
 
