@@ -1,0 +1,32 @@
+# How to reproduce the Day 1 measurements
+
+Use Node 22 or newer in the repository root. The offline evaluation reads source files and synthetic fixtures. It never reads browser history or account data. Output goes to stdout so a new run leaves the committed results intact.
+
+```sh
+node --test
+node tools/benchmark.mjs > /tmp/stride-evaluation.json
+node tools/benchmark.mjs --compare > /tmp/stride-comparison.json
+```
+
+The optional comparison loads the three previous guide scripts from commit `d852e6f` into a temporary directory and removes it afterwards. It needs that commit in the Git history. The normal run works in a shallow clone. The script returns a nonzero status for a missing or failed gate. Quality observations and timings remain visible even when a gate fails. Run with a clean app checkout because HEAD identifies the tested version.
+
+## Definitions
+
+* **Plan matrix.** Every training focus × four equipment settings × three levels. Each plan has three sessions per week for two weeks starting on a fixed Monday. The first selected ID is both blocked and sent back as an AI preference before replanning. Each planned day checks its steps, total minutes, evidence IDs and selected catalog exercise IDs. The gear rule permits sport-specific equipment for cycling, rowing and swimming only. A separate run-specific check flags pool jogging even for gym profiles. Free-text drills without catalog IDs are outside the equipment audit. A logged hard first session must leave five future sessions open and reduce the second from 30 to 25 minutes.
+* **Menus.** One fictional adult profile with three different food settings over seven dates each. Mixed and vegetarian menus use Indian recipes. The vegan case permits only nine ingredients. For every offered swap, save and reload the date, check every food against the diet and pantry, preserve all other dish names and ingredients, and reproduce the preview totals and portions. Check one manually logged breakfast per day against an independent sum over ingredient grams. This tests arithmetic against the app's food data. It does not validate the underlying food composition or serving estimates.
+* **Target fit.** For each nutrient, measure 100 × absolute difference between projected and target amount divided by target amount before logging. The 10% band describes the benchmark and has no clinical meaning. Pooled gaps depend on the particular pantry fixtures. Every eligible meal slot counts once for choice coverage even when no alternatives are available.
+* **Guides and evidence.** Audit every exercise for markup, steps and invalid numeric text. Require an animated machine frame for every machine and cable entry. Presence does not assess form. Reference checks cover ID, population, summary and HTTPS source fields. They cannot establish the validity of a claim.
+* **Food text.** [Sixteen labelled entries and four review cases](meals.json). Exact match requires all ordered canonical dish names, assumed grams and zero unknown fragments. The four X cases require at least one unknown fragment so automatic submission remains blocked. Portion references are fixture assumptions. Some examples are deliberate vocabulary gaps. This is a development set, including previously explored cases.
+* **Timing.** Five warmups and 40 sequential calls per function, nearest-rank median and p95 in milliseconds. The timing case is a six-week hiking plan using the mixed profile. The menu is one day, the options are for lunch and the week is seven successive dated menus. Node timings exclude UI, rendering, worker downloads and user interaction.
+
+## Optional MiniLM experiment
+
+```sh
+node tools/goal-benchmark.mjs > /tmp/stride-minilm.json
+```
+
+This requires internet access and downloads the pinned browser runtime, WASM and model assets. The script checks the runtime digest, provides a Node worker bridge for the browser worker and reuses one loaded worker across [24 fictional prompts](goals.json). Model inputs stay in that worker. It fails on download or inference errors. No synthetic embeddings are substituted. No model weights are checked in.
+
+Score the first suggested focus before the person edits it. D cases use direct language, P cases use indirect language and U cases target the general fallback. That fallback does not refuse a request. Each row records the offline match, raw top embedding label and similarity, hybrid result, coverage label, ID validity and elapsed time. `valid` checks that recommended exercise IDs resolve to beginner entries, suggested foods exist and pass the fixture restrictions, and all evidence IDs resolve. It does not grade recommendation quality. Raw scores are similarities, not probabilities.
+
+The first call includes worker and model startup after the runtime fetch. Later calls reuse the worker. Production starts a worker per request and browser caching varies. The benchmark does not measure end-user latency. The prompts were selected to probe known strengths and gaps. No held-out accuracy, photo recognition accuracy or coaching outcomes can be inferred. Keep the fixtures stable for replay and use a separate blind set for future claims.

@@ -1,0 +1,1463 @@
+{
+  "commit": "9feb1e91012d6db604aa33e752f099e63742a41d",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "inputs": {
+    "goals": "e3d0c3ab6e05307793d73881a2f06a5b19c72545bf1fe173ae1efc4d69dac464",
+    "meals": "e00104a2ecffc67d1b7450657eb9d8bb8803f82756bb97922cb55f93a8682847"
+  },
+  "counts": {
+    "plans": 360,
+    "sessions": 2160,
+    "references": 76,
+    "sources": 74,
+    "foods": 7795,
+    "eligibleFoods": 1789
+  },
+  "gates": {
+    "guide": {
+      "passed": 887,
+      "total": 887,
+      "misses": []
+    },
+    "apparatus": {
+      "passed": 149,
+      "total": 149,
+      "misses": []
+    },
+    "source": {
+      "passed": 76,
+      "total": 76,
+      "misses": []
+    },
+    "schedule": {
+      "passed": 360,
+      "total": 360,
+      "misses": []
+    },
+    "time": {
+      "passed": 2160,
+      "total": 2160,
+      "misses": []
+    },
+    "evidence": {
+      "passed": 2160,
+      "total": 2160,
+      "misses": []
+    },
+    "exercise": {
+      "passed": 2160,
+      "total": 2160,
+      "misses": []
+    },
+    "gear": {
+      "passed": 2108,
+      "total": 2160,
+      "misses": [
+        "swimming/bands/New/1",
+        "swimming/bands/New/2",
+        "swimming/bands/Regular/1",
+        "swimming/bands/Regular/2",
+        "swimming/bands/Advanced/1",
+        "swimming/bands/Advanced/2",
+        "swimming/dumbbells/New/1",
+        "swimming/dumbbells/New/2",
+        "swimming/dumbbells/Regular/1",
+        "swimming/dumbbells/Regular/2",
+        "swimming/dumbbells/Advanced/1",
+        "swimming/dumbbells/Advanced/2",
+        "rowing/bands/New/0",
+        "rowing/bands/New/1",
+        "rowing/bands/New/4",
+        "rowing/bands/Regular/2",
+        "rowing/bands/Regular/3",
+        "rowing/bands/Advanced/2",
+        "rowing/bands/Advanced/3",
+        "rowing/dumbbells/New/0",
+        "rowing/dumbbells/New/1",
+        "rowing/dumbbells/New/4",
+        "rowing/dumbbells/Regular/2",
+        "rowing/dumbbells/Regular/3",
+        "rowing/dumbbells/Advanced/2",
+        "rowing/dumbbells/Advanced/3",
+        "running/home/New/0",
+        "running/home/New/1",
+        "running/home/New/2",
+        "running/home/New/3",
+        "running/home/New/4",
+        "running/home/New/5",
+        "running/home/Regular/0",
+        "running/home/Regular/1",
+        "running/home/Regular/2",
+        "running/home/Regular/3",
+        "running/home/Regular/4",
+        "running/home/Regular/5",
+        "running/home/Advanced/0",
+        "running/home/Advanced/1",
+        "running/home/Advanced/2",
+        "running/home/Advanced/3",
+        "running/home/Advanced/4",
+        "running/home/Advanced/5",
+        "running/bands/New/5",
+        "running/dumbbells/New/5",
+        "hiking/bands/New/5",
+        "hiking/dumbbells/New/5",
+        "walking/bands/New/5",
+        "walking/dumbbells/New/5",
+        "cycling/bands/New/5",
+        "cycling/dumbbells/New/5"
+      ]
+    },
+    "adapt": {
+      "passed": 360,
+      "total": 360,
+      "misses": []
+    },
+    "landRun": {
+      "passed": 48,
+      "total": 72,
+      "misses": [
+        "running/home/New/0",
+        "running/home/New/1",
+        "running/home/New/2",
+        "running/home/New/3",
+        "running/home/New/4",
+        "running/home/New/5",
+        "running/home/Regular/0",
+        "running/home/Regular/1",
+        "running/home/Regular/2",
+        "running/home/Regular/3",
+        "running/home/Regular/4",
+        "running/home/Regular/5",
+        "running/home/Advanced/0",
+        "running/home/Advanced/1",
+        "running/home/Advanced/2",
+        "running/home/Advanced/3",
+        "running/home/Advanced/4",
+        "running/home/Advanced/5",
+        "running/gym/New/1",
+        "running/gym/New/4",
+        "running/gym/Regular/1",
+        "running/gym/Regular/4",
+        "running/gym/Advanced/1",
+        "running/gym/Advanced/4"
+      ]
+    },
+    "review": {
+      "passed": 4,
+      "total": 4,
+      "misses": []
+    },
+    "slots": {
+      "passed": 21,
+      "total": 21,
+      "misses": []
+    },
+    "unique": {
+      "passed": 90,
+      "total": 90,
+      "misses": []
+    },
+    "swap": {
+      "passed": 470,
+      "total": 470,
+      "misses": []
+    },
+    "pantry": {
+      "passed": 470,
+      "total": 470,
+      "misses": []
+    },
+    "diary": {
+      "passed": 21,
+      "total": 21,
+      "misses": []
+    }
+  },
+  "visuals": {
+    "exercises": 887,
+    "animated": 871,
+    "machine": 68,
+    "cable": 81,
+    "otherSetups": 12,
+    "required": 149,
+    "before": {
+      "commit": "d852e6f79dccd86a1f846fe1ef9e0ffd6b41c8bb",
+      "exercises": 887,
+      "animated": 868,
+      "machine": 0,
+      "cable": 0,
+      "otherSetups": 0,
+      "required": 149
+    }
+  },
+  "quality": {
+    "offline": {
+      "passed": 12,
+      "total": 24,
+      "misses": [
+        "D08",
+        "D10",
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09",
+        "P10"
+      ]
+    },
+    "text": {
+      "passed": 12,
+      "total": 16,
+      "misses": [
+        "M13",
+        "M14",
+        "M15",
+        "M16"
+      ]
+    },
+    "choiceCoverage": {
+      "withChoice": 83,
+      "checked": 90
+    },
+    "gaps": {
+      "kcal": {
+        "medianPercent": 2.39,
+        "p95Percent": 13.14,
+        "within10": 17
+      },
+      "protein": {
+        "medianPercent": 4.21,
+        "p95Percent": 18.95,
+        "within10": 14
+      },
+      "carbs": {
+        "medianPercent": 4.87,
+        "p95Percent": 29.87,
+        "within10": 11
+      },
+      "fat": {
+        "medianPercent": 6.49,
+        "p95Percent": 67.53,
+        "within10": 12
+      }
+    },
+    "menus": [
+      {
+        "diet": "mixed",
+        "unique": {
+          "Breakfast": 7,
+          "Lunch": 7,
+          "Dinner": 7,
+          "Snack": 7,
+          "Pre-workout": 2,
+          "Post-workout": 1
+        }
+      },
+      {
+        "diet": "vegetarian",
+        "unique": {
+          "Breakfast": 7,
+          "Lunch": 7,
+          "Dinner": 7,
+          "Snack": 7
+        }
+      },
+      {
+        "diet": "vegan",
+        "unique": {
+          "Breakfast": 4,
+          "Lunch": 6,
+          "Dinner": 6,
+          "Snack": 2
+        }
+      }
+    ],
+    "multiGoal": {
+      "dailyBudget": 45,
+      "plannedMinutes": {
+        "2027-01-04": 90,
+        "2027-01-06": 90,
+        "2027-01-08": 90
+      },
+      "overBudgetDates": 3,
+      "loggedKcalVisible": [
+        475,
+        0,
+        0
+      ]
+    },
+    "equipmentExceptions": [
+      {
+        "case": "swimming/home/Regular/0",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Regular/1",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Regular/2",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Regular/3",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Regular/4",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Regular/5",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Advanced/0",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Advanced/1",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Advanced/2",
+        "id": "Swimming_Butterfly",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Advanced/3",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Advanced/4",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/home/Advanced/5",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/New/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/New/2",
+        "id": "Chair_Upper_Body_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/0",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/1",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/2",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/2",
+        "id": "Chair_Upper_Body_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/3",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/4",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Regular/5",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/0",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/1",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/2",
+        "id": "Swimming_Butterfly",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/2",
+        "id": "Chair_Upper_Body_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/3",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/4",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/bands/Advanced/5",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/New/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/New/2",
+        "id": "Chair_Upper_Body_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/0",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/1",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/2",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/2",
+        "id": "Chair_Upper_Body_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/3",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/4",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Regular/5",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/0",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/1",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/2",
+        "id": "Swimming_Butterfly",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/2",
+        "id": "Chair_Upper_Body_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/3",
+        "id": "Swimming_Freestyle",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/4",
+        "id": "Swimming_Backstroke",
+        "equipment": "other"
+      },
+      {
+        "case": "swimming/dumbbells/Advanced/5",
+        "id": "Swimming_Breaststroke",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/bands/New/0",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/bands/New/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/bands/New/4",
+        "id": "Hamstring_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/bands/Regular/2",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/bands/Regular/3",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/bands/Advanced/2",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/bands/Advanced/3",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/dumbbells/New/0",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/dumbbells/New/1",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/dumbbells/New/4",
+        "id": "Hamstring_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/dumbbells/Regular/2",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/dumbbells/Regular/3",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/dumbbells/Advanced/2",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "rowing/dumbbells/Advanced/3",
+        "id": "Chair_Lower_Back_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/New/0",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/New/1",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/New/2",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/New/3",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/New/4",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/New/5",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Regular/0",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Regular/1",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Regular/2",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Regular/3",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Regular/4",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Regular/5",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Advanced/0",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Advanced/1",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Advanced/2",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Advanced/3",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Advanced/4",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/home/Advanced/5",
+        "id": "Aqua_Jogging",
+        "equipment": "other"
+      },
+      {
+        "case": "running/bands/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "running/dumbbells/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "hiking/bands/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "hiking/dumbbells/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "walking/bands/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "walking/dumbbells/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "cycling/bands/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      },
+      {
+        "case": "cycling/dumbbells/New/5",
+        "id": "Chair_Leg_Extended_Stretch",
+        "equipment": "other"
+      }
+    ]
+  },
+  "latency": {
+    "plan": {
+      "runs": 40,
+      "medianMs": 0.13,
+      "p95Ms": 0.15
+    },
+    "menu": {
+      "runs": 40,
+      "medianMs": 0.94,
+      "p95Ms": 1.04
+    },
+    "options": {
+      "runs": 40,
+      "medianMs": 9.49,
+      "p95Ms": 9.79
+    },
+    "week": {
+      "runs": 40,
+      "medianMs": 6.16,
+      "p95Ms": 6.42
+    }
+  },
+  "details": {
+    "prompts": [
+      {
+        "id": "D01",
+        "expected": "running",
+        "predicted": "running",
+        "ok": true
+      },
+      {
+        "id": "D02",
+        "expected": "pulling",
+        "predicted": "pulling",
+        "ok": true
+      },
+      {
+        "id": "D03",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "ok": true
+      },
+      {
+        "id": "D04",
+        "expected": "shoulders",
+        "predicted": "shoulders",
+        "ok": true
+      },
+      {
+        "id": "D05",
+        "expected": "swimming",
+        "predicted": "swimming",
+        "ok": true
+      },
+      {
+        "id": "D06",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "ok": true
+      },
+      {
+        "id": "D07",
+        "expected": "balance",
+        "predicted": "balance",
+        "ok": true
+      },
+      {
+        "id": "D08",
+        "expected": "legs",
+        "predicted": "strength",
+        "ok": false
+      },
+      {
+        "id": "D09",
+        "expected": "yoga",
+        "predicted": "yoga",
+        "ok": true
+      },
+      {
+        "id": "D10",
+        "expected": "mobility",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P01",
+        "expected": "hiking",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P02",
+        "expected": "mobility",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P03",
+        "expected": "power",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P04",
+        "expected": "mobility",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P05",
+        "expected": "basketball",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P06",
+        "expected": "swimming",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P07",
+        "expected": "running",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P08",
+        "expected": "grip",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P09",
+        "expected": "balance",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "P10",
+        "expected": "cycling",
+        "predicted": "general",
+        "ok": false
+      },
+      {
+        "id": "U01",
+        "expected": "general",
+        "predicted": "general",
+        "ok": true
+      },
+      {
+        "id": "U02",
+        "expected": "general",
+        "predicted": "general",
+        "ok": true
+      },
+      {
+        "id": "U03",
+        "expected": "general",
+        "predicted": "general",
+        "ok": true
+      },
+      {
+        "id": "U04",
+        "expected": "general",
+        "predicted": "general",
+        "ok": true
+      }
+    ],
+    "meals": [
+      {
+        "id": "M01",
+        "expected": [
+          [
+            "idli",
+            100
+          ],
+          [
+            "sambar",
+            150
+          ]
+        ],
+        "observed": [
+          [
+            "idli",
+            100
+          ],
+          [
+            "sambar",
+            150
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M02",
+        "expected": [
+          [
+            "dosa",
+            90
+          ],
+          [
+            "coconut chutney",
+            15
+          ]
+        ],
+        "observed": [
+          [
+            "dosa",
+            90
+          ],
+          [
+            "coconut chutney",
+            15
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M03",
+        "expected": [
+          [
+            "dal",
+            150
+          ],
+          [
+            "roti",
+            80
+          ]
+        ],
+        "observed": [
+          [
+            "dal",
+            150
+          ],
+          [
+            "roti",
+            80
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M04",
+        "expected": [
+          [
+            "roti",
+            40
+          ]
+        ],
+        "observed": [
+          [
+            "roti",
+            40
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M05",
+        "expected": [
+          [
+            "roti",
+            80
+          ],
+          [
+            "curd",
+            100
+          ]
+        ],
+        "observed": [
+          [
+            "roti",
+            80
+          ],
+          [
+            "curd",
+            100
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M06",
+        "expected": [
+          [
+            "protein shake",
+            30
+          ],
+          [
+            "date",
+            48
+          ]
+        ],
+        "observed": [
+          [
+            "protein shake",
+            30
+          ],
+          [
+            "date",
+            48
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M07",
+        "expected": [
+          [
+            "egg",
+            100
+          ]
+        ],
+        "observed": [
+          [
+            "egg",
+            100
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M08",
+        "expected": [
+          [
+            "poha",
+            180
+          ]
+        ],
+        "observed": [
+          [
+            "poha",
+            180
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M09",
+        "expected": [
+          [
+            "bread",
+            60
+          ],
+          [
+            "peanut butter",
+            16
+          ]
+        ],
+        "observed": [
+          [
+            "bread",
+            60
+          ],
+          [
+            "peanut butter",
+            16
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M10",
+        "expected": [
+          [
+            "banana",
+            59
+          ]
+        ],
+        "observed": [
+          [
+            "banana",
+            59
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M11",
+        "expected": [
+          [
+            "milk",
+            250
+          ]
+        ],
+        "observed": [
+          [
+            "milk",
+            250
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M12",
+        "expected": [
+          [
+            "idli",
+            50
+          ],
+          [
+            "sambar",
+            150
+          ]
+        ],
+        "observed": [
+          [
+            "idli",
+            50
+          ],
+          [
+            "sambar",
+            150
+          ]
+        ],
+        "unknown": [],
+        "ok": true
+      },
+      {
+        "id": "M13",
+        "expected": [
+          [
+            "milk",
+            240
+          ]
+        ],
+        "observed": [],
+        "unknown": [
+          "1 glass milk"
+        ],
+        "ok": false
+      },
+      {
+        "id": "M14",
+        "expected": [
+          [
+            "vada",
+            180
+          ]
+        ],
+        "observed": [],
+        "unknown": [
+          "3 medu vadas"
+        ],
+        "ok": false
+      },
+      {
+        "id": "M15",
+        "expected": [
+          [
+            "appam",
+            160
+          ]
+        ],
+        "observed": [],
+        "unknown": [
+          "2 appams"
+        ],
+        "ok": false
+      },
+      {
+        "id": "M16",
+        "expected": [
+          [
+            "rasam",
+            150
+          ]
+        ],
+        "observed": [],
+        "unknown": [
+          "one bowl of rasam"
+        ],
+        "ok": false
+      },
+      {
+        "id": "X01",
+        "expected": null,
+        "observed": [],
+        "unknown": [
+          "mystery stew"
+        ],
+        "ok": true
+      },
+      {
+        "id": "X02",
+        "expected": null,
+        "observed": [
+          [
+            "egg",
+            50
+          ]
+        ],
+        "unknown": [
+          "mystery sauce"
+        ],
+        "ok": true
+      },
+      {
+        "id": "X03",
+        "expected": null,
+        "observed": [],
+        "unknown": [
+          "an unknown powder"
+        ],
+        "ok": true
+      },
+      {
+        "id": "X04",
+        "expected": null,
+        "observed": [
+          [
+            "roti",
+            80
+          ]
+        ],
+        "unknown": [
+          "unlisted garnish"
+        ],
+        "ok": true
+      }
+    ],
+    "metrics": [
+      {
+        "id": "mixed/2027-01-04",
+        "gaps": {
+          "kcal": 2.21,
+          "protein": 3.16,
+          "carbs": 1.62,
+          "fat": 2.6
+        }
+      },
+      {
+        "id": "mixed/2027-01-05",
+        "gaps": {
+          "kcal": 4.73,
+          "protein": 2.11,
+          "carbs": 10.06,
+          "fat": 10.39
+        }
+      },
+      {
+        "id": "mixed/2027-01-06",
+        "gaps": {
+          "kcal": 1.26,
+          "protein": 4.21,
+          "carbs": 4.87,
+          "fat": 1.3
+        }
+      },
+      {
+        "id": "mixed/2027-01-07",
+        "gaps": {
+          "kcal": 1.47,
+          "protein": 1.05,
+          "carbs": 0.32,
+          "fat": 0
+        }
+      },
+      {
+        "id": "mixed/2027-01-08",
+        "gaps": {
+          "kcal": 1.56,
+          "protein": 11.58,
+          "carbs": 14.94,
+          "fat": 2.6
+        }
+      },
+      {
+        "id": "mixed/2027-01-09",
+        "gaps": {
+          "kcal": 4.81,
+          "protein": 11.58,
+          "carbs": 14.29,
+          "fat": 9.09
+        }
+      },
+      {
+        "id": "mixed/2027-01-10",
+        "gaps": {
+          "kcal": 1.69,
+          "protein": 11.58,
+          "carbs": 2.6,
+          "fat": 14.29
+        }
+      },
+      {
+        "id": "vegetarian/2027-01-04",
+        "gaps": {
+          "kcal": 2.39,
+          "protein": 3.16,
+          "carbs": 2.27,
+          "fat": 6.49
+        }
+      },
+      {
+        "id": "vegetarian/2027-01-05",
+        "gaps": {
+          "kcal": 1.82,
+          "protein": 0,
+          "carbs": 2.27,
+          "fat": 3.9
+        }
+      },
+      {
+        "id": "vegetarian/2027-01-06",
+        "gaps": {
+          "kcal": 2.08,
+          "protein": 2.11,
+          "carbs": 2.27,
+          "fat": 3.9
+        }
+      },
+      {
+        "id": "vegetarian/2027-01-07",
+        "gaps": {
+          "kcal": 1.65,
+          "protein": 1.05,
+          "carbs": 0.65,
+          "fat": 3.9
+        }
+      },
+      {
+        "id": "vegetarian/2027-01-08",
+        "gaps": {
+          "kcal": 2.3,
+          "protein": 4.21,
+          "carbs": 1.95,
+          "fat": 3.9
+        }
+      },
+      {
+        "id": "vegetarian/2027-01-09",
+        "gaps": {
+          "kcal": 1.6,
+          "protein": 1.05,
+          "carbs": 0.32,
+          "fat": 3.9
+        }
+      },
+      {
+        "id": "vegetarian/2027-01-10",
+        "gaps": {
+          "kcal": 2.65,
+          "protein": 1.05,
+          "carbs": 2.6,
+          "fat": 3.9
+        }
+      },
+      {
+        "id": "vegan/2027-01-04",
+        "gaps": {
+          "kcal": 7.11,
+          "protein": 8.42,
+          "carbs": 29.87,
+          "fat": 66.23
+        }
+      },
+      {
+        "id": "vegan/2027-01-05",
+        "gaps": {
+          "kcal": 11.75,
+          "protein": 22.11,
+          "carbs": 25.97,
+          "fat": 67.53
+        }
+      },
+      {
+        "id": "vegan/2027-01-06",
+        "gaps": {
+          "kcal": 14.14,
+          "protein": 10.53,
+          "carbs": 18.18,
+          "fat": 67.53
+        }
+      },
+      {
+        "id": "vegan/2027-01-07",
+        "gaps": {
+          "kcal": 8.8,
+          "protein": 9.47,
+          "carbs": 27.92,
+          "fat": 66.23
+        }
+      },
+      {
+        "id": "vegan/2027-01-08",
+        "gaps": {
+          "kcal": 7.76,
+          "protein": 12.63,
+          "carbs": 29.87,
+          "fat": 67.53
+        }
+      },
+      {
+        "id": "vegan/2027-01-09",
+        "gaps": {
+          "kcal": 13.14,
+          "protein": 18.95,
+          "carbs": 22.4,
+          "fat": 67.53
+        }
+      },
+      {
+        "id": "vegan/2027-01-10",
+        "gaps": {
+          "kcal": 12.1,
+          "protein": 9.47,
+          "carbs": 21.43,
+          "fat": 67.53
+        }
+      }
+    ]
+  }
+}

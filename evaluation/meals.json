@@ -1,0 +1,22 @@
+[
+  ["M01","2 idlis with sambar",[["idli",100],["sambar",150]]],
+  ["M02","1 dosa + 1 tbsp coconut chutney",[["dosa",90],["coconut chutney",15]]],
+  ["M03","1 katori dal and 2 rotis",[["dal",150],["roti",80]]],
+  ["M04","one roti",[["roti",40]]],
+  ["M05","2 chapatis with 100 g dahi",[["roti",80],["curd",100]]],
+  ["M06","1 scoop whey with 2 dates",[["protein shake",30],["date",48]]],
+  ["M07","2 boiled eggs",[["egg",100]]],
+  ["M08","1 katori poha",[["poha",180]]],
+  ["M09","2 slices toast with 1 tbsp peanut butter",[["bread",60],["peanut butter",16]]],
+  ["M10","half a banana",[["banana",59]]],
+  ["M11","250 ml milk",[["milk",250]]],
+  ["M12","idly with sambhar",[["idli",50],["sambar",150]]],
+  ["M13","1 glass milk",[["milk",240]]],
+  ["M14","3 medu vadas",[["vada",180]]],
+  ["M15","2 appams",[["appam",160]]],
+  ["M16","one bowl of rasam",[["rasam",150]]],
+  ["X01","mystery stew",null],
+  ["X02","1 egg and mystery sauce",null],
+  ["X03","an unknown powder",null],
+  ["X04","2 rotis and unlisted garnish",null]
+]
