@@ -48,6 +48,7 @@ const Training=(()=>{
         if(e.category!=='stretching'||!relevant)continue
       }else if(cardio[area]){
         if(e.category!=='cardio'||!cardio[area].test(e.name))continue
+        if(e.id==='Aqua_Jogging'&&area==='running'&&!preferred&&!exact&&!/\b(pool|water|aqua)\b/.test(goalText))continue
       }else{
         if(!relevant)continue
         if(e.category==='stretching')continue
@@ -55,7 +56,9 @@ const Training=(()=>{
         if(e.category==='plyometrics' && (level===0||!['power','sprint','basketball','soccer','coordination','badminton','tennis'].includes(area)&&!exact&&!preferred))continue
         if(specialist && (level<2||!preferred&&!exact&&!goalText.includes(e.category)))continue
       }
-      if(!gear.includes(e.equipment) && !(cardio[area]&&e.equipment==='other'))continue
+      // A sport implies its own equipment only during that sport's main drill.
+      const sportSetup=mode==='main'&&cardio[area]&&e.category==='cardio'&&e.equipment==='other'
+      if(!gear.includes(e.equipment)&&!sportSetup)continue
       if(goal.equipment!=='gym' && setup)continue
       if(level===0 && /behind the neck|decline push|headstand|handstand|chin.up|pull.up|muscle.up|neck|partner|hanging|one.arm push/i.test(e.name))continue
       if(/partner/i.test(e.name) && !preferred)continue

@@ -64,3 +64,20 @@ test('menu rotation includes new foods, honors exclusions, and reports fiber',()
     assert.ok(seen.size>65)
   }
 })
+
+test('cardio setup exceptions never override equipment filters for stretches',()=>{
+  for(const area of ['running','swimming','rowing','cycling','walking','hiking']){
+    for(const [equipment,gear] of Object.entries({bands:['body only','bands'],home:['body only'],dumbbells:['body only','dumbbell']})){
+      const goal={...base,equipment,level:'Advanced',areas:[area]}
+      for(const e of Training.eligible(goal,area,'stretch'))assert.ok(gear.includes(e.equipment),area+' '+e.id)
+    }
+  }
+})
+test('land running excludes pool jogging even if AI ranks it first, while explicit water jogging remains available',()=>{
+  const goal={...base,areas:['running'],name:'Road running',level:'New',aiExercises:['Aqua_Jogging']}
+  for(const equipment of ['gym','home','bands','dumbbells']){
+    assert.ok(!Training.eligible({...goal,equipment},'running').some(e=>e.id==='Aqua_Jogging'))
+  }
+  assert.ok(Training.eligible({...goal,name:'Aqua jogging'},'running').some(e=>e.id==='Aqua_Jogging'))
+  assert.ok(Training.eligible({...goal,equipment:'home'},'swimming').some(e=>e.id==='Kickboard_Swimming'))
+})
