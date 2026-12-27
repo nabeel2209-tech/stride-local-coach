@@ -2,6 +2,8 @@
 
 A local-first personal trainer prototype. Describe one goal at a time, confirm the suggested training focus, and choose a time budget, experience level, schedule and meal preference. Use the goal switcher to track independent plans.
 
+[Day 1 evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
+
 ![Stride dashboard](evidence/desktop.png)
 
 ## [Open the live app](https://nabeel2209-tech.github.io/stride-local-coach/)
@@ -22,6 +24,17 @@ node server.mjs
 ```
 
 Open http://127.0.0.1:4173 and choose **New goal → Generate with local AI**. The local model receives your goal, experience, schedule, time limits, available equipment, terrain, meal preference, preferred foods and exclusions alongside retrieved exercise IDs, food IDs and published findings. Weight and workout logs stay in the browser. If unavailable, the form labels its keyword fallback. Choose up to three focus areas and confirm them before creating a plan. Use OLLAMA_PORT for a nondefault local Ollama port. The server binds to loopback only.
+
+## Verify the release
+
+Use Node 22 or newer. The default tests and benchmarks require no paid services. Run from a Git checkout for source revision metadata.
+
+```sh
+node --test
+node tools/benchmark.mjs > /tmp/stride-evaluation.json
+```
+
+See [evaluation methods](evaluation/README.md) to replay the earlier guide comparison, run the optional real MiniLM experiment, inspect the two open multi-goal probes or rebuild the report. The [Day 1 guide](docs/DAY1.md) separates release checks from quality measurements.
 
 ## Research workflow
 
@@ -147,6 +160,6 @@ Run `node extract.mjs` to reprocess the 13 original excerpt-bearing records thro
 
 ## Scope
 
-This experimental coach targets general fitness in healthy adults. The model chooses among 30 activity areas, exercise sequences and meal bases. It can map unfamiliar goals to foundation work. Confirm the selections. It cannot certify sport-specific readiness, medical suitability, altitude acclimatization or nutritional adequacy. Plans for different goals have independent calendars. Recovery across calendars, specialized technical instruction and clinical nutrition require separate assessment. Energy values are estimates of listed food, not daily targets. Exclusions cover listed ingredients only. No professional review or outcome study has been conducted.
+This experimental coach targets general fitness in healthy adults. The model chooses among 30 activity areas, exercise sequences and meal bases. It can map unfamiliar goals to foundation work. Confirm the selections. It cannot certify sport-specific readiness, medical suitability, altitude acclimatization or nutritional adequacy. Plans for different goals have independent calendars. Recovery across calendars, specialized technical instruction and clinical nutrition require separate assessment. Meal energy values estimate the listed food. An optional adult profile provides separate estimated daily targets. Exclusions cover listed ingredients only. No professional review or outcome study has been conducted.
 
 Run `node --test` for regression checks. See [Codex Evidence Pack](EVIDENCE.md) and [contributor guide](AGENTS.md).

@@ -30,3 +30,13 @@ This requires internet access and downloads the pinned browser runtime, WASM and
 Score the first suggested focus before the person edits it. D cases use direct language, P cases use indirect language and U cases target the general fallback. That fallback does not refuse a request. Each row records the offline match, raw top embedding label and similarity, hybrid result, coverage label, ID validity and elapsed time. `valid` checks that recommended exercise IDs resolve to beginner entries, suggested foods exist and pass the fixture restrictions, and all evidence IDs resolve. It does not grade recommendation quality. Raw scores are similarities, not probabilities.
 
 The first call includes worker and model startup after the runtime fetch. Later calls reuse the worker. Production starts a worker per request and browser caching varies. The benchmark does not measure end-user latency. The prompts were selected to probe known strengths and gaps. No held-out accuracy, photo recognition accuracy or coaching outcomes can be inferred. Keep the fixtures stable for replay and use a separate blind set for future claims.
+
+## Read the results
+
+[Day 1 report](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture](../docs/ARCHITECTURE.md) · [Requirements](../docs/REQUIREMENTS.md) · [Tracker data](issues.json)
+
+The [first recording](baseline/initial.json) used the machine update at `9feb1e9` and preserves the failing checks. The [replay](baseline/verified.json) uses the corrected planner at `3f5b627`. The model runs are [initial](baseline/minilm.json) and [verified](baseline/minilm-verified.json). The optional guide comparison uses the earlier `d852e6f` implementation. These files contain aggregate counts, per-case predictions, failures and timing metadata.
+
+Run `node tools/report.mjs` to build the self-contained HTML tables from the committed data. Keep the evidence GIF beside the repository when using the local report. Run `node --test evaluation.test.mjs` to check fixture digests, summaries, issue links and generated HTML. The report represents the Day 1 snapshot. Future releases should retain these inputs and publish a separate replay.
+
+Run `node tools/day2-probes.mjs` to reproduce the two outstanding multi-goal failures. The command deliberately exits 1 on this snapshot and does not run as part of the Day 1 release checks. Pass a fresh benchmark JSON path to inspect another run. Those two probes test the time cap and visibility of one breakfast. Confirmation, migration and undo need separate tests before closing the issues.

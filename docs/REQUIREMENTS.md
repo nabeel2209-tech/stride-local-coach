@@ -1,0 +1,37 @@
+# Requirements and acceptance evidence
+
+[Day 1 overview](DAY1.md) · [Architecture](ARCHITECTURE.md) · [Live tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#issues) · [Tracker source](../evaluation/issues.json)
+
+**Primary user.** A person with limited time wants training for several independent goals and meals that reflect available foods. They may train offline and may eat something different from the menu. The person must be able to see and correct a suggestion before recording it.
+
+**Release boundary.** The hosted path should work without a paid key or a running laptop. Offline use means a local copy with deterministic matching. Machine demonstrations are illustrations. Clinical suitability, event readiness and exact nutrition from a photo are outside the tested scope.
+
+| ID | Acceptance criterion | Evidence or next check | Day 1 status |
+|---|---|---|---|
+| R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | Partial · 17/24 first choices |
+| R02 | Respect equipment, experience and exclusions even when an AI preference conflicts. Ordinary runs stay on land. | [Regression tests](../expansion.test.cjs), S02–03 | Verified on 2,160 sessions |
+| R03 | Schedule only the requested days within the time limit. Reflect recorded effort without marking missing workouts complete. | [Schedule and effort checks](../tools/benchmark.mjs) | Verified on 360 plans |
+| R04 | Include setup and steps in both routine and library. Show machines and moving attachments with a pause or static view. | [Motion tests](../machines.test.cjs), S01 | 149/149 machine and cable entries |
+| R05 | Resolve the sources attached to a session and keep unreviewed extractions out of runtime decisions. | [Guidance](../guidance.js), [extraction](../extract.mjs), source and evidence checks | IDs and metadata verified. Content quality remains unreviewed |
+| R06 | Translate supported meal text into named items with reviewable quantities. Block automatic logging of unknown fragments. | [Text cases](../evaluation/meals.json), S07 | Partial · 12/16 recognized exactly, 4/4 review cases flagged |
+| R07 | Swap one dish, preserve the others, count actuals once and fit permitted portions within the stated diet. Explain limited options and residual gaps. | [Meal tests](../meal-options.test.cjs), S08 | 470/470 swap previews matched. Target fit varies |
+| R08 | Let a person review, correct or discard a photo estimate. Quantify label and portion errors separately. | [Photo pipeline](../photo.js), S09 | Review UI available. Image accuracy unmeasured |
+| R09 | Coordinate up to three active goals with a shared time limit and visible conflict resolution. Preserve independent history and developer mode. | [Goal management](../goals.js), S04 | Goal management exists. Three conflicts remain |
+| R10 | Count completed sessions and the day's food once across goals. Migrate legacy entries without silent data loss. | [Day 2 probes](../tools/day2-probes.mjs), S05 | Open · separate diaries |
+| R11 | Complete onboarding, logging, swapping and review using phone and desktop layouts, keyboard and reduced motion. | S10 | Partial · real-device run pending |
+| R12 | Keep sensitive data on device in hosted mode, verify download boundaries and run regression checks on every proposed release. | [Boundaries](ARCHITECTURE.md), S11 | Partial · CI, network audit and independent review pending |
+| R13 | Record model versions, available effort settings, controlled comparisons and failures. | [Evidence pack](../EVIDENCE.md), S12 | Runtime comparison complete. Coding-effort experiment pending |
+| R14 | Publish a reproducible free release with a working demo, evidence, limitations and source history. | [README](../README.md), S13 | Live prototype. Final release pending |
+
+## How to close an issue
+
+The tracker lives in [issues.json](../evaluation/issues.json) alongside the code. P0 marks a blocker for the combined coaching experience. P1 marks work needed before the submission review. Each record carries a requirement, a reproduction, an observable exit condition and a link. Change its state to Verified only after recording the evidence. Keep the Day 1 snapshots immutable. Create a separate dated result for later experiments.
+
+### Proposed Day 2 scenarios
+
+* **Conflicting days.** Given three distinct goals requesting Monday, Wednesday and Friday at 30 minutes each, when the person sets 45 minutes per date, no accepted date should exceed the cap. Surface unresolved work and account for each proposed session. A blank calendar is a failure.
+* **Shared food.** Given one confirmed 475 kcal entry and three active goals, switching goals should show the same 475 kcal in each view. Editing, undoing and restoring must act on the same row. The combined total must remain 475 kcal.
+* **Rescheduling.** Given a scheduled run logged on Tuesday instead of Monday, count it once on Tuesday. Keep its original goal attribution. Show conflicts with any other Tuesday work.
+* **Migration.** Given two identical-looking rows with different legacy owners, preserve both until reviewed. Verify a second migration has no further effect and that rollback restores both original histories.
+
+Only the numeric conflict and visibility probes are executable today. The remaining examples define additional acceptance work for the new coordinator.

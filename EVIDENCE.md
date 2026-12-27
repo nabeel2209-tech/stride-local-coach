@@ -1,3 +1,29 @@
+# Codex Evidence Pack · Day 1
+
+[Interactive report and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Judging map](docs/DAY1.md) · [Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Exact replay commands](evaluation/README.md)
+
+## What Codex did
+
+| Stage | Work and verification | Trace |
+|---|---|---|
+| Reproduce and design | Inspected both reported curl guides and the body-only SVG renderer. Traced library and routine calls to the same code. Separated fixed machine geometry from moving attachments. | [Before](https://github.com/nabeel2209-tech/stride-local-coach/commit/d852e6f) · [Machine change](https://github.com/nabeel2209-tech/stride-local-coach/commit/9feb1e9) |
+| Exercise the design | Rendered motion samples with jsdom, resvg and gifenc. Checked contact paths and reduced-motion controls. Compared old and current renderers on the same 887 entries. | [Recorded animation](evidence/machines.gif) · [Contact tests](machines.test.cjs) |
+| Evaluate the system | Built a Node matrix spanning all 30 focus areas, four equipment choices and three levels. Ran the deployed worker code through a Node bridge and saved raw predictions from a paired comparison. | [Initial failures and experiment](https://github.com/nabeel2209-tech/stride-local-coach/commit/b888bf5) |
+| Diagnose and repair | Traced off-list stretches to the equipment exception and water jogging to a substring match. Both added tests failed before the patch. Replayed the matrix with the same exclusions and model settings. | [Correction](https://github.com/nabeel2209-tech/stride-local-coach/commit/3f5b627) · [Verified results](evaluation/baseline/verified.json) |
+| Document and release | Linked risks to acceptance criteria, generated a static report, tested filters, checked the release script list and verified the app using a simulated DOM. | [Report generator](tools/report.mjs) · [Evidence integrity tests](evaluation.test.mjs) · [Open and verified issues](evaluation/issues.json) |
+
+## Model and effort record
+
+OpenAI Codex (GPT-6) handled code inspection, implementation, test design, diagnosis, documentation and release checks. The session did not expose a numeric reasoning-effort setting, token cost or controlled alternative coding run. Those fields are unreported. The evidence for this stage is the sequence of inspectable artifacts and outcomes. A controlled coding comparison remains S12.
+
+The app's pinned quantized MiniLM worker ran twice on the same 24 synthetic prompts. A deterministic offline baseline tests whether local inference earns its download and startup overhead. The hybrid matched five more indirect prompts, with no change in direct or general-fallback totals. Both runs yielded 17/24 versus 12/24 for offline matching. [Per-case predictions, revision, runtime digest and timings](evaluation/baseline/minilm-verified.json) include failures. The Node worker bridge reuses the loaded model. User-facing startup latency requires a real-browser trial.
+
+Use deterministic code for exclusions, catalog ID checks, calorie arithmetic, SVG geometry and repeatable evaluation. This makes the checks cheap to rerun and failures traceable to a fixture. CLIP image inference and local Qwen were outside this Day 1 comparison. Previous evidence entries below describe earlier work. Their test counts and limitations apply to those revisions.
+
+## Release status
+
+The final local Day 1 run passed 92 Node tests and all 16 offline benchmark groups. A separate future-feature probe reproduces two open failures. The current app has no cross-goal time coordinator or shared food ledger. Tests do not establish physical phone layout, medical or nutritional validity, or an independent code review.
+
 # Machines and cable attachments
 
 OpenAI Codex (GPT-6) reproduced the missing apparatus in the arm curl and rope hammer curl. The previous photo landmarks described a body only. The new local SVG renderer pairs authored poses with machine frames, attachments and moving contact points. All 149 machine or cable entries and 12 additional setups use these illustrations. There is no new runtime model or external image request.
