@@ -35,18 +35,18 @@ const Stride = (() => {
     general: ['Movement basics', 'Easy marching · chair squats · wall push-ups', 'Gentle side reach', 'rounds']
   }
   const patterns = {
-    swimming:/swim|freestyle|breaststroke/, rowing:/rowing|ergometer/,
+    swimming:/swim|freestyle|breaststroke|front crawl|backstroke|butterfly stroke/, rowing:/rowing|ergometer/,
     badminton:/badminton/,basketball:/basketball/,tennis:/tennis/,soccer:/soccer|football/,
     sprint:/sprint|100 ?metre|100 ?meter/,yoga:/yoga/,pilates:/pilates/,
     composition:/lose weight|weight loss|fat loss|lose fat|body recomposition|leaner/,
     arms:/\barms?\b|biceps?|triceps?/,glutes:/glute|booty/,calves:/calves|calf strength/,
     hiking:/trek|hik|mountain trail|backpack|trail walk|climb stairs|stair climb/,
-    cycling:/cycl|bike|biking|bicycle|century ride/, running:/marathon|\brun|jog|\b(5|10)\s?k\b/,
-    legs:/quads|leg strength|bigger legs|hamstring/, pushing:/push.?up|bench press|chest|tricep/,
-    grip:/grip|boulder|climbing/, posture:/posture|upper back/, coordination:/footwork|dance/,
+    cycling:/cycl|bike|biking|bicycle|century ride|\bpedal(?:s|ing|ling)?\b/, running:/marathon|\brun|jog|\b(5|10)\s?k\b/,
+    legs:/quads|leg strength|(?:bigger|stronger|powerful|strong|muscular) legs?\b|hamstring/, pushing:/push.?up|bench press|chest|tricep/,
+    grip:/grip|boulder|climbing|dead[ -]?hang|(?:hang|hold)(?:ing)?\b.{0,30}\b(?:bar|ledge|rings)\b/, posture:/posture|upper back/, coordination:/footwork|dance/,
     shoulders:/shoulder|delt/, core:/\babs\b|core|six.?pack/,
-    pulling:/pull.?up|chin.?up|climbing|boulder/, mobility:/flexib|mobil|stretch|splits/,
-    balance:/balance|stabil|surf|skating|handstand/, power:/jump|power|explos|volleyball/, walking:/walk|steps|stamina/,
+    pulling:/pull.?up|chin.?up|climbing|boulder/, mobility:/flexib|mobil|stretch|\bsplits?\b(?! squat)|(?:touch|reach).{0,14}\btoes\b|range of motion/,
+    balance:/balance|stabil|surf|skating|handstand/, power:/jump|\bleap(?:s|ing)?\b|power|explos|volleyball/, walking:/walk|steps|stamina/,
     strength:/strength|strong|muscl|lift|carry|suitcase|bulk|squat|powerlift/
   }
   function match(text) {

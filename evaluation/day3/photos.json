@@ -1,0 +1,553 @@
+[
+  {
+    "id": "A01",
+    "page": "https://commons.wikimedia.org/wiki/File:South_Indian_Breakfast_Idli_Vada_Sambar_Chutney.JPG",
+    "author": "Saind147",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/South_Indian_Breakfast_Idli_Vada_Sambar_Chutney.JPG",
+    "sha256": "3dd6bf26a51f4bddc03f0757cf1e1b8faaafb0162e80bbd67d98921956a4b2c9",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "A02",
+    "page": "https://commons.wikimedia.org/wiki/File:Dosa-chutney-sambhar.jpg",
+    "author": "Roland",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Dosa-chutney-sambhar.jpg",
+    "sha256": "97f74c2a6bb8152499dcb17c8f9d097cdc62ec8aa64a78452281fcbe5e98ca40",
+    "expected": [
+      "dosa",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "A03",
+    "page": "https://commons.wikimedia.org/wiki/File:Semolina_Upma.jpg",
+    "author": "Nami Verma",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Semolina_Upma.jpg",
+    "sha256": "f08fdf9a667a9bc08b4764ed6d518e7b333fc8571a735651ca161383d4b865f2",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "A04",
+    "page": "https://commons.wikimedia.org/wiki/File:Medu_Vadas.JPG",
+    "author": "Mdsmds0",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Medu_Vadas.JPG",
+    "sha256": "b904f3b7cc1d5f953daf3043e3c200ab88cea4f755c7089e501b1517318a8190",
+    "expected": [
+      "vada"
+    ]
+  },
+  {
+    "id": "A05",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_and_Medu_Vada.JPG",
+    "author": "OdetomyLife",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Idli_and_Medu_Vada.JPG",
+    "sha256": "3afe34c79b152b09c51a44d95bf17b6590b0861ab6d834e9a1ecf5cdf15a850c",
+    "expected": [
+      "idli",
+      "vada"
+    ]
+  },
+  {
+    "id": "A06",
+    "page": "https://commons.wikimedia.org/wiki/File:Plain_Dosa_with_Sambar_and_Chutney.jpg",
+    "author": "Vanshiikaa",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Plain_Dosa_with_Sambar_and_Chutney.jpg",
+    "sha256": "d65bed18a75321bfb3096d50d6aabdb5fb8dd7c9db46be198afa34be1f517cc9",
+    "expected": [
+      "dosa",
+      "sambar",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "A07",
+    "page": "https://commons.wikimedia.org/wiki/File:Empty_plate_with_fork.jpg",
+    "author": "SWT666",
+    "license": "CC BY 4.0",
+    "terms": "https://creativecommons.org/licenses/by/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Empty_plate_with_fork.jpg",
+    "sha256": "e4057a7d4b77da8de419f2f332a036339ab50aca430fae98c5a0c094e2e38427",
+    "expected": []
+  },
+  {
+    "id": "A08",
+    "page": "https://commons.wikimedia.org/wiki/File:Stainless_steel_spoon.jpg",
+    "author": "Janakiraman janaki",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Stainless_steel_spoon.jpg",
+    "sha256": "787bed14261b0d8d06e4a458e8a7a4473518d5f4228d3d74b1b7647474642d97",
+    "expected": []
+  },
+  {
+    "id": "A09",
+    "page": "https://commons.wikimedia.org/wiki/File:Home_made_poha_served_on_a_steel_bowl_with_a_spoon_placed_on_a_table.jpg",
+    "author": "Subhrajyoti07",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Home_made_poha_served_on_a_steel_bowl_with_a_spoon_placed_on_a_table.jpg",
+    "sha256": "ee68efc5b9089cf61a4f43a5c9f7db58fd822281c35bf3b74e906a33c5d1ab04",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "A10",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_vada_in_sambar.jpg",
+    "author": "Ashok Kumar P S",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Idli_vada_in_sambar.jpg",
+    "sha256": "1cd1caa353a5dadb74f7a107de357547c8409fb7c6c532f3dea7d119e5341f18",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar"
+    ]
+  },
+  {
+    "id": "B01",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_and_vada_with_chutney_and_sambar.jpg",
+    "author": "Ranjithsiji",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Idli_and_vada_with_chutney_and_sambar.jpg",
+    "sha256": "ba968b9e4195c84607ac59eb07959b5c71019488dffff5dc10be5efe1cdfcd94",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "B02",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_with_Sambar_and_Chutney.jpg",
+    "author": "Vanshiikaa",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Masala_Dosa_with_Sambar_and_Chutney.jpg/960px-Masala_Dosa_with_Sambar_and_Chutney.jpg",
+    "sha256": "0a90fa7dbd128dde5d86c16cbbbfa154c2d006a822dabb9e4cad929eb9270b21",
+    "expected": [
+      "masala dosa",
+      "sambar",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "B03",
+    "page": "https://commons.wikimedia.org/wiki/File:Upma_South_India.JPG",
+    "author": "Intodustin",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Upma_South_India.JPG/960px-Upma_South_India.JPG",
+    "sha256": "4aa3fa045b2f553503a9ecb7c7bc805f703875fc815f627675ee4b1215483925",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "B04",
+    "page": "https://commons.wikimedia.org/wiki/File:Medu_Vada.JPG",
+    "author": "Lubnakarim06",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Medu_Vada.JPG/500px-Medu_Vada.JPG",
+    "sha256": "73e35b736715fa4198947857a9494f33cf95721ef851c9883a37f8fe79611000",
+    "expected": [
+      "vada"
+    ]
+  },
+  {
+    "id": "B05",
+    "page": "https://commons.wikimedia.org/wiki/File:Idly,vada._chutney,sambar.jpg",
+    "author": "Ashok Kumar P S",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Idly%2Cvada._chutney%2Csambar.jpg/960px-Idly%2Cvada._chutney%2Csambar.jpg",
+    "sha256": "0fe08c72e581803a6dcfd031dbdbc4c4b9c8c1c79dfd098d71d2232c42830ade",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "B06",
+    "page": "https://commons.wikimedia.org/wiki/File:South_Indian_crispy_masala_dosa_with_sambar_and_coconut_chutney_on_a_steel_plate_in_Hyderabad,_India.jpg",
+    "author": "Dev Jadiya",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/South_Indian_crispy_masala_dosa_with_sambar_and_coconut_chutney_on_a_steel_plate_in_Hyderabad%2C_India.jpg/960px-South_Indian_crispy_masala_dosa_with_sambar_and_coconut_chutney_on_a_steel_plate_in_Hyderabad%2C_India.jpg",
+    "sha256": "1f7654f8d14457a643f7cf2d542b441140888ffe2e0e4ba6a9d2d654c7b95e09",
+    "expected": [
+      "masala dosa",
+      "sambar",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "B07",
+    "page": "https://commons.wikimedia.org/wiki/File:Empty_table_setting_plate_fork_knife_(42585288225).jpg",
+    "author": "Stock Catalog",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Empty_table_setting_plate_fork_knife_%2842585288225%29.jpg/960px-Empty_table_setting_plate_fork_knife_%2842585288225%29.jpg",
+    "sha256": "b078e1230433bcf5661e17818a74300d3f1398f6e780fd31aae843dc1bbc529f",
+    "expected": []
+  },
+  {
+    "id": "B08",
+    "page": "https://commons.wikimedia.org/wiki/File:Empty_plate..jpg",
+    "author": "Brayandavidladino",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Empty_plate..jpg/500px-Empty_plate..jpg",
+    "sha256": "dc703e8d48d797b9e3821889dcad8af224965f9e8de4f14b87443f8b3e807511",
+    "expected": []
+  },
+  {
+    "id": "B09",
+    "page": "https://commons.wikimedia.org/wiki/File:Sambar_idli-vada.jpg",
+    "author": "Aashita Kawatra",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Sambar_idli-vada.jpg/960px-Sambar_idli-vada.jpg",
+    "sha256": "09ff5848fc0311f538e9b8c31feba1928c8a892fe812c3db3b1edfaac44bb523",
+    "expected": [
+      "sambar",
+      "idli",
+      "vada",
+      "chutney"
+    ]
+  },
+  {
+    "id": "B10",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_Upma.JPG",
+    "author": "Intodustin",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Indian_Upma.JPG/960px-Indian_Upma.JPG",
+    "sha256": "ab5c9dc75c90f6841180aa3fd14797172a42b2f4b2dbb707f19216fdf23fc463",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "B11",
+    "page": "https://commons.wikimedia.org/wiki/File:Dosa_with_Chutney_and_Sambhar.jpg",
+    "author": "Pravega",
+    "license": "CC0",
+    "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Dosa_with_Chutney_and_Sambhar.jpg/960px-Dosa_with_Chutney_and_Sambhar.jpg",
+    "sha256": "e0eef0e7f1dce6118e8f1de735bb672a61974c278b0de428ccf2b449677aea5b",
+    "expected": [
+      "dosa",
+      "chutney",
+      "sambar"
+    ]
+  },
+  {
+    "id": "B12",
+    "page": "https://commons.wikimedia.org/wiki/File:Rice_roti_dal_sabji_paneer_sweet-Vadodara-Gujarat-18.jpg",
+    "author": "Dr Suryakanta Acharya",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Rice_roti_dal_sabji_paneer_sweet-Vadodara-Gujarat-18.jpg/500px-Rice_roti_dal_sabji_paneer_sweet-Vadodara-Gujarat-18.jpg",
+    "sha256": "0c3d144b8b0bb46d78cf8a6230d53347ffc2fba1e05ace8f25d63efb3ef4b2b3",
+    "expected": [
+      "rice",
+      "roti",
+      "dal",
+      "paneer curry",
+      "samosa"
+    ]
+  },
+  {
+    "id": "B13",
+    "page": "https://commons.wikimedia.org/wiki/File:North_Indian_flatbread_with_chole_and_dal_on_a_partitioned_stainless_steel_plate_in_Hyderabad,_India.jpg",
+    "author": "Dev Jadiya",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/North_Indian_flatbread_with_chole_and_dal_on_a_partitioned_stainless_steel_plate_in_Hyderabad%2C_India.jpg/960px-North_Indian_flatbread_with_chole_and_dal_on_a_partitioned_stainless_steel_plate_in_Hyderabad%2C_India.jpg",
+    "sha256": "a82a67830bc0e925ee9b53a2ee3ba94366f91d4680afced71770a99e6a5622b4",
+    "expected": [
+      "roti",
+      "chole",
+      "dal"
+    ]
+  },
+  {
+    "id": "B14",
+    "page": "https://commons.wikimedia.org/wiki/File:Appam_(Kerala_dish).jpg",
+    "author": "Asif Saleh",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Appam_%28Kerala_dish%29.jpg/960px-Appam_%28Kerala_dish%29.jpg",
+    "sha256": "6bab8119a85046abd8a09a8abe8fdac9518c7ca44cc787b0696b1f875da398c6",
+    "expected": [
+      "appam"
+    ]
+  },
+  {
+    "id": "B15",
+    "page": "https://commons.wikimedia.org/wiki/File:Finished_meal_cutlery_layout.jpg",
+    "author": "LunaEatsTuna",
+    "license": "CC BY 4.0",
+    "terms": "https://creativecommons.org/licenses/by/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Finished_meal_cutlery_layout.jpg/960px-Finished_meal_cutlery_layout.jpg",
+    "sha256": "07acc62568a4cb917f729598929069bc3c2c4d3a0de98ba989f8221cff048149",
+    "expected": []
+  },
+  {
+    "id": "B16",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_thali_with_poori_and_rice.jpg",
+    "author": "Mallikarjunasj",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Indian_thali_with_poori_and_rice.jpg/960px-Indian_thali_with_poori_and_rice.jpg",
+    "sha256": "9fc74cb4eba9ff08fbe5160a2c15f9b693cd82d1c79622a54bb54ff33d29f6ab",
+    "expected": [
+      "poori",
+      "rice"
+    ]
+  },
+  {
+    "id": "B17",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_Vade_Sambar.jpg",
+    "author": "Naithik Shetty",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Idli_Vade_Sambar.jpg/500px-Idli_Vade_Sambar.jpg",
+    "sha256": "61c8f125b16daf324fc96893d25772569b415f0435e28a06b556b649f7456171",
+    "expected": [
+      "idli",
+      "sambar",
+      "vada"
+    ]
+  },
+  {
+    "id": "B18",
+    "page": "https://commons.wikimedia.org/wiki/File:Plate'n'cutlery.jpg",
+    "author": "GarethBaloney",
+    "license": "CC0",
+    "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Plate%27n%27cutlery.jpg/960px-Plate%27n%27cutlery.jpg",
+    "sha256": "6e6a17ee3ea9e3eda2ba9360b0f2d16e93d05358b570a20b9aacf100dbfd6982",
+    "expected": []
+  },
+  {
+    "id": "A11",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_Biryani_from_the_streets_of_Hyderabad.JPG",
+    "author": "FoodPlate",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Chicken_Biryani_from_the_streets_of_Hyderabad.JPG/960px-Chicken_Biryani_from_the_streets_of_Hyderabad.JPG",
+    "sha256": "abdd29d843023cae09919c7ab28c47fec6a4792a06c9def4f4bc77cb8624484c",
+    "expected": [
+      "chicken biryani"
+    ]
+  },
+  {
+    "id": "A12",
+    "page": "https://commons.wikimedia.org/wiki/File:Aappam_with_coconut_milk.jpg",
+    "author": "Thamizhpparithi Maari",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Aappam_with_coconut_milk.jpg/960px-Aappam_with_coconut_milk.jpg",
+    "sha256": "2c624c83e6f6450bcba611d7dc8d54a5a1d8b857c2eb16ddd1209221d25bca5e",
+    "expected": [
+      "appam"
+    ]
+  },
+  {
+    "id": "A13",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_vegetarian_thali_meal_tray_with_roti,_rice,_matar_paneer,_dal,_salad,_barfi,_and_Black_Forest_pastry_in_India_01.jpg",
+    "author": "Dev Jadiya",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Indian_vegetarian_thali_meal_tray_with_roti%2C_rice%2C_matar_paneer%2C_dal%2C_salad%2C_barfi%2C_and_Black_Forest_pastry_in_India_01.jpg/960px-Indian_vegetarian_thali_meal_tray_with_roti%2C_rice%2C_matar_paneer%2C_dal%2C_salad%2C_barfi%2C_and_Black_Forest_pastry_in_India_01.jpg",
+    "sha256": "9a7f621577654ebf29ddec546bbcdbf0693ea5ef6f2504177713103fe1d9798e",
+    "expected": [
+      "roti",
+      "rice",
+      "paneer curry",
+      "dal"
+    ]
+  },
+  {
+    "id": "A14",
+    "page": "https://commons.wikimedia.org/wiki/File:Veg_upma.jpg",
+    "author": "Ashok Kumar P S",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Veg_upma.jpg/960px-Veg_upma.jpg",
+    "sha256": "59c93100c9847c1ae35e2c1de7631effb39ce6ca89b38d8c7069cdaf82b2af59",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "A15",
+    "page": "https://commons.wikimedia.org/wiki/File:Vegetable_Upma.JPG",
+    "author": "Priya1Iyer",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Vegetable_Upma.JPG/960px-Vegetable_Upma.JPG",
+    "sha256": "b8a916354cead3c1b720ce377ad2095bcd7af73c065fa1ec96fb93e48aa7fb45",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "A16",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_plate_with_sambar_and_coconut_chutney.jpg",
+    "author": "Sunilkumar.kopparapu",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Idli_plate_with_sambar_and_coconut_chutney.jpg/500px-Idli_plate_with_sambar_and_coconut_chutney.jpg",
+    "sha256": "df55368ed8dd659d1bd7198f9c8a309fd5e6c33ab923c9864be3162fe62a8c82",
+    "expected": [
+      "idli",
+      "sambar",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "A17",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_mit_Sambar_und_Chutneys.jpg",
+    "author": "Wischmann",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Masala_Dosa_mit_Sambar_und_Chutneys.jpg/960px-Masala_Dosa_mit_Sambar_und_Chutneys.jpg",
+    "sha256": "4155c98ad957e7b67d2b0342909f31f62cf318767b3710871edc4ac6cfaa5771",
+    "expected": [
+      "masala dosa",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "A18",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_with_sambar.jpg",
+    "author": "Asif Saleh",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Masala_Dosa_with_sambar.jpg/960px-Masala_Dosa_with_sambar.jpg",
+    "sha256": "c4bb6e94d399b5ab8c171a9b155f748b7c9b491e38c3cb983ce94b4d83896149",
+    "expected": [
+      "masala dosa",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "A19",
+    "page": "https://commons.wikimedia.org/wiki/File:Kanda_poha.jpg",
+    "author": "SIDDHESH",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Kanda_poha.jpg/960px-Kanda_poha.jpg",
+    "sha256": "59f12ad159f09545076addfdd0a780489e94a331fe23585b3334ff22be911863",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "A20",
+    "page": "https://commons.wikimedia.org/wiki/File:North_Indian_style_samosa.jpg",
+    "author": "Shafana jasmine",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/North_Indian_style_samosa.jpg/960px-North_Indian_style_samosa.jpg",
+    "sha256": "f6d6aaf7535b59b0e675fc514fbd013ff5910ae8705441e1ef297fe2b6694c8c",
+    "expected": [
+      "samosa"
+    ]
+  },
+  {
+    "id": "B19",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyderabad_Chicken_Dum_Biryani.jpg",
+    "author": "Maharana7573",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Hyderabad_Chicken_Dum_Biryani.jpg/960px-Hyderabad_Chicken_Dum_Biryani.jpg",
+    "sha256": "f0954e013357c3145de7e8d09bfa6bc4bd6d0773d816426d39575135c752e906",
+    "expected": [
+      "chicken biryani"
+    ]
+  },
+  {
+    "id": "B20",
+    "page": "https://commons.wikimedia.org/wiki/File:Kanda_Poha-Diu-DSC003.jpg",
+    "author": "Mahi Gajwani",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Kanda_Poha-Diu-DSC003.jpg/500px-Kanda_Poha-Diu-DSC003.jpg",
+    "sha256": "00efe69852fcd564bdb5c26075a3c87b9fb2fad60d2fca6eb2304964c08157fe",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "B21",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_samosa.jpg",
+    "author": "Amanthi Ganapathi",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Indian_samosa.jpg/960px-Indian_samosa.jpg",
+    "sha256": "edf73ee0e6a53a419e4fd08f938ca57cd86bf24278f24bdce913a4f33794bcfb",
+    "expected": [
+      "samosa"
+    ]
+  },
+  {
+    "id": "B22",
+    "page": "https://commons.wikimedia.org/wiki/File:Idly_Chutney_Sambar.jpg",
+    "author": "Sarathprabhavu",
+    "license": "CC BY 4.0",
+    "terms": "https://creativecommons.org/licenses/by/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Idly_Chutney_Sambar.jpg/500px-Idly_Chutney_Sambar.jpg",
+    "sha256": "c39587ba3942e336cb432c836090fa8561606f0c400fe589c341bf6b7f575093",
+    "expected": [
+      "idli",
+      "chutney",
+      "sambar"
+    ]
+  },
+  {
+    "id": "B23",
+    "page": "https://commons.wikimedia.org/wiki/File:Idly_sambar_chutney.jpg",
+    "author": "Dharani 31",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Idly_sambar_chutney.jpg/960px-Idly_sambar_chutney.jpg",
+    "sha256": "72d723a4db007b189e3dfdc2e86f515becb2968e02fb3ca3585e685d2622a8ee",
+    "expected": [
+      "idli",
+      "sambar",
+      "chutney"
+    ]
+  }
+]

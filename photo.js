@@ -1,6 +1,7 @@
 const MealPhoto=(()=>{
   const sides=['sambar','coconut chutney','peanut chutney']
   const south=['idli','dosa','masala dosa','vada','uttapam','pesarattu','upma','pongal']
+  // Frozen Day 2 baseline for paired evaluation only. The app uses review().
   function analyse(scores){
     if(!scores?.length)throw Error('Image analysis unavailable')
     const [full,...tiles]=scores
@@ -32,6 +33,68 @@ const MealPhoto=(()=>{
       return (coverage>=.65?225:coverage>=.3?150:100)+' g '+key
     }
     return {selected,options,serving}
+  }
+  const family=name=>({'masala dosa':'dosa','peanut chutney':'chutney','coconut chutney':'chutney','dal tadka':'dal'}[name]||name)
+  function review({scores,neighbors}){
+    if(!scores?.[0]?.length||!neighbors?.length)throw Error('Missing image results')
+    const [whole,...tiles]=scores
+    const [top,similarity]=whole[0]
+    const negative=whole.find(([name])=>name==='other')?.[1]??-1
+    const nearest=neighbors.slice(0,4)
+    const empty=nearest[0].labels.length===0
+    const isBackground=top==='other'||similarity<.235||negative>=similarity-.008||
+      (empty&&nearest[0].score>=.70)||tiles.filter(r=>r[0][0]==='other').length>=7
+    if(isBackground)return {selected:[],options:[],uncertain:true,background:true}
+    const parser=typeof module==='undefined'?FoodText:require('./food-text')
+    const eligible=name=>{
+      const p=parser.parse(name,true)
+      return p.parts.length&&!p.unknown.length
+    }
+    const group=new Map()
+    for(const [name,score] of whole){
+      if(!eligible(name))continue
+      const key=family(name)
+      if(!group.has(key))group.set(key,{key,name,score})
+    }
+    const sides=new Set(['chutney','sambar'])
+    // Independent weak cues. Scores are cosine similarities, not probabilities.
+    for(const dish of group.values()){
+      const votes=tiles.filter(row=>family(row[0][0])===dish.key&&row[0][1]>.23)
+      const close=nearest.filter(n=>n.score>=.69&&n.labels.some(k=>family(k)===dish.key))
+      dish.tiles=votes.length
+      dish.support=close.length
+      dish.first=close.includes(nearest[0])
+      const prominent=dish.name===top&&similarity>=.30&&dish.support>0
+      dish.rank=dish.score+(prominent?0.012:0)+Math.min(3,dish.tiles)*.003+
+        close.reduce((n,r,i)=>n+Math.min(.024,(r.score-.65)*.18)/(i+1),0)+(dish.first?0.009:0)
+    }
+    const ranked=[...group.values()].sort((a,b)=>b.rank-a.rank)
+    const mains=ranked.filter(d=>!sides.has(d.key))
+    const first=mains[0]
+    if(!first)return {selected:[],options:[],uncertain:true}
+    const clear=first.support>=2||first.first&&first.score>=similarity-.024||
+      first.score>=similarity-.004&&first.score>=.275&&(first.tiles>0||first.score-(mains[1]?.score||0)>.009)
+    const selected=clear?[first.name]:[]
+    const likelySide=ranked[0]&&sides.has(ranked[0].key)&&ranked[0].score>=similarity-.004
+    if(!clear&&likelySide&&ranked[0].tiles>=2)selected.push(ranked[0].name)
+    // A mixed reference alone cannot establish a second ingredient or filling.
+    if(clear)for(const d of ranked){
+      if(d===first||selected.length>=4)continue
+      const paired=nearest.some(n=>n.labels.some(k=>family(k)===first.key)&&n.labels.some(k=>family(k)===d.key))
+      const corroborated=d.support>=2&&(d.tiles>=1||d.score>=similarity-.032)
+      const local=d.tiles>=2&&d.score>=similarity-.023
+      if(d.key==='chutney'&&Math.abs((whole.find(([k])=>k==='coconut chutney')?.[1]||0)-
+        (whole.find(([k])=>k==='peanut chutney')?.[1]||0))<.008)continue
+      if(!sides.has(d.key)&&!d.tiles&&d.score<similarity-.020&&!d.first)continue
+      if((paired&&(corroborated||local))||(!paired&&local&&d.tiles>=3&&d.support))selected.push(d.name)
+    }
+    const options=new Set([...selected,...ranked.slice(0,5).map(d=>d.name)])
+    if(south.includes(first.name)||first.name==='appam'){
+      for(const k of ['sambar','coconut chutney','peanut chutney'])options.add(k)
+    }
+    if(first.key==='dosa'){options.add('dosa');options.add('masala dosa')}
+    if(['poha','upma'].includes(first.name)){options.add('poha');options.add('upma')}
+    return {selected,options:[...options],uncertain:!clear||first.rank-(mains[1]?.rank||0)<.012}
   }
   function crops(image){
     const canvas=document.createElement('canvas')
@@ -76,7 +139,7 @@ const MealPhoto=(()=>{
         if(!img.isConnected)return
         note.textContent='Checking the whole plate and nine regions on this device. First use downloads about 90 MB plus the runtime.'
         const pixels=crops(img)
-        worker=new Worker('./vision-worker.js',{type:'module'})
+        worker=new Worker('./vision-worker.js?v=day3',{type:'module'})
         const scores=await new Promise((resolve,reject)=>{
           worker.onmessage=e=>resolve(e.data)
           worker.onerror=reject
@@ -84,27 +147,33 @@ const MealPhoto=(()=>{
           worker.postMessage(pixels,pixels.map(p=>p.buffer))
         })
         if(!img.isConnected)return
-        const result=analyse(scores),serving=result.serving
-        const inPantry=name=>{
-          const parsed=FoodText.parse(name,true)
-          return parsed.parts.length>0&&!parsed.unknown.length
-        }
-        const selected=result.selected.filter(inPantry),options=result.options.filter(inPantry)
-        note.textContent=(selected.length?'Possible matches. ':'No clear match. ')+
-          'Check dishes and amounts before logging. Portions use image coverage and typical servings. Depth, oil and hidden ingredients cannot be measured.'
+        const {selected,options,uncertain,background}=review(scores)
+        note.className='photoReview'
+        note.textContent=background?'No clear meal detected. Try a closer photo or describe what you ate.':
+          !selected.length?'Unsure of the dish. Choose a possible match or type the meal.':
+          uncertain?'Several dishes look similar. Check the draft below.':'Possible matches. Check the draft below.'
         const add=name=>{
-          field.value=[field.value,serving(name)].filter(Boolean).join(', ')
+          // Crop coverage cannot establish grams or piece counts. Start with
+          // editable household servings and honor prior corrections.
+          field.value=[field.value,name].filter(Boolean).join(', ')
           field.dispatchEvent(new Event('input',{bubbles:true}))
         }
-        if(!field.value.trim())selected.forEach(add)
+        const auto=!field.value.trim()
+        if(auto)selected.forEach(add)
         const tip=document.createElement('p')
-        tip.textContent='Edit the text below or add a possible dish or side.'
+        tip.textContent='Portions start from your saved servings or typical amounts. Check the number of pieces, weight and sides. Oil and fillings can be hidden.'
         target.append(tip)
         for(const name of options){
           const button=document.createElement('button')
           button.type='button'
           button.textContent='＋ '+name
-          button.onclick=()=>add(name)
+          button.onclick=()=>{
+            if(field.value.trim()&&FoodText.parse(field.value,true).parts.some(p=>p.name===name)){
+              note.textContent='Already in your draft. Adjust the count in the description or edit its grams below.'
+              return
+            }
+            add(name)
+          }
           target.append(button)
         }
       }catch{
@@ -113,6 +182,6 @@ const MealPhoto=(()=>{
     }
     img.src=url
   }
-  return {run,analyse}
+  return {run,analyse,review,family}
 })()
 if(typeof module!=='undefined')module.exports=MealPhoto

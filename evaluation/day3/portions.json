@@ -1,0 +1,10 @@
+[
+ ["W01","200 g cooked white rice",[["Cooked white rice",200]]],
+ ["W02","125 g dahi and 1 chapati",[[171284,125],[171844,40]]],
+ ["W03","90 g moong dal and 120 g rice",[["Cooked mung beans",90],["Cooked white rice",120]]],
+ ["W04","2 boiled eggs and 1 banana",[["Boiled egg",100],["Banana",118]]],
+ ["W05","1 glass milk and half a banana",[[171265,240],["Banana",59]]],
+ ["W06","one and a half katoris dal with 1 tsp ghee",[["Cooked lentils",225],[173412,5]]],
+ ["W07","100 g paneer and one roti",[["Paneer",100],[171844,40]]],
+ ["W08","150 g rajma with 1/2 katori rice and 100g curd",[["Cooked kidney beans",150],["Cooked white rice",75],[171284,100]]]
+]

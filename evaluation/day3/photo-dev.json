@@ -1,0 +1,848 @@
+{
+  "split": "leave-one-out development",
+  "code": [
+    [
+      "photo.js",
+      "2cd45c5ef622da0cfa23594951f01ad2332b060eabe849c94e07a0acda11936e"
+    ],
+    [
+      "vision-worker.js",
+      "906a0a5bff349eb192e839ecb025f6aecf7e60b185c614722a00f5fd7e75853f"
+    ],
+    [
+      "photo-index.json",
+      "5cff93c000bb55ff3186f15e799e8543fa9bb865b8faa7d8f8ef2d4cf1af54aa"
+    ],
+    [
+      "evaluation/day3/photos.json",
+      "e715839ae8d1afe16ef40cfd824bda305548bcb6ebffab216d6a1afcdd2d07d7"
+    ]
+  ],
+  "all": {
+    "before": {
+      "n": 20,
+      "meals": 18,
+      "controls": 2,
+      "rejected": 0,
+      "tp": 6,
+      "fp": 23,
+      "fn": 31,
+      "primary": 6,
+      "offered": 15,
+      "exact": 2,
+      "abstain": 0,
+      "correctionRate": 0.889,
+      "precision": 0.207,
+      "recall": 0.162,
+      "f1": 0.182
+    },
+    "after": {
+      "n": 20,
+      "meals": 18,
+      "controls": 2,
+      "rejected": 2,
+      "tp": 19,
+      "fp": 8,
+      "fn": 18,
+      "primary": 12,
+      "offered": 16,
+      "exact": 5,
+      "abstain": 1,
+      "correctionRate": 0.722,
+      "precision": 0.704,
+      "recall": 0.514,
+      "f1": 0.594
+    }
+  },
+  "mixed": {
+    "before": {
+      "n": 9,
+      "meals": 9,
+      "controls": 0,
+      "rejected": 0,
+      "tp": 3,
+      "fp": 9,
+      "fn": 25,
+      "primary": 3,
+      "offered": 9,
+      "exact": 0,
+      "abstain": 0,
+      "correctionRate": 1,
+      "precision": 0.25,
+      "recall": 0.107,
+      "f1": 0.15
+    },
+    "after": {
+      "n": 9,
+      "meals": 9,
+      "controls": 0,
+      "rejected": 0,
+      "tp": 14,
+      "fp": 4,
+      "fn": 14,
+      "primary": 7,
+      "offered": 8,
+      "exact": 1,
+      "abstain": 0,
+      "correctionRate": 0.889,
+      "precision": 0.778,
+      "recall": 0.5,
+      "f1": 0.609
+    }
+  },
+  "strict": {
+    "before": {
+      "n": 20,
+      "meals": 18,
+      "controls": 2,
+      "rejected": 0,
+      "tp": 6,
+      "fp": 23,
+      "fn": 31,
+      "primary": 6,
+      "offered": 15,
+      "exact": 2,
+      "abstain": 0,
+      "correctionRate": 0.889,
+      "precision": 0.207,
+      "recall": 0.162,
+      "f1": 0.182
+    },
+    "after": {
+      "n": 20,
+      "meals": 18,
+      "controls": 2,
+      "rejected": 2,
+      "tp": 18,
+      "fp": 9,
+      "fn": 19,
+      "primary": 11,
+      "offered": 16,
+      "exact": 5,
+      "abstain": 1,
+      "correctionRate": 0.722,
+      "precision": 0.667,
+      "recall": 0.486,
+      "f1": 0.563
+    }
+  },
+  "weighedPortions": 0,
+  "portionMAE": null,
+  "predictions": [
+    {
+      "id": "A01",
+      "expected": [
+        "idli",
+        "vada",
+        "sambar",
+        "chutney"
+      ],
+      "before": [
+        "paneer curry"
+      ],
+      "beforeOptions": [
+        "paneer curry",
+        "curd",
+        "coffee",
+        "orange",
+        "sambar",
+        "veg biryani",
+        "upma",
+        "chicken curry",
+        "naan",
+        "idli"
+      ],
+      "after": [
+        "idli",
+        "vada"
+      ],
+      "afterOptions": [
+        "idli",
+        "vada",
+        "paneer curry",
+        "upma",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney"
+      ],
+      "uncertain": true,
+      "nearest": "A10",
+      "similarity": 0.898489
+    },
+    {
+      "id": "A02",
+      "expected": [
+        "dosa",
+        "sambar",
+        "chutney"
+      ],
+      "before": [
+        "samosa",
+        "naan"
+      ],
+      "beforeOptions": [
+        "samosa",
+        "naan",
+        "watermelon",
+        "coffee",
+        "chai",
+        "poori",
+        "masala dosa",
+        "dosa"
+      ],
+      "after": [
+        "dosa"
+      ],
+      "afterOptions": [
+        "dosa",
+        "naan",
+        "samosa",
+        "coconut chutney",
+        "sambar",
+        "peanut chutney",
+        "masala dosa"
+      ],
+      "uncertain": true,
+      "nearest": "A06",
+      "similarity": 0.724879
+    },
+    {
+      "id": "A03",
+      "expected": [
+        "upma"
+      ],
+      "before": [
+        "veg biryani",
+        "lemon rice"
+      ],
+      "beforeOptions": [
+        "veg biryani",
+        "lemon rice",
+        "masala dosa",
+        "upma",
+        "dosa",
+        "paneer curry"
+      ],
+      "after": [
+        "upma"
+      ],
+      "afterOptions": [
+        "upma",
+        "poha",
+        "veg biryani",
+        "lemon rice",
+        "masala dosa",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney"
+      ],
+      "uncertain": false,
+      "nearest": "A14",
+      "similarity": 0.805707
+    },
+    {
+      "id": "A04",
+      "expected": [
+        "vada"
+      ],
+      "before": [
+        "vada"
+      ],
+      "beforeOptions": [
+        "vada",
+        "poori",
+        "palak paneer",
+        "coconut chutney",
+        "naan",
+        "samosa",
+        "sambar",
+        "peanut chutney",
+        "idli",
+        "masala dosa"
+      ],
+      "after": [
+        "vada",
+        "coconut chutney"
+      ],
+      "afterOptions": [
+        "vada",
+        "coconut chutney",
+        "idli",
+        "samosa",
+        "poori",
+        "sambar",
+        "peanut chutney"
+      ],
+      "uncertain": false,
+      "nearest": "A20",
+      "similarity": 0.805557
+    },
+    {
+      "id": "A05",
+      "expected": [
+        "idli",
+        "vada"
+      ],
+      "before": [
+        "idli",
+        "curd rice"
+      ],
+      "beforeOptions": [
+        "idli",
+        "curd rice",
+        "pongal",
+        "dal tadka",
+        "vada",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney",
+        "upma",
+        "masala dosa"
+      ],
+      "after": [
+        "idli",
+        "vada",
+        "coconut chutney",
+        "sambar"
+      ],
+      "afterOptions": [
+        "idli",
+        "vada",
+        "coconut chutney",
+        "sambar",
+        "dosa",
+        "peanut chutney"
+      ],
+      "uncertain": false,
+      "nearest": "A01",
+      "similarity": 0.7969
+    },
+    {
+      "id": "A06",
+      "expected": [
+        "dosa",
+        "sambar",
+        "coconut chutney"
+      ],
+      "before": [
+        "naan"
+      ],
+      "beforeOptions": [
+        "naan",
+        "lemon rice",
+        "roti",
+        "dosa",
+        "chai",
+        "rice",
+        "masala dosa",
+        "samosa",
+        "paratha"
+      ],
+      "after": [
+        "masala dosa"
+      ],
+      "afterOptions": [
+        "masala dosa",
+        "peanut chutney",
+        "naan",
+        "roti",
+        "samosa",
+        "sambar",
+        "coconut chutney",
+        "dosa"
+      ],
+      "uncertain": false,
+      "nearest": "A17",
+      "similarity": 0.733967
+    },
+    {
+      "id": "A07",
+      "expected": [],
+      "before": [
+        "apple"
+      ],
+      "beforeOptions": [
+        "apple",
+        "watermelon",
+        "pongal",
+        "banana",
+        "coffee"
+      ],
+      "after": [],
+      "afterOptions": [],
+      "uncertain": true,
+      "nearest": "A14",
+      "similarity": 0.71386
+    },
+    {
+      "id": "A08",
+      "expected": [],
+      "before": [
+        "curd"
+      ],
+      "beforeOptions": [
+        "curd",
+        "omelette",
+        "coffee",
+        "boiled egg",
+        "chai"
+      ],
+      "after": [],
+      "afterOptions": [],
+      "uncertain": true,
+      "nearest": "A02",
+      "similarity": 0.645513
+    },
+    {
+      "id": "A09",
+      "expected": [
+        "poha"
+      ],
+      "before": [
+        "paneer curry",
+        "dal tadka"
+      ],
+      "beforeOptions": [
+        "paneer curry",
+        "dal tadka",
+        "naan",
+        "banana",
+        "lemon rice",
+        "veg biryani",
+        "upma",
+        "masala dosa"
+      ],
+      "after": [
+        "upma"
+      ],
+      "afterOptions": [
+        "upma",
+        "coconut chutney",
+        "poha",
+        "sambar",
+        "dal tadka",
+        "peanut chutney"
+      ],
+      "uncertain": false,
+      "nearest": "A14",
+      "similarity": 0.865071
+    },
+    {
+      "id": "A10",
+      "expected": [
+        "idli",
+        "vada",
+        "sambar"
+      ],
+      "before": [
+        "paneer curry"
+      ],
+      "beforeOptions": [
+        "paneer curry",
+        "naan",
+        "chicken curry",
+        "sambar",
+        "orange",
+        "dal tadka",
+        "upma",
+        "rajma curry"
+      ],
+      "after": [
+        "vada",
+        "sambar",
+        "idli"
+      ],
+      "afterOptions": [
+        "vada",
+        "sambar",
+        "idli",
+        "upma",
+        "rasam",
+        "coconut chutney",
+        "peanut chutney"
+      ],
+      "uncertain": true,
+      "nearest": "A01",
+      "similarity": 0.898489
+    },
+    {
+      "id": "A11",
+      "expected": [
+        "chicken biryani"
+      ],
+      "before": [
+        "chicken biryani",
+        "veg biryani"
+      ],
+      "beforeOptions": [
+        "chicken biryani",
+        "veg biryani",
+        "banana",
+        "lemon rice",
+        "dosa",
+        "masala dosa",
+        "paneer curry",
+        "naan"
+      ],
+      "after": [
+        "chicken biryani"
+      ],
+      "afterOptions": [
+        "chicken biryani",
+        "poha",
+        "veg biryani",
+        "sambar",
+        "dosa"
+      ],
+      "uncertain": true,
+      "nearest": "A09",
+      "similarity": 0.759979
+    },
+    {
+      "id": "A12",
+      "expected": [
+        "appam"
+      ],
+      "before": [
+        "idli",
+        "banana"
+      ],
+      "beforeOptions": [
+        "idli",
+        "banana",
+        "naan",
+        "roti",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney",
+        "curd rice",
+        "chai",
+        "lemon rice"
+      ],
+      "after": [],
+      "afterOptions": [
+        "idli",
+        "appam",
+        "coconut chutney",
+        "curd rice",
+        "naan",
+        "sambar",
+        "peanut chutney"
+      ],
+      "uncertain": true,
+      "nearest": "A19",
+      "similarity": 0.708481
+    },
+    {
+      "id": "A13",
+      "expected": [
+        "roti",
+        "rice",
+        "paneer curry",
+        "dal"
+      ],
+      "before": [
+        "upma"
+      ],
+      "beforeOptions": [
+        "upma",
+        "dosa",
+        "curd rice",
+        "roti",
+        "sambar",
+        "chai",
+        "naan",
+        "coconut chutney",
+        "peanut chutney",
+        "pesarattu",
+        "pongal",
+        "masala dosa",
+        "paratha"
+      ],
+      "after": [
+        "dosa"
+      ],
+      "afterOptions": [
+        "dosa",
+        "sambar",
+        "coconut chutney",
+        "upma",
+        "pesarattu",
+        "peanut chutney",
+        "masala dosa"
+      ],
+      "uncertain": false,
+      "nearest": "A17",
+      "similarity": 0.767836
+    },
+    {
+      "id": "A14",
+      "expected": [
+        "upma"
+      ],
+      "before": [
+        "upma"
+      ],
+      "beforeOptions": [
+        "upma",
+        "paratha",
+        "khichdi",
+        "palak paneer",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney",
+        "veg biryani",
+        "dal tadka",
+        "masala dosa",
+        "naan"
+      ],
+      "after": [
+        "upma"
+      ],
+      "afterOptions": [
+        "upma",
+        "sambar",
+        "idli",
+        "poha",
+        "vada",
+        "coconut chutney",
+        "peanut chutney"
+      ],
+      "uncertain": false,
+      "nearest": "A09",
+      "similarity": 0.865071
+    },
+    {
+      "id": "A15",
+      "expected": [
+        "upma"
+      ],
+      "before": [
+        "veg biryani",
+        "watermelon"
+      ],
+      "beforeOptions": [
+        "veg biryani",
+        "watermelon",
+        "upma",
+        "palak paneer",
+        "curd rice",
+        "dosa",
+        "chicken biryani",
+        "masala dosa",
+        "idli",
+        "paratha"
+      ],
+      "after": [
+        "upma"
+      ],
+      "afterOptions": [
+        "upma",
+        "veg biryani",
+        "chicken biryani",
+        "poha",
+        "dosa",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney"
+      ],
+      "uncertain": true,
+      "nearest": "A14",
+      "similarity": 0.783391
+    },
+    {
+      "id": "A16",
+      "expected": [
+        "idli",
+        "sambar",
+        "coconut chutney"
+      ],
+      "before": [
+        "naan"
+      ],
+      "beforeOptions": [
+        "naan",
+        "coffee",
+        "khichdi",
+        "poori",
+        "upma",
+        "chicken curry",
+        "masala dosa",
+        "paneer curry",
+        "paratha",
+        "roti",
+        "idli"
+      ],
+      "after": [
+        "vada",
+        "idli",
+        "sambar"
+      ],
+      "afterOptions": [
+        "vada",
+        "idli",
+        "sambar",
+        "peanut chutney",
+        "naan",
+        "coconut chutney"
+      ],
+      "uncertain": false,
+      "nearest": "A10",
+      "similarity": 0.782015
+    },
+    {
+      "id": "A17",
+      "expected": [
+        "masala dosa",
+        "sambar",
+        "chutney"
+      ],
+      "before": [
+        "masala dosa",
+        "naan"
+      ],
+      "beforeOptions": [
+        "masala dosa",
+        "naan",
+        "coffee",
+        "coconut chutney",
+        "banana",
+        "sambar",
+        "peanut chutney",
+        "roti",
+        "poori",
+        "dosa",
+        "pesarattu"
+      ],
+      "after": [
+        "masala dosa",
+        "sambar"
+      ],
+      "afterOptions": [
+        "masala dosa",
+        "sambar",
+        "roti",
+        "coconut chutney",
+        "dal tadka",
+        "peanut chutney",
+        "dosa"
+      ],
+      "uncertain": true,
+      "nearest": "A13",
+      "similarity": 0.767836
+    },
+    {
+      "id": "A18",
+      "expected": [
+        "masala dosa",
+        "sambar",
+        "chutney"
+      ],
+      "before": [
+        "masala dosa"
+      ],
+      "beforeOptions": [
+        "masala dosa",
+        "vada",
+        "roti",
+        "pesarattu",
+        "paneer curry",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney",
+        "naan",
+        "poori",
+        "dosa",
+        "paratha"
+      ],
+      "after": [
+        "masala dosa"
+      ],
+      "afterOptions": [
+        "masala dosa",
+        "vada",
+        "coconut chutney",
+        "sambar",
+        "samosa",
+        "peanut chutney",
+        "dosa"
+      ],
+      "uncertain": true,
+      "nearest": "A05",
+      "similarity": 0.764486
+    },
+    {
+      "id": "A19",
+      "expected": [
+        "poha"
+      ],
+      "before": [
+        "upma",
+        "lemon rice"
+      ],
+      "beforeOptions": [
+        "upma",
+        "lemon rice",
+        "rice",
+        "sambar",
+        "coconut chutney",
+        "peanut chutney",
+        "masala dosa",
+        "dal tadka",
+        "palak paneer"
+      ],
+      "after": [
+        "upma"
+      ],
+      "afterOptions": [
+        "upma",
+        "poha",
+        "coconut chutney",
+        "vada",
+        "lemon rice",
+        "sambar",
+        "peanut chutney"
+      ],
+      "uncertain": false,
+      "nearest": "A09",
+      "similarity": 0.810967
+    },
+    {
+      "id": "A20",
+      "expected": [
+        "samosa"
+      ],
+      "before": [
+        "pesarattu"
+      ],
+      "beforeOptions": [
+        "pesarattu",
+        "palak paneer",
+        "sambar",
+        "chicken curry",
+        "grilled chicken",
+        "poori",
+        "samosa",
+        "coconut chutney",
+        "peanut chutney",
+        "masala dosa",
+        "paneer curry"
+      ],
+      "after": [
+        "vada"
+      ],
+      "afterOptions": [
+        "vada",
+        "masala dosa",
+        "peanut chutney",
+        "palak paneer",
+        "pesarattu",
+        "sambar",
+        "coconut chutney"
+      ],
+      "uncertain": true,
+      "nearest": "A04",
+      "similarity": 0.805557
+    }
+  ]
+}

@@ -16,7 +16,7 @@ const FoodText=(()=>{
   add('sambar|sambhar|sambaar|sambaru|sambaaru',150,'katori',[[dal,55],['Tomato',25],['Carrot',20],[170000,10],[171016,3],[170923,1]])
   add('coconut chutney|coconut chatni|coconut chutni|nariyal chutney|thengai chutney',15,'tbsp',170169,2)
   add('peanut chutney|groundnut chutney',15,'tbsp',[[173806,10]],2)
-  add('dosa|dosas|dosai|plain dosa|plain dosas',90,'piece',[[169756,30],[174259,10],[171016,2.5]])
+  add('dosa|dosas|dosai|dosais|dose|plain dosa|plain dosas',90,'piece',[[169756,30],[174259,10],[171016,2.5]])
   add('masala dosa|masala dosas',180,'piece',[[169756,30],[174259,10],[171016,6],[170440,80],[170000,15]])
   add('uttapam|uttapams|onion uttapam|uthappam',115,'piece',[[169756,30],[174259,10],[170000,22],[171016,3]])
   add('pesarattu|moong dosa',100,'piece',[[174256,42.5],[171016,2.5]])
@@ -34,7 +34,7 @@ const FoodText=(()=>{
   add('moong dal|green gram',150,'katori','Cooked mung beans')
   add('rajma|kidney beans',150,'katori','Cooked kidney beans')
   add('chana|chickpeas|channa',150,'katori','Cooked chickpeas')
-  for(const [names,base] of [['chole|chana masala','Cooked chickpeas'],['rajma curry','Cooked kidney beans'],['chicken curry','Roasted chicken']]){
+  for(const [names,base] of [['chole|chhole|chholay|chole masala|chana masala','Cooked chickpeas'],['rajma curry','Cooked kidney beans'],['chicken curry','Roasted chicken']]){
     add(names,150,'katori',[[base,100],['Tomato',25],[170000,20],[171016,5]])
   }
   add('chicken biryani|chicken biriyani',300,'plate',[[rice,175],['Roasted chicken',90],[170000,20],[173412,12],[171284,20]])
@@ -60,7 +60,9 @@ const FoodText=(()=>{
   const extras=[
     ['naan|naans',90,'piece',171845],['paratha|parathas',80,'piece',[[168893,50],[171314,8]]],
     ['poori|puri|pooris|puris',35,'piece',[[168893,22],[171016,6]]],
-    ['vada|medu vada|vadas',55,'piece',[[174259,25],[171016,9]]],
+    ['vada|medu vada|vadas|medu vadas|medhu vada|vadai|vadais|medu vadai|medu vadais|uddina vade',60,'piece',[[174259,20],[171016,6]]],
+    ['appam|appams|palappam|palappams|paal appam',80,'piece',[[169756,20],[170169,3],['Dry poha',1],[169655,1]]],
+    ['rasam|tomato rasam|thakkali rasam|saaru',150,'bowl',[['Tomato',40],[167763,3],[171314,1],[169230,1],[170923,.5],[170931,.3]]],
     ['samosa|samosas',90,'piece',[[168893,25],[170440,45],[171016,12],['Cooked peas',8]]],
     ['paneer',100,'serving','Paneer'],['palak paneer',150,'katori',[['Paneer',60],['Spinach',80],[171016,5],[170000,10]]],
     ['paneer curry|paneer masala|paneer butter masala',150,'katori',[['Paneer',70],['Tomato',50],[170000,15],[171314,8],['Cashews',8]]],
@@ -98,21 +100,25 @@ const FoodText=(()=>{
     const key=normal(entry.label)
     if(!rules.has(key)&&/^[a-z -]+$/.test(key))add(key,100,'serving',entry.label)
   }
-  function parse(text,indianOnly=false){
+  function parse(text,indianOnly=false,servings={}){
     const clean=normal(text.replace(/\n/g,',').replace(/\b(?:pre[\s-]*work[\s-]*out|post[\s-]*work[\s-]*out|before (?:the )?(?:gym|training|workout)|after (?:the )?(?:gym|training|workout))\b\s*[:–—-]?/gi,'')).replace(/peanut butter on (?:wheat )?toast/g,'peanut butter with toast').replace(/^(?:today )?(?:i )?(?:just )?(?:ate|had|have eaten|consumed)\s+/,'')
-      .replace(/[.!]+$/,'').replace(/\b(\d+) 1\/2\b/g,'$1.5').replace(/\b(\d+) 1\/4\b/g,'$1.25').replace(/(\d)½/g,'$1.5').replace(/½|1\/2/g,'0.5').replace(/¼|1\/4/g,'0.25')
+      .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+) and (?:a |one )?(half|quarter)\b/g,
+        (_,n,f)=>String((words[n]??Number(n))+(f==='half'?0.5:0.25)))
+      .replace(/\b(katoris?|bowls?|glasses|glass|cups?)\s+of\s+/g,'$1 ')
+      .replace(/[.!]+$/,'').replace(/\b(\d+) 1\/2\b/g,'$1.5').replace(/\b(\d+) 1\/4\b/g,'$1.25').replace(/(\d)½/g,'$1.5').replace(/(\d)¼/g,'$1.25').replace(/(\d)¾/g,'$1.75').replace(/¾|3\/4/g,'0.75').replace(/½|1\/2/g,'0.5').replace(/¼|1\/4/g,'0.25')
       .replace(/\b(for )?(breakfast|lunch|dinner|snacks?)\b\s*[:–—-]?/g,'').replace(/(\d)(gms?|grams?|ml|kg|g)\b/g,'$1 $2')
       .replace(/\s+(?=\d+(?:\.\d+)?\s+[a-z])/g,(space,i,str)=>/[a-z]$/.test(str.slice(0,i))?',':space)
     const chunks=clean.split(/[,;+&]|\b(?:and|with|plus|along with)\b/).map(normal).filter(Boolean)
     const parts=[],unknown=[]
-    for(const chunk of chunks){
+    for(const [index,chunk] of chunks.entries()){
       const tokens=chunk.split(' ')
       const number=Object.hasOwn(words,tokens[0])?words[tokens[0]]:/^\d+(\.\d+)?$/.test(tokens[0])?Number(tokens[0]):null
       if(number!==null)tokens.shift()
       if(number===0.5&&tokens[0]==='a')tokens.shift()
       const size={small:.75,medium:1,large:1.5,mini:.4}
       const factor=Object.hasOwn(size,tokens[0])?size[tokens.shift()]:1
-      const unit=tokens[0]?.replace(/s$/,'')
+      const token=tokens[0]
+      const unit=Object.hasOwn(units,token)?token:token==='glasses'?'glass':token?.replace(/s$/,'')
       const explicit=Object.hasOwn(units,unit)
       if(explicit)tokens.shift()
       if(tokens[0]==='of')tokens.shift()
@@ -120,15 +126,29 @@ const FoodText=(()=>{
       const r=rules.get(key)
       if(!r||indianOnly&&!r.items.every(([label])=>n.isIndian(label))){unknown.push({chunk,key,prefix:chunk.slice(0,chunk.length-key.length)});continue}
       const u=explicit?unit:r.unit
+      if(explicit&&['piece','pc','slice','scoop'].includes(unit)&&unit!==r.unit&&!(unit==='pc'&&r.unit==='piece')){
+        unknown.push({chunk,key:''})
+        continue
+      }
       const count=number??(explicit?1:r.amount)
-      const mass=(u===r.unit||units[u]===null?r.grams:units[u])*count*factor
+      const measured=['g','gm','gms','gram','kg','ml'].includes(unit)
+      const portionKey=r.name+'|'+u
+      const personal=!measured&&factor===1&&Number.isFinite(servings[portionKey])&&servings[portionKey]>0
+      const base=personal?servings[portionKey]:u===r.unit||units[u]===null?r.grams:units[u]
+      const mass=base*count*factor
       if(!Number.isFinite(mass)||mass<0.1||mass>5000){unknown.push({chunk,key:''});continue}
       const items=r.items.map(([label,g])=>[label,Math.max(.1,Math.round(g*mass/r.grams*10)/10)])
-      const portion=(number===null?'Assumed ':'')+count+' '+u+(count>1&&['katori','bowl','cup','piece','slice','serving','plate'].includes(u)?'s':'')
-      parts.push({name:r.name,portion,grams:Number(mass.toFixed(1)),items,...n.nutrients(items)})
+      const portion=(personal?'Your serving · ':number===null?'Assumed ':'')+count+' '+u+
+        (count>1&&u==='glass'?'es':count>1&&['katori','bowl','cup','piece','slice','serving','plate'].includes(u)?'s':'')
+      parts.push({name:r.name,portion,index,portionKey,personal,measured,canRemember:!measured&&factor===1,
+        unit:u,count,grams:Number(mass.toFixed(1)),items,...n.nutrients(items)})
     }
     const items=parts.flatMap(p=>p.items)
     return {parts,items,unknown,total:n.nutrients(items),chunks}
+  }
+  function weighed(part,grams){
+    if(!Number.isFinite(grams)||grams<.1||grams>5000)throw RangeError('Check the serving weight')
+    return Number(grams.toFixed(1))+' g '+part.name
   }
   const names=[...new Set([...rules.values()].map(r=>r.name))]
   // Pantry aliases are for recognizing habits only. Never assume 100 g of a
@@ -207,6 +227,6 @@ const FoodText=(()=>{
     return {regularFoods,regularDishes,cuisine,mealPrefs,unknown}
   }
   const indianNames=names.filter(name=>rules.get(name).items.every(([key])=>n.isIndian(key)))
-  return {parse,names,indianNames,regular,mealLabel}
+  return {parse,weighed,names,indianNames,regular,mealLabel}
 })()
 if(typeof module!=='undefined')module.exports=FoodText

@@ -193,6 +193,10 @@ const IndianRecipes=(()=>{
         if(grain&&!combine)steps.push(rotis?'Warm the prepared rotis on a dry tawa and serve alongside.':'Serve the weighed portion of '+display(grain)+' warm.')
         if(!steps.length)steps.push('Serve the listed ingredients in the measured amounts.')
       }
+      if(dish.topping){
+        dish.name+=' + '+display(dish.topping)
+        steps.push('Serve the measured '+display(dish.topping)+' alongside or crush and sprinkle on top.')
+      }
       if(dish.accompaniments?.length){
         for(const key of dish.accompaniments){
           const curd=foods[key].fdc===171284

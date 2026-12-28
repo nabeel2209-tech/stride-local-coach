@@ -14,13 +14,17 @@ const current=()=>state.goals[state.active]
 const shared=()=>state.nutrition
 const menu=(date,slot=null)=>SharedCoach.menu(state,date,slot,calendar)
 const dateLabel=date=>new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
-function save(){
+function persist(){
   SharedCoach.setIds(state)
   try{localStorage.setItem('stride-v2',JSON.stringify(state))}
   catch{
     alert('This browser could not save changes. Keep this page open and check available storage.')
     return false
   }
+  return true
+}
+function save(){
+  if(!persist())return false
   render()
   return true
 }
@@ -298,6 +302,7 @@ function targetPanel(food){
   const summary=Targets.keys.map((k,i)=>Math.abs(gap[k])+[' kcal',' g protein',' g carbs',' g fat'][i]+(gap[k]<0?' over':gap[k]>0?' short':' on target')).filter((_,i)=>gap[Targets.keys[i]]!==0)
   return '<section class="targetPanel"><div class="heading"><h3>Daily targets</h3><button id="targets">Edit profile</button></div><p>'+e.title+' · maintenance ≈ '+e.maintenance+' kcal</p>'+
     '<table class="macros"><thead><tr><th>Daily</th><th>Target</th><th>Eaten</th><th>Left</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    (food.limitation?'<p class="foodWarning">'+escapeText(food.limitation)+'</p>':'')+
     '<p>Projected with suggestions · '+(summary.join(' · ')||'On target')+'</p><p>Portions stay within practical limits. Treat these as estimates. You don’t need to skip meals to match a number.</p></section>'
 }
 
@@ -494,7 +499,7 @@ function quickLog(food){
   return `<form id="quickLog">
     <label for="ateText">What did you eat?</label>
     <div class="capture"><label>Take photo<input type="file" id="takePhoto" accept="image/*" capture="environment"></label><label>Choose photo<input type="file" id="choosePhoto" accept="image/*"></label></div>
-    <p>Use a clear overhead photo. On-device analysis · about 90 MB on first use. Photos are never saved to your diary.</p>
+    <p>Use an overhead photo. On-device analysis downloads about 90 MB on first use. Review the dishes and serving weights before logging. Photos stay out of the diary.</p>
     <div id="photoStatus" aria-live="polite"></div>
     <input id="ateText" maxlength="300" autocomplete="off" placeholder="3 idlis with sambar and coconut chutney">
     <div id="parsedMeal" aria-live="polite"></div>
@@ -514,19 +519,60 @@ function wireQuickLog(){
   const input=$('ateText'),slot=$('quickSlot'),output=$('parsedMeal')
   let parsed
   function update(){
-    parsed=FoodText.parse(input.value,true)
+    parsed=FoodText.parse(input.value,true,shared().servings)
     const explicit=FoodText.mealLabel(input.value)
     if(explicit)slot.value=explicit
     const ready=parsed.parts.length>0&&!parsed.unknown.length
     form.querySelector('[type=submit]').disabled=!ready
-    output.innerHTML=parsed.parts.map(p=>'<div class="ingredient"><span>'+escapeText(p.name)+' · '+escapeText(p.portion)+' (≈ '+p.grams+' g)</span><b>'+p.kcal+' kcal</b></div>').join('')+
+    output.setAttribute('aria-live','polite')
+    output.innerHTML=parsed.parts.map((p,i)=>`<div class="portionCheck">
+      <div class="ingredient"><span><strong>${escapeText(p.name)}</strong> · ${escapeText(p.portion)}</span><b>${p.kcal} kcal</b></div>
+      <p>${p.protein} g protein · ${p.carbs} g carbs · ${p.fat} g fat</p>
+      <div class="gramsEdit"><label>${p.measured?'Weight':'Est. weight'} <input type="number" step="0.1" min="0.1" max="5000" required data-portion="${i}" aria-label="${escapeText(p.name)} grams" value="${p.grams}"> g</label>
+        <button type="button" data-update-portion="${i}">Apply</button><button type="button" data-drop-portion="${i}">Remove</button></div>
+      ${p.canRemember?'<label class="check"><input type="checkbox" data-remember="'+i+'"> Remember grams per '+escapeText(p.unit)+' for '+escapeText(p.name)+'</label>':''}
+      ${p.personal?'<button type="button" data-reset-portion="'+i+'">Reset saved serving</button>':''}</div>`).join('')+
       parsed.unknown.map((u,i)=>'<div class="unmatched">Check “'+escapeText(u.chunk)+'”. '+(u.key?'Try a different name or use the food library.':'Check the amount and food name.')+(u.key&&location.protocol!=='file:'?'<button type="button" data-match-food="'+i+'">Find AI matches</button>':'')+'</div>').join('')+
-      (ready?'<p class="note">'+macroLine(parsed.total)+'</p><details><summary>Estimated ingredients and portions</summary><p>Typical recipe weights include dry equivalents for batter. Edit the description to adjust amounts, or edit the saved log for exact weights.</p>'+
+      (ready?'<p class="note">'+macroLine(parsed.total)+'</p><details><summary>Estimated ingredients and portions</summary><p>Grams refer to the full serving you ate. Recipe estimates use dry equivalents for batter. Oil, ghee and preparation vary. Apply weight edits before logging.</p>'+
         parsed.parts.map(p=>'<p><b>'+escapeText(p.name)+'</b> · '+p.items.map(([name,g])=>escapeText(Nutrition.display(name))+' '+g+' g').join(', ')+'</p>').join('')+'</details>':'')
   }
   input.oninput=update
+  output.oninput=e=>{
+    if(!e.target.matches('[data-portion],[data-remember]'))return
+    form.querySelector('[type=submit]').disabled=true
+    for(const b of output.querySelectorAll('[data-update-portion]'))b.textContent='Apply edits'
+  }
   form.onclick=async e=>{
     const button=e.target
+    if(button.dataset.resetPortion!==undefined){
+      delete shared().servings[parsed.parts[Number(button.dataset.resetPortion)].portionKey]
+      persist()
+      update()
+      return
+    }
+    if(button.dataset.dropPortion!==undefined||button.dataset.updatePortion!==undefined){
+      const removing=Number(button.dataset.dropPortion)
+      const chunks=parsed.chunks.slice()
+      let changed=false
+      for(const [i,p] of parsed.parts.entries()){
+        if(i===removing){chunks[p.index]='';continue}
+        const grams=output.querySelector('[data-portion="'+i+'"]')
+        if(!grams.reportValidity())return
+      }
+      for(const [i,p] of parsed.parts.entries()){
+        if(i===removing)continue
+        const grams=Number(output.querySelector('[data-portion="'+i+'"]').value)
+        if(output.querySelector('[data-remember="'+i+'"]')?.checked){
+          shared().servings??={}
+          shared().servings[p.portionKey]=grams/p.count
+          changed=true
+        }else if(grams!==p.grams)chunks[p.index]=FoodText.weighed(p,grams)
+      }
+      if(changed)persist()
+      input.value=chunks.filter(Boolean).join(', ')
+      update()
+      return
+    }
     if(button.dataset.useFood!==undefined){
       const u=parsed.unknown[Number(button.dataset.unmatched)]
       const chunks=parsed.chunks.slice()
@@ -548,7 +594,7 @@ function wireQuickLog(){
   }
   form.onsubmit=e=>{
     e.preventDefault()
-    if(!parsed?.parts.length||parsed.unknown.length||foodDay>today())return
+    if(form.querySelector('[type=submit]').disabled||!parsed?.parts.length||parsed.unknown.length||foodDay>today())return
     const goal=shared()
     goal.intake??=[]
     goal.intake.push({date:foodDay,slot:slot.value,name:input.value.trim(),items:parsed.items})

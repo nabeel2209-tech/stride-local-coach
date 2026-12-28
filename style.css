@@ -261,3 +261,16 @@ dialog.routine{width:min(620px,96vw);padding:clamp(18px,4vw,30px);color:#191a1d;
 #planPreview{margin-top:12px}
 #planPreview .row>b,.unplaced .row>b{max-width:76px}
 .hero small,.hero h2,.hero p,.row b,.check{overflow-wrap:anywhere}
+
+/* Review each serving without changing other dishes in the draft. */
+.portionCheck{padding:14px 0;border-bottom:1px solid var(--line)}
+.portionCheck .ingredient{padding:0;border:none;align-items:baseline}
+.portionCheck .check{font-weight:400;margin:5px 0}
+.gramsEdit{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gramsEdit label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400}
+.gramsEdit input{width:82px;margin:0;padding:8px}
+.gramsEdit button,.portionCheck button[data-reset-portion]{padding:8px;font-size:13px}
+.gramsEdit button[data-update-portion]{background:#e1efe0}
+#photoStatus button{border:1px solid var(--line);margin:3px 3px 2px 0}
+#photoStatus p{margin:9px 0}
+#photoStatus .photoReview{font-weight:bold;color:#172f28}

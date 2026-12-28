@@ -57,6 +57,11 @@ const Targets=(()=>{
       }
       original.forEach(([name,g],i)=>{
         if(name===dish.fixedGrain||dish.accompaniments?.includes(name))return
+        if(name===dish.topping){
+          const options=[5,10,15].map(grams=>({grams,scale:grams/12}))
+          variables.push({dish,options,apply:o=>{dish.items[i]=[name,o.grams]}})
+          return
+        }
         const role=['protein','grain','fat'].find(r=>pools[r].some(x=>x.label===name))
         if(!role)return
         const options=[{name,g,scale:1}]

@@ -375,9 +375,16 @@ const Nutrition = (() => {
           }
         }
         if(fat && parts.length)parts.push([fat,foods[fat].category===4?15:85])
+        // If a strict list lacks cooking oil, allow a measured topping from
+        // explicitly selected nuts/seeds. It is part of the recipe and swap.
+        const topping=estimate&&goal.indianOnly&&goal.onlyAvailable&&!fat&&main&&budget.fat>0?
+          pools.side.find(e=>e.requested&&foods[e.label].category===12&&foods[e.label].fat>=40&&
+            !parts.some(([k])=>k===e.label)&&!goal.mealPrefs?.[slot]?.some(p=>p.rare&&p.items.some(([k])=>k===e.label)))?.label:null
+        if(topping)parts.push([topping,12])
         for(const key of accompaniments)parts.push([key,foods[key].fdc===171284?120:100])
         add(slot,nameFor(parts),parts)
         const dish=dishes.at(-1)
+        if(topping)dish.topping=topping
         dish.preparation=rotation
         if(main)dish.baseProtein=work.protein
         if(grain&&!grainWeight){
@@ -518,6 +525,16 @@ const Nutrition = (() => {
       if(total.protein>high)note+=' This example exceeds the reference range.'
       refs.push('protein','plateau')
     }
+    let limitation=''
+    if(estimate&&goal.onlyAvailable&&remaining.length){
+      const gap=targets.difference(estimate.target,total)
+      const short=targets.keys.filter(k=>gap[k]>estimate.target[k]*.10)
+      if(short.length){
+        const lacksOil=short.includes('fat')&&!pools.fat.length
+        limitation='Selected foods and portion limits leave '+short.map(k=>gap[k]+(k==='kcal'?' kcal':' g '+k)).join(' and ')+' unfilled.'+
+          (lacksOil?' No eligible cooking oil is selected.':'')+' Review Food settings if you want more options.'
+      }
+    }
     const micros={}
     for(const key of ['fiber','calcium','iron','potassium','sodium','b12']){
       if(!eaten.some(r=>r.manual)&&items.every(([name])=>foods[name][key]!=null)){
@@ -527,7 +544,7 @@ const Nutrition = (() => {
     if(intake.some(item=>item.planned) && (!planned.length||intake.some(item=>item.snack)))note+=' A custom snack is hidden by your dietary settings or a logged replacement.'
     if(eaten.length)note+=' Logged meals replace suggestions. Portions are examples.'
     const limited=goal.onlyAvailable&&(book.choices.length<3||pools.protein.length<2&&pools.grain.length<2||pools.vegetable.length<2||pools.side.length*pools.fruit.length<3)
-    return {limited,estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
+    return {limited,limitation,estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
   return {foods,habits,activity,diary,sumMeals,slots,logSlots,restorePreferences,recipeBook,india,display,day,applyMealOption,nutrients,byId,index,indianIndex,isIndian,allowed,candidates,roles}
 })()

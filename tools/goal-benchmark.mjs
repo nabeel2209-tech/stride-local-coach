@@ -14,7 +14,8 @@ import Knowledge from '../knowledge.js'
 import Guidance from '../guidance.js'
 
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8')
-const cases=JSON.parse(await read('evaluation/goals.json'))
+const holdout=process.argv.includes('--holdout')
+const cases=JSON.parse(await read(holdout?'evaluation/day3/goals.json':'evaluation/goals.json'))
 const code=await read('semantic-worker.js')
 const coach=runInNewContext((await read('browser-coach.js'))+';BrowserCoach',{Stride,Training,Nutrition,Knowledge,Guidance})
 const url=code.match(/import\('([^']+)'\)/)[1]
@@ -50,7 +51,7 @@ try{
       worker.postMessage(texts)
     })
   }
-  const settings={level:'New',equipment:'gym',diet:'vegetarian',exclude:['Paneer'],india:true}
+  const settings={indianOnly:true,level:'New',equipment:'gym',diet:'vegetarian',exclude:['Paneer'],india:true}
   const rows=[]
   for(const [id,name,expected] of cases){
     const start=performance.now()
