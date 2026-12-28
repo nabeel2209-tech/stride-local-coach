@@ -36,7 +36,7 @@ flowchart TB
 |---|---|---|
 | Page and model hosts | Static requests for code, data, WASM and weights | The hosted app performs inference locally. Providers receive normal requests. Downloaded JavaScript executes with browser privileges. A network trace and dependency review remain open. |
 | [Semantic worker](../semantic-worker.js) | Query and candidate strings in memory | Normalized MiniLM embeddings become cosine scores. A worker failure falls back to offline matching. File mode can run the planner without model downloads. |
-| [Photo worker](../vision-worker.js) | Locally decoded crops and a 48-label index including “other” | [Photo logic](../photo.js) uses one full view and nine tiles. CLIP ranks labels. Coverage heuristics propose servings. The editable food text goes through the usual parser. The image is not saved in the diary. |
+| [Photo worker](../vision-worker.js) | A decoded frame, nine crops, prompt vectors and 20 credited public reference vectors | [Photo review](../photo.js) ranks items, rejects some non-food scenes and offers local crop matches. Serving sizes start from editable defaults. Mixed plates still need review. [Replay](DAY3.md) |
 | [Browser state](../app.js) | One JSON object per browser origin, with active and archived goals | Browser storage includes food, profile and workout entries in readable form. There is no account sync. Clearing site data loses history. The benchmark does not access this storage. |
 | [Local Qwen route](../server.mjs) | Goal text, training settings, food preferences and exclusions | Loopback HTTP to the optional local service. [The shortlist](../model.mjs) constrains returned IDs. A person could put identifying information in free text. This route is separate from GitHub Pages. |
 

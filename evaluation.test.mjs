@@ -70,3 +70,38 @@ test('Day 2 resolutions retain the Day 1 counterexamples and expose the measured
     assert.ok(read('index.html').includes('id="'+id+'" data-state="Verified"'))
   }
 })
+
+test('Day 3 paired results retain missed cases, independent image splits and null weight error',()=>{
+  const photos=load('day3/photo-test'),manifest=load('day3/photos')
+  const before=load('day3/before'),after=load('day3/after')
+  assert.equal(photos.portionMAE,null)
+  assert.equal(photos.weighedPortions,0)
+  for(const [name,digest] of photos.code){
+    assert.equal(createHash('sha256').update(read('../'+name)).digest('hex'),digest,name)
+  }
+  assert.deepEqual(photos.predictions.map(r=>r.id),manifest.filter(r=>r.id.startsWith('B')).map(r=>r.id))
+  assert.ok(photos.predictions.every(r=>r.nearest.startsWith('A')))
+  for(const method of ['before','after']){
+    const r=photos.all[method]
+    assert.equal(r.tp+r.fn,47)
+    assert.equal(r.n,r.meals+r.controls)
+    assert.equal(r.precision,+(r.tp/(r.tp+r.fp)).toFixed(3))
+    assert.equal(r.recall,+(r.tp/(r.tp+r.fn)).toFixed(3))
+    assert.equal(r.correctionRate,+((r.meals-r.exact)/r.meals).toFixed(3))
+  }
+  assert.ok(photos.all.after.f1>photos.all.before.f1)
+  assert.equal(photos.mixed.after.exact,0)
+  assert.ok(after.text.indian.positive.passed>before.text.indian.positive.passed)
+  assert.equal(after.text.indian.controls.passed,after.text.indian.controls.total)
+  assert.ok(after.nutrition.every(d=>d.days.length===7&&d.days.every(r=>r.ok)))
+  for(const file of ['day3/minilm','day3/hold-before','day3/hold-after']){
+    const run=load(file),cases=load(file.includes('hold')?'day3/goals':'goals')
+    assert.deepEqual(run.rows.map(r=>[r.id,r.expected]),cases.map(([id,,area])=>[id,area]))
+    assert.equal(run.summary.all.hybrid,run.rows.filter(r=>r.hybrid===r.expected).length)
+    assert.ok(run.rows.every(r=>r.valid))
+  }
+  for(const [id,update] of Object.entries(load('day3/resolutions'))){
+    assert.ok(existsSync(file(update.link)))
+    assert.ok(read('index.html').includes('id="'+id+'" data-state="'+update.state+'"'))
+  }
+})

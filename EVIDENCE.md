@@ -1,3 +1,18 @@
+# Codex Evidence Pack · Day 3
+
+[Interactive results](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day3) · [Methods and limitations](docs/DAY3.md) · [Reproduction](evaluation/README.md#day-3-replay)
+
+| Stage | Decision and evidence |
+|---|---|
+| Establish a baseline | Replayed the regional parser misses and the Day 2 shared planner. Created a separate goal set before changing intent matching. [Prior results](evaluation/day3/before.json) |
+| Build a photo benchmark | Collected attributed, openly licensed Commons sources. Scored 20 reference images with leave-one-out retrieval, then reserved 23 for a held-out replay. Kept pixels and model weights outside Git. [Sources](evaluation/day3/photos.json) |
+| Implement and compare | Combined regional CLIP prompts, reference retrieval, tile support and non-food checks. Corrected serving units and ingredient equivalents. Added explicit serving memory. Adjusted the constrained menu solver. [Implementation](https://github.com/nabeel2209-tech/stride-local-coach/commit/e157005) |
+| Inspect failures | All 12 mixed plates required corrections. Added region review and manual sides, then checked that the candidate policy and predictions stayed unchanged. [Failure cases](evaluation/day3/photo-test.json) |
+| Verify | Node tests cover amounts, exclusions, intent, references and controls. A Node bridge ran the actual pinned CLIP worker on B01 and reproduced idli and vada. A jsdom flow injected its computed scores, added sambar, edited grams and confirmed one 522 kcal entry. It also checked serving reset and unknown fragments. |
+| Release | Rebuilt the static report with paired metrics, source links and updated tracker. Kept S08 and S09 open for residual target gaps and weighed mixed meals. |
+
+OpenAI Codex (GPT-6) handled source review, coding, testing and analysis. The session exposed no numeric reasoning-effort setting. Quantized MiniLM ran on goal prompts and CLIP ViT-B/32 on public meal and control images. The app continues to use fixed model weights. Deterministic code handles serving conversion, macro arithmetic, eligibility and scoring. The original goal fixture improved while the second set stayed at 15/18. The remaining evidence gaps include independent annotation, true food weights and real coaching outcomes.
+
 # Codex Evidence Pack · Day 2
 
 [Adaptive coaching walkthrough](docs/DAY2.md) · [Before and after](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day2) · [Implementation](https://github.com/nabeel2209-tech/stride-local-coach/commit/c9a8d14) · [Raw results](evaluation/day2/verified.json)

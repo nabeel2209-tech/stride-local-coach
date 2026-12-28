@@ -6,16 +6,16 @@
 
 **Release boundary.** The hosted path should work without a paid key or a running laptop. Offline use means a local copy with deterministic matching. Machine demonstrations are illustrations. Clinical suitability, event readiness and exact nutrition from a photo are outside the tested scope.
 
-| ID | Acceptance criterion | Evidence or next check | Status through Day 2 |
+| ID | Acceptance criterion | Evidence or next check | Status through Day 3 |
 |---|---|---|---|
-| R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | Partial · 17/24 first choices |
+| R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | 24/24 original cases and 15/18 separate cases |
 | R02 | Respect equipment, experience and exclusions even when an AI preference conflicts. Ordinary runs stay on land. | [Regression tests](../expansion.test.cjs), S02–03 | Verified on 2,160 sessions |
 | R03 | Schedule only the requested days within the time limit. Reflect recorded effort without marking missing workouts complete. | [Schedule and effort checks](../tools/benchmark.mjs) | Verified on 360 plans |
 | R04 | Include setup and steps in both routine and library. Show machines and moving attachments with a pause or static view. | [Motion tests](../machines.test.cjs), S01 | 149/149 machine and cable entries |
 | R05 | Resolve the sources attached to a session and keep unreviewed extractions out of runtime decisions. | [Guidance](../guidance.js), [extraction](../extract.mjs), source and evidence checks | IDs and metadata verified. Content quality remains unreviewed |
-| R06 | Translate supported meal text into named items with reviewable quantities. Block automatic logging of unknown fragments. | [Text cases](../evaluation/meals.json), S07 | Partial · 12/16 recognized exactly, 4/4 review cases flagged |
-| R07 | Swap one dish, preserve the others, count actuals once and fit permitted portions within the stated diet. Explain limited options and residual gaps. | [Meal tests](../meal-options.test.cjs), S08 | 470/470 swap previews matched. Target fit varies |
-| R08 | Let a person review, correct or discard a photo estimate. Quantify label and portion errors separately. | [Photo pipeline](../photo.js), S09 | Review UI available. Image accuracy unmeasured |
+| R06 | Translate supported meal text into named items with reviewable quantities. Block automatic logging of unknown fragments. | [Text cases](../evaluation/meals.json), S07 | 16/16 Indian regression meals and 6/6 review controls |
+| R07 | Swap one dish, preserve the others, count actuals once and fit permitted portions within the stated diet. Explain limited options and residual gaps. | [Meal tests](../meal-options.test.cjs), S08 | 458/458 Indian swaps. Restricted fat and carb gaps remain |
+| R08 | Let a person review, correct or discard a photo estimate. Quantify label and portion errors separately. | [Photo pipeline](../photo.js), S09 | 23 held-out photos. Dish family recall 40.4%. Weighed portions still needed |
 | R09 | Coordinate up to three active goals with a shared time limit and visible conflict resolution. Preserve independent history and developer mode. | [Coordinator tests](../coach.test.cjs), S04 | Verified · 9 sessions, 270 min, 0 dates over cap |
 | R10 | Count completed sessions and the day's food once across goals. Migrate legacy entries without silent data loss. | [Day 2 probes](../tools/day2-probes.mjs), S05 | Verified · one 475 kcal entry visible across all three views |
 | R11 | Complete onboarding, logging, swapping and review using phone and desktop layouts, keyboard and reduced motion. | S10 | Partial · real-device run pending |
@@ -34,4 +34,4 @@ The tracker lives in [issues.json](../evaluation/issues.json) alongside the code
 * **Rescheduling.** Given a scheduled run logged on Tuesday instead of Monday, count it once on Tuesday. Keep its original goal attribution. Show conflicts with any other Tuesday work.
 * **Migration.** Given two identical-looking rows with different legacy owners, preserve both until reviewed. Verify a second migration has no further effect and that rollback restores both original histories.
 
-See the [replay and migration walkthrough](DAY2.md), [tests](../coach.test.cjs) and [Day 2 tracker updates](../evaluation/day2/resolutions.json). The first eight requirements retain the original baseline measurements for comparison.
+See the [replay and migration walkthrough](DAY2.md), [tests](../coach.test.cjs) and [Day 2 tracker updates](../evaluation/day2/resolutions.json). [Day 3 results](DAY3.md) include recognition failures and remaining nutrition gaps.

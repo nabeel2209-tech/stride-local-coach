@@ -50,3 +50,30 @@ node --test coach.test.cjs
 With no argument the probes use the [Day 2 results](day2/verified.json). Use `node tools/day2-probes.mjs evaluation/baseline/verified.json` to reproduce both historical failures and an expected exit status of 1. The probes require the full 270 minutes, all dates within 45 minutes and a single breakfast visible from every goal.
 
 The earlier menu matrix still exercises the single-goal engine for comparison. The additional checks call the shared planner on all 21 days, apply the Indian pantry, replay each offered swap, validate permitted ingredients and compare saved totals to previews. The timing fields for the coordinator and shared menu refer to the three-goal fixture. [See Day 2 decisions and limits](../docs/DAY2.md).
+
+## Day 3 replay
+
+Run the following from the repository root with Node 22 or later. The quality script reports text recognition, arithmetic, workout checks and per-diet signed gaps. Its optional first argument is an earlier Git checkout, used for the [before recording](day3/before.json) at `982cad9`. The two MiniLM commands require network access. The separate prompts were written before the intent changes.
+
+```sh
+node --test day3.test.cjs evaluation.test.mjs
+node tools/day3-quality.mjs > /tmp/stride-quality.json
+node tools/goal-benchmark.mjs > /tmp/stride-focus.json
+node tools/goal-benchmark.mjs --holdout > /tmp/stride-focus-extra.json
+```
+
+### Optional image replay
+
+The photo run uses public Wikimedia Commons files, the app's pinned Transformers.js runtime and CLIP model. A temporary working directory keeps the optional JPEG decoder, raw files and image features out of the checkout. Client photos are never inputs. Run it only if you want to download the public images and model assets.
+
+```sh
+cache=$(mktemp -d)
+npm install --prefix "$cache" --ignore-scripts jpeg-js@0.4.4
+node tools/photo-features.mjs "$cache"
+node tools/photo-evaluate.mjs "$cache" > /tmp/stride-photo-dev.json
+node tools/photo-evaluate.mjs "$cache" --held > /tmp/stride-photo-test.json
+```
+
+The downloader checks source digests and stops on changed images or rate limits. Keep the cache and rerun after the indicated delay. A changed source requires a reviewed fixture update. The CLI uses nearest-neighbour sampling of the same ten crop rectangles as the browser canvas. Differences in JPEG decoding, EXIF orientation or resampling can affect predictions. The comparison runs both policies on identical decoded pixels. The [manifest](day3/photos.json) and [method notes](../docs/DAY3.md) explain labels and licensing. Each prompt in [prompts.json](day3/prompts.json) was encoded with the pinned CLIP text model using the template “a photo of {description} served on a plate”. The current worker uses the saved reference index.
+
+The interactive report combines immutable Day 1 and Day 2 recordings with [Day 3 status](day3/resolutions.json). Run `node tools/report.mjs` after updating published results.

@@ -1,0 +1,26 @@
+{
+  "S06": {
+    "state": "Verified",
+    "title": "Resolve the seven original intent errors and test new prompts",
+    "evidence": "Hybrid results improved from 17/24 to 24/24 on the original prompts. A separate 18-case set stayed at 15/18. Kayaking, straight-leg reach and monkey-bar grip still missed. All four general fallbacks survived in both sets.",
+    "link": "day3/hold-after.json"
+  },
+  "S07": {
+    "state": "Verified",
+    "title": "Recognize regional names and household units",
+    "evidence": "The legacy parser suite now passes 16/16 descriptions and 4/4 review cases. The Indian-only suite passes 16/16 and 6/6. Masses for unweighed servings are editable estimates.",
+    "link": "../docs/DAY3.md"
+  },
+  "S08": {
+    "state": "Open",
+    "title": "Restricted pantry still leaves protein, fat and carbohydrate gaps",
+    "evidence": "All seven vegan test days now fall within 10% of calories. Mean absolute fat error fell from 67.16% to 48.05%. More work is needed on balanced alternatives within strict choices.",
+    "link": "day3/after.json"
+  },
+  "S09": {
+    "state": "Open",
+    "title": "Validate portions on weighed plates and improve mixed dish recall",
+    "evidence": "23 held-out pictures including four empty settings. Family precision was 63.3% and recall 40.4%. All 12 mixed plates needed correction. No reference image had a measured serving mass.",
+    "link": "day3/photo-test.json"
+  }
+}

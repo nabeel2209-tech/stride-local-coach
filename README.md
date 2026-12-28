@@ -2,7 +2,7 @@
 
 A local-first personal trainer prototype. Describe one goal at a time, confirm the suggested training focus, and choose a time budget, experience level, schedule and meal preference. Train for multiple goals with one daily time limit, one Indian menu and one food diary. Each goal keeps its own progress.
 
-[Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
+[Day 3 results](docs/DAY3.md) · [Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
 
 ![Stride dashboard](evidence/desktop.png)
 
@@ -99,7 +99,9 @@ Open **Nutrition**, choose a date and tap **Change meal** beside a suggestion. C
 
 In **Nutrition**, use **Take photo** on a phone or **Choose photo** for an existing image. Use an overhead shot with a clear view of the dishes. The first scan downloads about 90 MB of [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) weights plus a browser runtime. Images stay in memory on this device. Only the confirmed food log is stored. If loading fails, type the meal or enter measured amounts.
 
-The scanner compares the plate and nine overlapping regions with 47 food labels and offers matches supported by the Indian pantry. Typical servings and the number of matching regions provide a rough portion estimate. It can miss small sides, confuse similar curries or misjudge quantities. It cannot measure depth, oil or hidden ingredients. Edit the text or tap a missing side and review the totals before choosing **Log meal**. The diary then updates the remaining meals against your targets.
+The scanner compares the full plate and nine regions with dish descriptions and retrieves similar meals from 20 credited public examples. Tap a part of the photo to see nearby matches. Use **Thali**, **Tiffin** or **Sides** for manual additions. Check small accompaniments, similar curries, fillings and oil before logging. All 12 mixed plates in the held-out evaluation needed a correction. [Results and image credits](docs/DAY3.md#real-photo-replay).
+
+Each serving shows estimated grams, calories and macros. Edit the weight and choose **Apply**. Check **Remember grams per piece** or the corresponding unit to reuse your measured portion for that food in this browser. Explicit gram weights take precedence. Photos cannot establish true weight. Defaults and saved amounts are estimates.
 
 ### Daily calorie and macro estimates
 
@@ -113,7 +115,7 @@ The local solver subtracts that day's logged calories and macros, then compares 
 
 In Nutrition, enter a description such as “3 idlis with sambar and coconut chutney” or “2 rotis, 1 katori dal and 100 g curd”. Review assumed servings, select the meal and press **Log meal**. The diary updates the remaining menu. Choose Extra to keep all suggestions. Edit the entry for finer adjustments.
 
-A local parser recognizes common foods, counts, grams and household measures. Mixed dishes use representative ingredient weights from the catalog. Actual recipes vary. Check the ingredient breakdown before saving. For unfamiliar names, **Find AI matches** runs MiniLM on the device and asks you to select a match. If none fit, use the weighed ingredients or manual macro form. No meal descriptions are sent to a hosted inference service.
+Try “three medu vadas”, “2 appams with a bowl of tomato rasam”, “one and a half katoris of dal” or “half a glass of milk”. Review the serving cards and edit grams before logging. Use **Find AI matches** for an unknown name. Any unresolved item keeps automatic logging disabled. You can still use the ingredient editor or enter macros. See [recipe assumptions](docs/DAY3.md#text-portions-and-nutrient-arithmetic).
 
 Meals rotate through compatible choices while preserving diet, exclusions and strict availability. A restricted list may necessarily repeat. When possible, rice and dal can take different forms including kanji, pancakes, dumplings and khichdi.
 

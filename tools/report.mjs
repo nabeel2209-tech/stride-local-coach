@@ -5,7 +5,10 @@ import {resolve} from 'node:path'
 const file=name=>new URL('../evaluation/'+name,import.meta.url)
 const load=name=>JSON.parse(readFileSync(file(name+'.json'),'utf8'))
 const first=load('baseline/initial'),day=load('baseline/verified'),model=load('baseline/minilm-verified')
-const latest=load('day2/verified'),updates=load('day2/resolutions')
+const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions')}
+const prior=load('day3/before'),current=load('day3/after'),photos=load('day3/photo-test'),sources=load('day3/photos')
+const day3model=load('day3/minilm'),hold0=load('day3/hold-before'),hold1=load('day3/hold-after')
+const pct=x=>(x*100).toFixed(1)+'%'
 const shared=latest.quality.multiGoal,indian=latest.quality.indian
 const issues=load('issues').map(t=>({...t,...updates[t.id]})),goals=new Map(load('goals').map(([id,q])=>[id,q]))
 const repo='https://github.com/nabeel2209-tech/stride-local-coach/blob/main/'
@@ -16,8 +19,8 @@ const all=Object.keys(labels),passing=all.filter(k=>day.gates[k].passed===day.ga
 const score=s=>s+'/'+model.rows.length
 const cards=[
   [passing.length+'/'+all.length,'Day 1 checks','After correcting equipment selection'],
-  [score(model.summary.all.hybrid),'Goal matches','Compared with '+score(model.summary.all.offline)+' offline'],
-  [count(latest.gates.indianSwap),'Indian meal swaps','Saved totals match the preview'],
+  [hold1.summary.all.hybrid+'/18','New goal matches','Same result before and after'],
+  [count(current.text.indian.positive),'Indian text cases','Exact dishes and portion defaults'],
   [count(day.gates.apparatus),'Machine guides','Cable and machine catalog entries']
 ]
 const rows=(head,body)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -52,12 +55,47 @@ button[aria-pressed=true],.pill{background:#164b38;color:white}.pill{border-radi
 footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #f37538;outline-offset:3px}
 @media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr;gap:0}.lane{display:flex;flex-direction:column;gap:16px;flex:1;min-width:0}.flows{display:flex;gap:6px}.lane span+span:before{content:'↓';top:-17px;left:45%}.lane span{font-size:12px;padding:8px;overflow-wrap:anywhere;flex:1}.lane span:first-child{flex:none}article,details,aside{padding:14px}nav .row{gap:10px}td,th{font-size:12px}progress{display:none}.grid span{font-size:12px}}
 @media print{header{background:white;color:#142d24}header p,header small,.grid span{color:inherit}.ticket,article{break-inside:avoid}button,nav{display:none}}
-</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#system">Architecture</a><a href="#quality">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
-<main><header><small>Days 1–2 • Engineering report</small>
+</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#system">Architecture</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
+<main><header><small>Days 1–3 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
 <p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Two equipment bugs surfaced. Both fixes passed the same checks on replay.</p>
 <div class="grid">${cards.map(([v,l,s])=>'<div><b>'+v+'</b>'+l+'<span>'+s+'</span></div>').join('')}</div></header>
-<aside><p><b>Day 2 · One calendar and one diary.</b> Both multi-goal checks now pass. We kept the original test inputs and replayed them against the shared planner.</p><a href="#day2">See results ↓</a></aside>
+<aside><p><b>Day 3 · The meal still needs a second look.</b> The photo model found more dishes. All 12 mixed meals needed a correction.</p><a href="#day3">See the data ↓</a></aside>
+<section id="day3"><small>Day 3 / Recognition and recommendations</small><h2>What changed on real meal photos?</h2>
+<p>We reserved 19 meal photos and four non-food controls for testing. A separate set of 20 photos provided reference examples. We counted named dishes and grouped similar variants such as dosa and masala dosa.</p>
+${rows(['Held-out photos','Before','After'],[
+ ['Dish precision',pct(photos.all.before.precision),pct(photos.all.after.precision)],
+ ['Dish recall',pct(photos.all.before.recall),pct(photos.all.after.recall)],
+ ['Meals needing a correction',pct(photos.all.before.correctionRate),pct(photos.all.after.correctionRate)],
+ ['Exact meals',photos.all.before.exact+'/19',photos.all.after.exact+'/19'],
+ ['Mixed plate recall',pct(photos.mixed.before.recall),pct(photos.mixed.after.recall)],
+ ['Non-food controls rejected',photos.all.before.rejected+'/4',photos.all.after.rejected+'/4']
+])}
+<p>With exact dish names, precision was ${pct(photos.strict.after.precision)} and recall was ${pct(photos.strict.after.recall)}. We had no weighed photo portions. The app starts with typical or previously corrected servings. People can check individual regions and edit grams before logging.</p>
+<details><summary>Inspect the 23 predictions and credited originals</summary>
+${rows(['Case','Named dishes','Before','After'],photos.predictions.map(r=>{
+ const source=sources.find(s=>s.id===r.id)
+ return ['<a href="'+esc(source.page)+'">'+r.id+' ↗</a>',esc(r.expected.join(', ')||'Non-food'),esc(r.before.join(', ')||'None'),esc(r.after.join(', ')||'None')]
+}))}
+<p>Labels come from file descriptions and titles. Some visible sides may have gone unnamed. <a href="day3/photos.json">Photo sources and licensing</a></p></details>
+<div class="duo"><article><h3>Meal descriptions</h3>
+${rows(['Indian text','Before','After'],[
+ ['Dish and portion',count(prior.text.indian.positive),count(current.text.indian.positive)],
+ ['Review controls',count(prior.text.indian.controls),count(current.text.indian.controls)],
+ ['Macro cases parsed',prior.portions.evaluated+'/8',current.portions.evaluated+'/8']
+])}
+<p>These are regression cases. The eight arithmetic checks use the same nutrient records as the app. They cannot establish the true calories in a home recipe.</p></article>
+<article><h3>Workout focus</h3>
+${rows(['Hybrid matcher','Before','After'],[
+ ['Original cases',score(model.summary.all.hybrid),score(day3model.summary.all.hybrid)],
+ ['Separate cases',hold0.summary.all.hybrid+'/18',hold1.summary.all.hybrid+'/18']
+])}
+<p>Three new prompts still missed. The 42 offline plans all fit the time limit, cited a reference and reduced a later session after a hard log. These checks cannot establish training outcomes.</p></article></div>
+<article><h3>Remaining nutrition gaps</h3><p>Mean absolute percentage error per target over seven dates per diet. Each cell compares the shared planner before and after the update.</p>
+${rows(['Diet','Calories','Protein','Carbs','Fat'],current.nutrition.map((r,i)=>[r.diet,...['kcal','protein','carbs','fat'].map(k=>prior.nutrition[i].meanAbsolutePercent[k]+'% → '+r.meanAbsolutePercent[k]+'%')]))}
+<p>The nine-item vegan shopping list allowed almonds but no oil. Measured toppings improved the fit. Carbs and fat still missed the 10% comparison band on all seven dates. Meals stayed within the selected pantry.</p></article>
+<a href="${repo}docs/DAY3.md">Methods and limits ↗</a> · <a href="day3/photo-test.json">Photo results</a> · <a href="day3/after.json">Planner results</a> · <a href="day3/hold-after.json">Goal results</a>
+</section>
 <section id="day2"><small>Day 2 / Adaptive coaching</small><h2>Three goals, 45 minutes a day</h2>
 <p>Each goal requested 30 minutes on Monday, Wednesday and Friday. The coordinator tried whole sessions first. Two sessions moved into the optional extra week.</p>
 ${rows(['Synthetic case','Day 1','Day 2'],[
