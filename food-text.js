@@ -98,7 +98,7 @@ const FoodText=(()=>{
     const key=normal(entry.label)
     if(!rules.has(key)&&/^[a-z -]+$/.test(key))add(key,100,'serving',entry.label)
   }
-  function parse(text){
+  function parse(text,indianOnly=false){
     const clean=normal(text.replace(/\n/g,',').replace(/\b(?:pre[\s-]*work[\s-]*out|post[\s-]*work[\s-]*out|before (?:the )?(?:gym|training|workout)|after (?:the )?(?:gym|training|workout))\b\s*[:–—-]?/gi,'')).replace(/peanut butter on (?:wheat )?toast/g,'peanut butter with toast').replace(/^(?:today )?(?:i )?(?:just )?(?:ate|had|have eaten|consumed)\s+/,'')
       .replace(/[.!]+$/,'').replace(/\b(\d+) 1\/2\b/g,'$1.5').replace(/\b(\d+) 1\/4\b/g,'$1.25').replace(/(\d)½/g,'$1.5').replace(/½|1\/2/g,'0.5').replace(/¼|1\/4/g,'0.25')
       .replace(/\b(for )?(breakfast|lunch|dinner|snacks?)\b\s*[:–—-]?/g,'').replace(/(\d)(gms?|grams?|ml|kg|g)\b/g,'$1 $2')
@@ -118,7 +118,7 @@ const FoodText=(()=>{
       if(tokens[0]==='of')tokens.shift()
       const key=tokens.join(' ')
       const r=rules.get(key)
-      if(!r){unknown.push({chunk,key,prefix:chunk.slice(0,chunk.length-key.length)});continue}
+      if(!r||indianOnly&&!r.items.every(([label])=>n.isIndian(label))){unknown.push({chunk,key,prefix:chunk.slice(0,chunk.length-key.length)});continue}
       const u=explicit?unit:r.unit
       const count=number??(explicit?1:r.amount)
       const mass=(u===r.unit||units[u]===null?r.grams:units[u])*count*factor
@@ -206,6 +206,7 @@ const FoodText=(()=>{
       east?'east':mediterranean?'mediterranean':'global'
     return {regularFoods,regularDishes,cuisine,mealPrefs,unknown}
   }
-  return {parse,names,regular,mealLabel}
+  const indianNames=names.filter(name=>rules.get(name).items.every(([key])=>n.isIndian(key)))
+  return {parse,names,indianNames,regular,mealLabel}
 })()
 if(typeof module!=='undefined')module.exports=FoodText

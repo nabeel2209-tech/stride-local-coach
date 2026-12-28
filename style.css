@@ -243,3 +243,21 @@ dialog.routine{width:min(620px,96vw);padding:clamp(18px,4vw,30px);color:#191a1d;
   .mealOption .macros{font-size:12px}
   .mealActions button{font-size:13px;padding:10px 8px}
 }
+
+/* Shared calendar */
+.dateRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 0;background:#f2f5ed;padding:11px 14px;font-size:14px;border-radius:12px}
+.dateRow span{color:#3e564c;font-variant-numeric:tabular-nums}
+.dateRow+.row{border-top:0}
+.card details.unplaced,#planPreview .unplaced{border-left:4px solid #dc5629;padding:10px 14px;background:#fff4eb}
+.card details.unplaced .row,#planPreview .row{align-items:flex-start}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);border:0;padding:0;margin:16px 0;gap:4px;min-width:0}
+.weekdays legend{font-weight:700;font-size:13px}
+.weekdays label{cursor:pointer;text-align:center;background:#f1f2eb;margin:6px 0;padding:10px 0;border-radius:9px}
+.weekdays input{width:16px;height:16px;margin:0 auto 6px;accent-color:var(--ink)}
+.weekdays label:has(:checked){background:#dcecdc}
+#scheduleForm summary,.card>details>summary{overflow-wrap:anywhere}
+#scheduleForm details,.card>details:not(.dish){margin:14px 0}
+#scheduleForm button:disabled,.card .heading button:disabled{cursor:default;opacity:.4}
+#planPreview{margin-top:12px}
+#planPreview .row>b,.unplaced .row>b{max-width:76px}
+.hero small,.hero h2,.hero p,.row b,.check{overflow-wrap:anywhere}

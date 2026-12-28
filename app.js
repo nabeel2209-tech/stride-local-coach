@@ -2,17 +2,68 @@ const $ = id=>document.getElementById(id)
 const escapeText = value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const today=()=>Stride.dateString(new Date())
 const demo={name:'Build hiking endurance',start:today(),days:3,weeks:6,minutes:35,baseline:25,level:'New',areas:['hiking','strength','walking'],diet:'vegetarian',logs:[],demo:true}
-let state=JSON.parse(localStorage.getItem('stride-v1')||'null') || {goals:[demo],active:0}
-state.goals=state.goals.map(Nutrition.restorePreferences)
-if(state.archived)state.archived=state.archived.map(Nutrition.restorePreferences)
+const legacy=JSON.parse(localStorage.getItem('stride-v1')||'null')
+const saved=JSON.parse(localStorage.getItem('stride-v2')||'null')
+let state=saved||SharedCoach.migrate(legacy||{goals:[demo],active:0})
 if(!state.developer&&GoalManager.count(state)>3)GoalManager.mode(state,false)
 let page='Today'
 let week=0
+let calendar
+let undoFood=null
 const current=()=>state.goals[state.active]
+const shared=()=>state.nutrition
+const menu=(date,slot=null)=>SharedCoach.menu(state,date,slot,calendar)
 const dateLabel=date=>new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
 function save(){
-  localStorage.setItem('stride-v1',JSON.stringify(state))
+  SharedCoach.setIds(state)
+  try{localStorage.setItem('stride-v2',JSON.stringify(state))}
+  catch{
+    alert('This browser could not save changes. Keep this page open and check available storage.')
+    return false
+  }
   render()
+  return true
+}
+function importDiary(restart=false){
+  const {owners,profiles,base,profileBase,sources,duplicates}=SharedCoach.review(legacy)
+  function select(name,ids,selected,summary){
+    return '<select name="'+name+'">'+ids.map(i=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+
+      escapeText(sources[i].name+' · '+summary(sources[i]))+'</option>').join('')+'</select>'
+  }
+  const rows=duplicates.map(({owner,row,id})=>{
+    const caption=[sources[owner].name,row.date,row.slot||'Extra',row.name||Nutrition.byId.get(row.fdc)?.label,
+      row.manual?row.manual.kcal+' kcal':row.grams?row.grams+' g':Nutrition.nutrients(row.items).kcal+' kcal',row.planned?'Planned':''].filter(Boolean).join(' · ')
+    return '<label class="check"><input type="checkbox" name="keep" value="'+id+'" checked> '+escapeText(caption)+'</label>'
+  })
+  openModal('One shared food diary',`<form id="importDiary">
+    <p>${restart?'This replaces your current plans and diary with the original import. A copy of the current version will be available in Goals. ':''}Your original goals and logs stay on this device. All food logs, including archived goals, will be combined. Foods to avoid are combined too.</p>
+    <label>Use these food settings and resolve conflicting menu choices with
+      ${select('source',owners.length?owners:[base],base,g=>(g.diet||'mixed')+' · '+(g.usual||g.cuisine||'Indian').slice(0,70))}</label>
+    ${profiles.length?'<label>Daily profile for all goals'+select('profile',profiles,profileBase,g=>(g.profile?.weight||g.weight)+' kg · '+(g.profile?.aim||'reference only'))+'</label>':''}
+    ${rows.length?'<h3>Possible duplicates</h3><p>Checked entries will be kept. Uncheck an entry only if it repeats the same meal.</p>'+rows.join(''):''}
+    <p>New suggestions use Indian ingredients. You can edit your profile and food settings in Nutrition.</p>
+    <button type="submit" class="orange">${restart?'Restore original plans and import':'Confirm shared diary'}</button></form>`)
+  if(!restart){
+    $('close').hidden=true
+    $('modal').oncancel=e=>e.preventDefault()
+  }
+  $('importDiary').onsubmit=e=>{
+    e.preventDefault()
+    const data=new FormData(e.target)
+    const omit=duplicates.map(r=>r.id).filter(id=>!data.getAll('keep').includes(id))
+    if(restart){
+      try{localStorage.setItem('stride-previous',JSON.stringify(state))}
+      catch{return alert('Not enough browser storage for a backup. Your plans are unchanged.')}
+    }
+    state=SharedCoach.migrate(legacy,{source:Number(data.get('source')),profile:data.has('profile')?Number(data.get('profile')):undefined,omit})
+    if(!state.developer&&GoalManager.count(state)>3)GoalManager.mode(state,false)
+    page='Today'
+    undoFood=null
+    if(save()){
+      $('modal').oncancel=null
+      $('modal').close()
+    }
+  }
 }
 function openModal(title,html){
   Motion.release($('modal'))
@@ -84,7 +135,7 @@ function renderLibrary(){
   $('view').innerHTML=card('Explore the library',`
     <div class="filters"><select aria-label="Library" id="kind">
     <option value="exercises">Exercises · ${Catalog.exercises.length}</option>
-    <option value="foods">Foods · ${Nutrition.index.length}</option>
+    <option value="foods">Indian foods · ${Nutrition.indianIndex.length}</option>
     <option value="research">Research · ${sources.length}</option></select>
     <input type="search" id="search" aria-label="Search library" placeholder="Search by name, muscle or equipment">
     <label id="portionLabel" hidden>Grams<input type="number" id="grams" min="1" max="5000" value="100"></label></div>
@@ -95,7 +146,7 @@ function renderLibrary(){
     const terms=$('search').value.trim().toLowerCase().split(/\s+/)
     const grams=Number($('grams').value)
     $('portionLabel').hidden=kind!=='foods'
-    const pool=kind==='research'?sources:kind==='foods'?Nutrition.index.map(e=>e.food):Catalog[kind]
+    const pool=kind==='research'?sources:kind==='foods'?Nutrition.indianIndex.map(e=>e.food):Catalog[kind]
     const matching=pool.filter(entry=>{
       const text=kind==='research'?[entry.title,entry.finding,entry.population,...entry.topics||[]].join(' '):
         [entry.name,Nutrition.india.get(entry.fdc),entry.category,entry.level,entry.equipment,entry.primaryMuscles,entry.fdc].join(' ')
@@ -111,9 +162,9 @@ function renderLibrary(){
         summary=escapeText(entry.title)
         content='<p>'+escapeText(entry.finding)+'</p><p>'+escapeText(entry.population)+'</p><a href="'+entry.url+'" target="_blank" rel="noopener noreferrer">View source ↗</a>'
       } else if(kind==='foods'){
-        summary=escapeText(entry.name)+' · '+Math.round(entry.kcal*grams/100)+' kcal'
+        summary=escapeText(Nutrition.india.get(entry.fdc))+' · '+Math.round(entry.kcal*grams/100)+' kcal'
         content=nutrientRows(entry,grams/100)+'<a target="_blank" rel="noopener noreferrer" href="'+foodLink(entry)+'">'+(entry.source?'Product label':'USDA '+entry.fdc)+' ↗</a>'
-        if(Nutrition.allowed(Nutrition.byId.get(entry.fdc),current()))content+='<p>Use your own weighed ingredient in place of the suggested snack. Check preparation and suitability.</p><button data-intake="'+entry.fdc+'" data-planned="yes">Plan my own snack</button>'
+        if(Nutrition.allowed(Nutrition.byId.get(entry.fdc),shared())&&(!shared().onlyAvailable||shared().prefer.includes(Nutrition.byId.get(entry.fdc).label)))content+='<p>Use your own weighed ingredient in place of the suggested snack. Check preparation and suitability.</p><button data-intake="'+entry.fdc+'" data-planned="yes">Plan my own snack</button>'
         if(foodDay<=today())content+='<p>For '+dateLabel(foodDay)+' · '+grams+' g</p><button data-intake="'+entry.fdc+'">Log as extra</button> <button data-intake="'+entry.fdc+'" data-snack="yes">Log instead of snack</button>'
       } else {
         summary=escapeText(entry.name)+' · '+escapeText(entry.equipment)+' · '+escapeText(entry.level)
@@ -172,16 +223,14 @@ function research(ids=[]){
 }
 function foodChoices(field,selected,query=''){
   const tokens=query.trim().toLowerCase().split(/\s+/)
-  const options=query.trim()?Nutrition.index.filter(({label,food,tags})=>(tags.length||Nutrition.india.has(food.fdc)) &&
-    tokens.every(t=>(label+' '+Nutrition.display(label)+' '+food.name+' '+food.fdc).toLowerCase().includes(t))).sort((a,b)=>Number(Nutrition.india.has(b.food.fdc))-Number(Nutrition.india.has(a.food.fdc))).slice(0,60).map(e=>e.label):
-    [...Nutrition.india.keys()].map(id=>Nutrition.byId.get(id).label).concat(Knowledge.aliases).filter(label=>Nutrition.india.has(Nutrition.foods[label].fdc)||Nutrition.byId.get(Nutrition.foods[label].fdc).tags.length)
-  return [...new Set([...selected,...options])].map(name=>'<label class="check"><input type="checkbox" name="'+field+'" value="'+escapeText(name)+'" '+(selected.includes(name)?'checked':'')+'>'+escapeText(Nutrition.display(name)===name?name:Nutrition.display(name)+' · '+name)+'</label>').join('')||'<p>No menu ingredients found. Try a shorter search.</p>'
+  const options=Nutrition.indianIndex.filter(({label,food})=>
+    tokens.every(t=>(label+' '+Nutrition.display(label)+' '+food.name+' '+food.fdc).toLowerCase().includes(t)))
+    .map(e=>e.label).sort((a,b)=>Nutrition.display(a).localeCompare(Nutrition.display(b)))
+  selected=selected.filter(Nutrition.isIndian)
+  return [...new Set([...selected,...options])].map(name=>'<label class="check"><input type="checkbox" name="'+field+'" value="'+escapeText(name)+'" '+(selected.includes(name)?'checked':'')+'>'+escapeText(Nutrition.display(name))+'</label>').join('')||'<p>No menu ingredients found. Try a shorter search.</p>'
 }
 document.addEventListener('input',event=>{
-  if(event.target.name==='india'){
-    event.target.form.elements.styleChoice.value=event.target.checked?'indian':'global'
-  }
-  if(['usual','styleChoice','learnDiet','india','diet','prefer','exclude','onlyAvailable'].includes(event.target.name))showHabits(event.target.form)
+  if(['usual','styleChoice','learnDiet','diet','prefer','exclude','onlyAvailable'].includes(event.target.name))showHabits(event.target.form)
   const field=event.target.dataset.foodFilter
   if(!field)return
   const list=event.target.nextElementSibling
@@ -189,11 +238,11 @@ document.addEventListener('input',event=>{
   list.innerHTML=foodChoices(field,selected,event.target.value)
 })
 function profileEditor(){
-  const goal=current()
+  const goal=shared()
   const p=goal.profile||{weight:goal.weight||''}
   const option=(id,name,value)=>'<option value="'+id+'" '+(String(value)===String(id)?'selected':'')+'>'+name+'</option>'
   openModal('Daily targets',`<form id="targetForm">
-    <p>For ${escapeText(goal.name)}. Saved in this browser only.</p>
+    <p>One profile for all goals. Saved in this browser only.</p>
     <div class="pair"><label>Age in years<input name="age" type="number" min="19" max="100" required value="${p.age||''}"></label>
     <label>Sex for equation<select name="sex" required><option value="">Choose</option>${option('female','Female',p.sex)+option('male','Male',p.sex)}</select></label></div>
     <p>The published equation has two sex categories. Select the one appropriate for this calculation.</p>
@@ -240,7 +289,7 @@ function profileEditor(){
 }
 function targetPanel(food){
   const e=food.estimate
-  if(!e)return '<div class="targetIntro"><button class="dark" id="targets">Set daily targets</button><p>Personalize calories, protein, carbs and fat for this goal.</p></div>'
+  if(!e)return '<div class="targetIntro"><button class="dark" id="targets">Set daily targets</button><p>Set one calorie and macro target for all goals.</p></div>'
   const rows=Targets.keys.map((k,i)=>{
     const value=food.budget[k]
     return '<tr><td>'+['kcal','Protein (g)','Carbs (g)','Fat (g)'][i]+'</td><td>'+e.target[k]+'</td><td>'+food.actual[k]+'</td><td>'+Math.abs(value)+(value<0?' over':'')+'</td></tr>'
@@ -256,10 +305,20 @@ function manageGoals(){
   const count=GoalManager.count(state),full=!GoalManager.canAdd(state)
   const rows=state.goals.map((g,i)=>'<article><h3>'+escapeText(g.name)+'</h3><p>'+g.logs.length+' sessions logged</p><button data-switch="'+i+'">'+(i===state.active?'Current goal':'Open goal')+'</button>'+(g.demo?'':'<button data-archive="'+i+'">Archive</button>')+'</article>').join('')
   const old=(state.archived||[]).map((g,i)=>'<article><h3>'+escapeText(g.name)+'</h3><button data-restore="'+i+'" '+(full?'disabled':'')+'>Restore</button></article>').join('')
-  openModal('Manage goals','<p>'+count+' active '+(state.developer?'· Developer mode':'of 3')+'. Each goal has its own training history and food diary.</p>'+rows+
+  openModal('Manage goals','<p>'+count+' active '+(state.developer?'· Developer mode':'of 3')+'. Training histories are separate. Your schedule, profile and food diary are shared.</p>'+rows+
     (full?'<p class="note">Archive a goal to free a slot. Its history stays on this device.</p>':'<button class="orange" id="newFromManager">＋ Add goal</button>')+
     (old?'<h3>Archived goals</h3>'+old:'')+
-    '<label class="check"><input type="checkbox" id="developer" '+(state.developer?'checked':'')+'> Developer mode · unlimited goals</label><p>Local testing only. Turning this off keeps your current goal and up to two others active. Additional goals move to the archive.</p>')
+    (legacy?'<details><summary>Original import</summary><button id="restartImport">Review original goals and diary</button>'+
+      (localStorage.getItem('stride-previous')?'<button id="undoImport">Undo last import</button>':'')+'</details>':'')+
+    '<label class="check"><input type="checkbox" id="developer"  '+(state.developer?'checked':'')+'> Developer mode · unlimited goals</label><p>Local testing only. Turning this off keeps your current goal and up to two others active. Additional goals move to the archive.</p>')
+  if($('restartImport'))$('restartImport').onclick=()=>{$('modal').close();importDiary(true)}
+  if($('undoImport'))$('undoImport').onclick=()=>{
+    if(!confirm('Restore the snapshot saved before your last import? This replaces any edits since that import.'))return
+    state=JSON.parse(localStorage.getItem('stride-previous'))
+    undoFood=null
+    if(save())localStorage.removeItem('stride-previous')
+    finish()
+  }
   $('developer').onchange=e=>{
     GoalManager.mode(state,e.target.checked)
     finish()
@@ -273,26 +332,27 @@ function manageGoals(){
   $('modal').querySelectorAll('[data-switch],[data-archive],[data-restore],#newFromManager').forEach(button=>button.onclick=()=>{
     const d=button.dataset
     if(d.switch!==undefined){state.active=Number(d.switch);finish(false);return}
-    if(d.archive!==undefined)GoalManager.archive(state,Number(d.archive),demo)
+    if(d.archive!==undefined)GoalManager.archive(state,Number(d.archive),SharedCoach.training({...demo,start:today()}))
     if(d.restore!==undefined)GoalManager.restore(state,Number(d.restore))
     if(button.id==='newFromManager'){$('modal').close();newGoal();return}
     finish()
   })
 }
-const cuisineLabels={auto:'Detect from meals',south:'South Indian',north:'North Indian',indian:'Mixed Indian',mediterranean:'Mediterranean',east:'East Asian',global:'General'}
+const cuisineLabels={auto:'Detect from meals',south:'South Indian',north:'North Indian',indian:'Mixed Indian'}
 function regularDiet(form){
   const usual=form.elements.usual.value.trim()
   const parsed=FoodText.regular(usual)
   const style=form.elements.styleChoice.value
-  return {...parsed,usual,styleChoice:style,cuisine:style==='auto'?parsed.cuisine:style,learnDiet:form.elements.learnDiet.checked}
+  const cuisine=style==='auto'?parsed.cuisine:style
+  return {...parsed,usual,styleChoice:style,cuisine:['north','south'].includes(cuisine)?cuisine:'indian',
+    regularFoods:parsed.regularFoods.filter(Nutrition.isIndian),learnDiet:form.elements.learnDiet.checked}
 }
 function showHabits(form){
   const {unknown,regularFoods,cuisine,learnDiet,mealPrefs}=regularDiet(form)
-  form.elements.india.checked=['north','south','indian'].includes(cuisine)
-  const counts=Nutrition.habits({regularFoods,learnDiet,intake:form.id==='preferences'?current().intake:[]})
-  const top=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>Nutrition.display(k))
+  const counts=Nutrition.habits({regularFoods,learnDiet,intake:shared().intake})
+  const top=[...counts].filter(([k])=>Nutrition.isIndian(k)).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>Nutrition.display(k))
   const data=new FormData(form)
-  const settings={mealPrefs,diet:data.get('diet'),onlyAvailable:data.has('onlyAvailable'),prefer:data.getAll('prefer'),exclude:data.getAll('exclude')}
+  const settings={indianOnly:true,mealPrefs,diet:data.get('diet'),onlyAvailable:data.has('onlyAvailable'),prefer:data.getAll('prefer'),exclude:data.getAll('exclude')}
   const warning=preferenceNote(settings)
   const details=Object.entries(mealPrefs).map(([slot,parts])=>{
     const foods=[...new Set(parts.map(p=>p.name+(p.daily?' (daily)':p.rare?' (rarely)':'')))]
@@ -316,12 +376,12 @@ function foodLink(food){return food.source||'https://fdc.nal.usda.gov/food-detai
 
 function foodSettings(goal){
   const style=goal.styleChoice||(goal.india?'indian':'auto')
-  return `<h3>My usual food</h3>
-  ${Object.keys(goal.mealChoices||{}).length?'<p class="note">Changing your regular diet text or cuisine refreshes saved menus for this goal. Logged food stays unchanged.</p>':''}
+  return `<h3>Indian food for all goals</h3>
+  ${Object.keys(goal.mealChoices||{}).length?'<p class="note">Changing your regular diet text or cuisine refreshes saved menus across all goals. Logged food stays unchanged.</p>':''}
   <label>Regular diet · one labelled meal per line<textarea name="usual" rows="7" maxlength="1500" placeholder="Breakfast - idli or poha&#10;Lunch - rice and dal daily with vegetables&#10;Snack - apple and almonds&#10;Pre-workout - banana&#10;Post-workout - milk and dates&#10;Dinner - roti with paneer">${escapeText(goal.usual||'')}</textarea></label>
   <p>Use “or” for alternatives. Mark staples “daily” and occasional choices “rarely”. Workout meals appear on scheduled or logged training days.</p>
   <label>Preferred cuisine<select name="styleChoice">${Object.entries(cuisineLabels).map(([key,text])=>'<option value="'+key+'" '+(style===key?'selected':'')+'>'+text+'</option>').join('')}</select></label>
-  <label class="check"><input type="checkbox" name="learnDiet" ${goal.learnDiet===false?'':'checked'}> Learn from the last 60 food entries in this goal</label>
+  <label class="check"><input type="checkbox" name="learnDiet" ${goal.learnDiet===false?'':'checked'}> Learn from the last 60 shared food entries</label>
   <div class="usualPreview" aria-live="polite"></div>
   <button type="button" class="addUsual dark" hidden>Add missing usual ingredients to my shopping list</button>
   <label>Meal preference<select name="diet">${['mixed','vegetarian','vegan'].map(d=>'<option '+(goal.diet===d?'selected':'')+'>'+d+'</option>').join('')}</select></label>
@@ -329,9 +389,9 @@ function foodSettings(goal){
   ${goal.profile?'<p>Weight and nutrition goal are in Edit profile.</p>':`  <label>Weight in kg · optional<input type="number" name="weight" min="30" max="300" step="0.1" value="${goal.weight||''}"></label>
   <label class="check"><input type="checkbox" name="adult" ${goal.adult?'checked':''}> Show muscle protein reference for healthy exercising adults</label>
 `}</div>
-  <label class="check"><input type="checkbox" name="india" ${goal.india?'checked':''}> Indian staples and my preferred foods</label>
-  <p>Select cooked white rice for meals. For idli and dosa, select dry white rice and urad dal. For upma, select rava. Diet and exclusions still apply. Estimates use USDA records and labels for paneer and poha. A protein shake defaults to 30 g whey powder in water. Check your own label.</p>
-  <label class="check"><input type="checkbox" name="onlyAvailable" ${goal.onlyAvailable?'checked':''}> Use only foods I select below, even with Indian staples enabled</label>
+  <p>Meals and swaps use the same ${Nutrition.indianIndex.length} Indian pantry entries for every goal. Other ingredients from past logs stay in your history.</p>
+  <p>Select cooked white rice for meals. For idli and dosa, select dry white rice and urad dal. For upma, select rava. Diet and exclusions still apply. Estimates use USDA records and labels for paneer and poha.</p>
+  <label class="check"><input type="checkbox" name="onlyAvailable" ${goal.onlyAvailable?'checked':''}> Use only foods I select below</label>
   <p>Search by local name, English name or USDA ID. Foods to avoid stay excluded, including common variants. Check labels for allergens.</p>
   `+['prefer','exclude'].map(field=>'<details><summary>'+(field==='exclude'?'Foods to avoid · exclude':'Foods I can buy · prefer')+'</summary><input aria-label="'+(field==='exclude'?'Search foods to avoid':'Search foods I can buy')+'" type="search" data-food-filter="'+field+'" placeholder="Try rajma, dahi or roti"><div class="choices">'+foodChoices(field,goal[field]||[])+'</div></details>').join('')
 
@@ -339,14 +399,13 @@ function foodSettings(goal){
 function readFood(form){
   const data=new FormData(form)
   const {unknown,...dietInfo}=regularDiet(form)
-  const indian=['north','south','indian'].includes(dietInfo.cuisine)
-  return {...dietInfo,india:indian,onlyAvailable:data.has('onlyAvailable'),diet:data.get('diet'),portion:Number(data.get('portion')),adult:data.has('adult'),weight:Number(data.get('weight')),exclude:data.getAll('exclude'),prefer:data.getAll('prefer')}
+  return {...dietInfo,india:true,indianOnly:true,onlyAvailable:data.has('onlyAvailable'),diet:data.get('diet'),portion:Number(data.get('portion')),adult:data.has('adult'),weight:Number(data.get('weight')),exclude:data.getAll('exclude'),prefer:data.getAll('prefer')}
 }
 function macroLine(m){
   return m.kcal+' kcal · '+m.protein+' g protein · '+m.carbs+' g carbs · '+m.fat+' g fat'
 }
 function mealEditor(slot='Extra',index=null,suggestion=null){
-  const goal=current()
+  const goal=shared()
   const prior=Nutrition.diary(goal,foodDay).find(r=>r.index===index)
   const source=prior||suggestion
   let items=(source?.items||[]).map(pair=>pair.slice())
@@ -393,7 +452,7 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
   $('method').onchange=fields
   $('findFood').oninput=()=>{
     const query=$('findFood').value.toLowerCase().trim()
-    const results=query?Nutrition.index.filter(({label,food})=>query.split(/\s+/).every(q=>(Nutrition.display(label)+' '+label+' '+food.name+' '+food.fdc).toLowerCase().includes(q)))
+    const results=query?Nutrition.indianIndex.filter(({label,food})=>query.split(/\s+/).every(q=>(Nutrition.display(label)+' '+label+' '+food.name+' '+food.fdc).toLowerCase().includes(q)))
       .sort((a,b)=>Number(Nutrition.india.has(b.food.fdc))-Number(Nutrition.india.has(a.food.fdc))||a.label.length-b.label.length).slice(0,25):[]
     $('foodHits').innerHTML=results.map(({food,label})=>'<button type="button" data-pick="'+food.fdc+'">＋ '+escapeText(Nutrition.display(label))+' · '+food.kcal+' kcal / 100 g</button>').join('')||(query?'No matches. Try a shorter search or enter macros.':'')
   }
@@ -418,8 +477,10 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
     if(!name||(!manual()&&!items.length))return
     const row={date:foodDay,slot:form.elements.slot.value,name,...(manual()?{manual:macros()}:{items})}
     goal.intake??=[]
-    if(prior)goal.intake[index]=row
-    else goal.intake.push(row)
+    if(prior){
+      undoFood={before:goal.intake[index],index}
+      goal.intake[index]={...row,uid:undoFood.before.uid}
+    }else goal.intake.push(row)
     $('modal').close()
     save()
   }
@@ -453,7 +514,7 @@ function wireQuickLog(){
   const input=$('ateText'),slot=$('quickSlot'),output=$('parsedMeal')
   let parsed
   function update(){
-    parsed=FoodText.parse(input.value)
+    parsed=FoodText.parse(input.value,true)
     const explicit=FoodText.mealLabel(input.value)
     if(explicit)slot.value=explicit
     const ready=parsed.parts.length>0&&!parsed.unknown.length
@@ -469,7 +530,7 @@ function wireQuickLog(){
     if(button.dataset.useFood!==undefined){
       const u=parsed.unknown[Number(button.dataset.unmatched)]
       const chunks=parsed.chunks.slice()
-      chunks[chunks.indexOf(u.chunk)]=u.prefix+FoodText.names[Number(button.dataset.useFood)]
+      chunks[chunks.indexOf(u.chunk)]=u.prefix+FoodText.indianNames[Number(button.dataset.useFood)]
       input.value=chunks.join(', ')
       update()
       return
@@ -480,15 +541,15 @@ function wireQuickLog(){
     button.disabled=true
     button.textContent='Matching on this device…'
     try{
-      const matches=await BrowserCoach.foodMatches(query,FoodText.names)
+      const matches=await BrowserCoach.foodMatches(query,FoodText.indianNames)
       if(!button.isConnected)return
-      button.parentElement.innerHTML='Choose a match for “'+escapeText(query)+'” only if correct. '+matches.map(index=>'<button type="button" data-unmatched="'+i+'" data-use-food="'+index+'">'+escapeText(FoodText.names[index])+'</button>').join('')
+      button.parentElement.innerHTML='Choose a match for “'+escapeText(query)+'” only if correct. '+matches.map(index=>'<button type="button" data-unmatched="'+i+'" data-use-food="'+index+'">'+escapeText(FoodText.indianNames[index])+'</button>').join('')
     }catch{button.textContent='AI unavailable. Try ingredients or manual macros.'}
   }
   form.onsubmit=e=>{
     e.preventDefault()
     if(!parsed?.parts.length||parsed.unknown.length||foodDay>today())return
-    const goal=current()
+    const goal=shared()
     goal.intake??=[]
     goal.intake.push({date:foodDay,slot:slot.value,name:input.value.trim(),items:parsed.items})
     save()
@@ -509,7 +570,7 @@ function mealConflicts(goal){
 function preferenceNote(goal){
   const {incompatible,missing}=mealConflicts(goal)
   const notes=[]
-  if(incompatible.length)notes.push('Your '+(goal.diet||'mixed')+' diet or exclusions limit '+incompatible.join(', ')+'.')
+  if(incompatible.length)notes.push('The Indian pantry, diet or exclusions limit '+incompatible.join(', ')+'.')
   if(missing.length)notes.push('Your shopping list is missing '+missing.slice(0,4).map(Nutrition.display).join(', ')+(missing.length>4?' and '+(missing.length-4)+' more':'')+'.')
   return notes.join(' ')
 }
@@ -518,7 +579,7 @@ function showWeek(){
   const days=Array.from({length:7},(_,i)=>{
     const date=new Date(start)
     date.setDate(date.getDate()+i)
-    const key=Stride.dateString(date),food=Stride.mealPlan(current(),key)
+    const key=Stride.dateString(date),food=menu(key)
     const meals=[...food.eaten.map(row=>[row.slot,'✓ '+(row.name||'Logged')]),...(food.remaining||[]).map(row=>[row.label,row.name])]
     const priority=slot=>Nutrition.logSlots.includes(slot)?Nutrition.logSlots.indexOf(slot):100
     meals.sort((a,b)=>priority(a[0])-priority(b[0]))
@@ -539,10 +600,10 @@ function mealDetail(d,indian){
     ${d.steps?'<ol>'+d.steps.map(step=>'<li>'+escapeText(step)+'</li>').join('')+'</ol>':''}`
 }
 function chooseMeal(slot){
-  const goal=current(),date=foodDay,food=Stride.mealPlan(goal,date)
+  const goal=shared(),date=foodDay,food=menu(date)
   const selected=food.remaining?.find(d=>d.label===slot)
   if(!selected)return
-  const options=Stride.mealOptions(goal,date,slot)
+  const options=menu(date,slot)
   const target=food.estimate?.target
   const indian=goal.india||goal.onlyAvailable
   function changes(option){
@@ -628,11 +689,12 @@ function nutritionCard(goal,food){
       ${past?'<button class="dark" data-eat="'+i+'">Ate this</button><button data-adjust="'+i+'">Adjust portion</button><button data-instead="'+d.label+'">Ate something else</button>':''}</div>`).join('')
   const logged=food.eaten.map(r=>'<article class="eaten"><small>✓ '+escapeText(r.slot)+'</small><h3>'+escapeText(r.name)+'</h3><p>'+macroLine(r)+'</p><button data-edit-meal="'+r.index+'">Edit</button><button data-remove-food="'+r.index+'">Remove</button></article>').join('')
   const intake=(goal.intake||[]).map((item,i)=>item.date===foodDay&&item.planned?
-    '<p>'+escapeText(Nutrition.byId.get(item.fdc).label)+' · '+item.grams+' g planned snack <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
+    '<p>'+escapeText(Nutrition.display(Nutrition.byId.get(item.fdc).label))+' · '+item.grams+' g planned snack <button data-remove-food="'+i+'">Remove</button></p>':'').join('')
   const diary=targetPanel(food)+'<div class="dayActual"><small>Eaten · '+dateLabel(foodDay)+'</small><h3>'+macroLine(food.actual)+'</h3></div>'+logged+
     (past?quickLog(food)+'<button id="logMeal">Log ingredients or enter macros</button>':'<p>Future menu preview</p>')
-  const preset=indian?'<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>':'<button class="dark" id="indiaMenu">Try South Indian breakfasts & Indian meals</button>'
-  return card('Daily menu',days+mealControls+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+(food.limited?'<p class="note">Some meals may repeat with this shopping list. Add more vegetables, fruit, sides or breakfast options for variety.</p>':'')+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
+  const preset='<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>'
+  const undo=undoFood?.before.date===foodDay?'<div class="mealNotice"><span>Diary changed</span><button id="undoFood">Undo</button></div>':''
+  return card('Daily menu',days+undo+mealControls+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+(food.limited?'<p class="note">Some meals may repeat with this shopping list. Add more vegetables, fruit, sides or breakfast options for variety.</p>':'')+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
 }
 function foodHistory(goal){
   const days=[...new Set((goal.intake||[]).filter(r=>!r.planned).map(r=>r.date))].sort().reverse()
@@ -651,19 +713,104 @@ function foodSummary(food){
     [['kcal','Calories'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)']].map(([k,title])=>'<tr><td>'+title+'</td><td>'+actual[k]+'</td><td>'+total[k]+'</td></tr>').join('')+
     '</tbody></table><p>With suggestions includes the remaining meals. Daily values are estimates.</p>'+progress+
     '<details><summary>Projected fiber & micronutrients</summary>'+nutrientRows(food.micros)+'<p>Shown when every ingredient has recorded values.</p></details>'+
-    '<p class="note">Portions reflect the active goal. Check ingredients for allergies. Workouts alone cannot establish your energy needs.</p>')
+    '<p class="note">Portions reflect the combined training day. Check ingredients for allergies. Workouts alone cannot establish your energy needs.</p>')
 }
 
 
+const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+const dayName=date=>weekdays[new Date(date).getUTCDay()]
+const dailyField=()=>'<label>Daily limit across all goals (min)<input type="number" name="dailyLimit" min="10" max="180" value="'+state.dailyLimit+'" required></label>'
+function conflicts(cal){
+  return cal.over.map(date=>'<p class="foodWarning">'+dateLabel(date)+' · '+cal.totals[date]+' min logged above the daily limit. Actual time kept.</p>').join('')+
+    (cal.pending.length?'<details class="unplaced" open><summary>'+cal.pending.length+' sessions need dates</summary><p>Try more training days, a different priority or a higher limit.</p>'+
+      cal.pending.map(s=>row(dateLabel(s.originalDate),s.goalName+' · '+s.title,s.minutes+' min · '+s.changes.join(' · '))).join('')+'</details>':'')+
+    (cal.changed.length?'<details><summary>'+cal.changed.length+' schedule adjustments</summary>'+
+      cal.changed.map(s=>row(dateLabel(s.date),s.goalName+' · '+s.title,'Originally '+dateLabel(s.originalDate)+' · '+s.minutes+' min · '+s.changes.join(' · '))).join('')+'</details>':'')
+}
+function calendarEditor(){
+  const choices=state.goals.map(g=>'<option value="'+g.uid+'" '+(g.uid===state.priorityGoal?'selected':'')+'>'+escapeText(g.name)+'</option>')
+  openModal('Training schedule',`<form id="scheduleForm">
+    ${dailyField()}
+    <fieldset class="weekdays"><legend>Available days</legend>${[1,2,3,4,5,6,0].map(d=>'<label><input type="checkbox" name="days" value="'+d+'" '+(state.weekdays.includes(d)?'checked':'')+'>'+weekdays[d]+'</label>').join('')}</fieldset>
+    <label>When sessions compete for a date<select name="priorityGoal"><option value="">Take turns</option>${choices.join('')}</select></label>
+    <label class="check"><input type="checkbox" name="allowExtra" ${state.allowExtra?'checked':''}> Allow up to one extra week for flexible goals</label>
+    ${state.goals.some(g=>!g.event&&g.start<today()&&g.logs.length<g.days*g.weeks)?'<label class="check"><input type="checkbox" name="resume"> Restart unfinished flexible plans from today</label>':''}
+    <p>Logged time stays fixed. Event goals go first and keep their deadlines. Sessions can move to leave recovery time or shorten to fit the limit.</p>
+    <div id="planPreview" aria-live="polite"></div>
+    <button type="submit" class="orange">Apply to all goals</button></form>`)
+  const form=$('scheduleForm')
+  function preview(){
+    const data=new FormData(form)
+    const opts={dailyLimit:Number(data.get('dailyLimit')),weekdays:data.getAll('days').map(Number),
+      priorityGoal:data.get('priorityGoal'),allowExtra:data.has('allowExtra')}
+    if(data.has('resume'))opts.goals=state.goals.map(g=>!g.event&&g.start<today()?
+      {...g,resumeOn:today(),resumeIndex:g.logs.length}:g)
+    const valid=form.checkValidity()&&opts.weekdays.length>0
+    form.querySelector('[type=submit]').disabled=!valid
+    if(!valid){
+      $('planPreview').textContent='Choose at least one available day and a limit of 10–180 minutes.'
+      return
+    }
+    const cal=SharedCoach.calendar({...state,...opts},today())
+    const count=cal.plans.flat().filter(s=>!s.done&&s.date).length
+    $('planPreview').innerHTML='<p class="note">'+count+' upcoming · '+cal.pending.length+' unresolved · '+cal.changed.length+' adjusted</p>'+conflicts(cal)
+    return opts
+  }
+  form.oninput=preview
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const opts=preview()
+    if(opts){Object.assign(state,opts);week=0;$('modal').close();save()}
+  }
+  preview()
+}
+function sessionLink(s){
+  return 'data-session="'+s.index+'" data-owner="'+s.goalIndex+'"'
+}
+function combinedSchedule(){
+  const {dates,totals,byDate,pending}=calendar
+  const start=SharedCoach.shift(today(),week*7)
+  const end=SharedCoach.shift(start,6)
+  const showWeek=page==='Plan'
+  const range=dateLabel(start)+' – '+dateLabel(end)
+  const days=Array.from({length:7},(_,i)=>SharedCoach.shift(start,i))
+  const body=days.map(date=>{
+    const sessions=byDate.get(date)||[]
+    const time=totals[date]||0
+    const label=date===today()?'Today':dayName(date)
+    const head='<div class="dateRow"><b>'+label+' · '+dateLabel(date)+'</b><span>'+
+      (time?time+' / '+state.dailyLimit+' min':state.weekdays.includes(new Date(date).getUTCDay())?'Rest':'Unavailable')+'</span></div>'
+    if(!sessions.length)return showWeek?head:''
+    return head+sessions.map(s=>row(s.done?'✓':s.minutes+'m',s.title,s.goalName+' · '+
+      (s.done?s.minutes+' min logged'+(s.archived?' · archived':''):s.phase)+
+      (s.date!==s.originalDate&&s.originalDate?' · moved from '+dateLabel(s.originalDate):'')+
+      (s.changes?.length?' · '+s.changes.join(' · '):''),
+      s.archived?'':'<button '+sessionLink(s)+'>'+(s.done?'Review':'View')+' →</button>',s.done)).join('')
+  }).join('')
+  const nav=showWeek?'<div class="heading">'+
+    '<button aria-label="Previous week" data-week="-1" '+(dates[0]<start?'':'disabled')+'>←</button>'+
+    '<button aria-label="Return to this week" data-week="reset">'+range+'</button>'+
+    '<button aria-label="Next week" data-week="1" '+(dates.at(-1)>end?'':'disabled')+'>→</button></div>':''
+  const notes='<p class="muted">'+state.dailyLimit+' min per day · '+state.weekdays.length+' available days · '+(state.allowExtra?'Extra week allowed':'Fixed end dates')+'</p>'
+  return card(showWeek?'All goals':'Next 7 days',notes+conflicts(calendar)+nav+
+    (body||'<p class="note">'+(pending.length?'Review the sessions that need dates.':'No sessions in the next seven days.')+'</p>')+
+    (showWeek?'':'<button data-page="Plan">Full calendar →</button>'),'<button class="dark" id="scheduleSettings">Edit schedule</button>')
+}
 function render(){
   Motion.release($('view'))
-  const goal=current(), plan=Stride.plan(goal), next=plan.find(s=>!s.done)
+  calendar=SharedCoach.calendar(state,today())
+  const goal=current(),plan=calendar.plans[state.active],upcoming=plan.find(s=>!s.done)
+  const next=calendar.dates.map(d=>calendar.byDate.get(d).find(s=>!s.done)).find(Boolean)
   const count=goal.logs.length
-  const nextWeek=Math.floor((next?.index??plan.length-1)/goal.days)
-  if(page==='Today')week=nextWeek
+  const nextWeek=Math.floor((upcoming?.index??plan.length-1)/goal.days)
+  if(page==='Today')week=0
   $('tabs').innerHTML=['Today','Plan','Nutrition','Progress','Library'].map(label=>'<button data-page="'+label+'" class="'+(label===page?'current':'')+'">'+label+'</button>').join('')
   $('context').textContent=(goal.demo?'Sample goal':goal.coverage==='foundation'||goal.areas[0]==='general'?'Foundation plan':'Your goal')+'  /  Week '+(nextWeek+1)+' of '+goal.weeks
   $('title').textContent=goal.name
+  if(page==='Nutrition'||page==='Plan'||page==='Today'&&state.goals.length>1||goal.demo&&state.archived.length){
+    $('context').textContent=(goal.demo?(state.archived.length?'No active goals':'Sample'):state.goals.length+' active goal'+(state.goals.length===1?'':'s'))+' / '+state.dailyLimit+' min per day'
+    $('title').textContent=page==='Nutrition'?'Shared nutrition':page==='Plan'?'Training calendar':page==='Progress'?'Restore a goal to see progress':'Your training day'
+  }
   $('goals').innerHTML=state.goals.map((g,i)=>'<option value="'+i+'">'+escapeText(g.name)+'</option>').join('')
   $('manage').textContent=state.developer?'Dev · '+GoalManager.count(state):'Goals '+GoalManager.count(state)+'/3'
   $('goals').value=state.active
@@ -672,19 +819,28 @@ function render(){
     renderLibrary()
     return
   }
-  const hero='<section class="hero"><canvas id="art" aria-hidden="true"></canvas><small>'+(next?'Up next  /  '+dateLabel(next.date):'Plan complete')+'</small><h2>'+(next?.title||'All sessions done')+'</h2><p>'+(next?next.minutes+' minutes &nbsp; · &nbsp; '+next.steps.length+' stages':'Review your progress and start a new goal.')+'</p><button class="orange" '+(next?'data-session="'+next.index+'"':'data-page="Progress"')+'>'+(next?'Start session':'See progress')+' &nbsp; →</button></section>'
-  const summary=card('Goal progress','<div class="stat">'+count+' <span>/ '+plan.length+' sessions</span></div><div class="meter"><i style="width:'+100*count/plan.length+'%"></i></div><p>'+goal.logs.reduce((sum,s)=>sum+s.minutes,0)+' min logged · '+goal.days+' sessions per week</p>'+(next?'<div class="note">'+next.reason+'</div>':''),'<button data-page="Progress">Details ↗</button>')
-  const schedule=card(page==='Today'?'This week':'Week '+(week+1),plan.slice(week*goal.days,(week+1)*goal.days).map(s=>row(s.done?'✓':dateLabel(s.date),s.title,s.minutes+' min · '+(s.done?s.effort:s.phase),'<button data-session="'+s.index+'">'+(s.done?'Review':'View')+' →</button>',s.done)).join(''),page==='Today'?'<button data-page="Plan">Full plan ↗</button>':'<div>'+(week?'<button data-week="-1">←</button>':'')+(week<goal.weeks-1?'<button data-week="1">→</button>':'')+'</div>')
+  const empty=goal.demo&&state.archived.length>0
+  const unresolved=calendar.pending.length
+  const hero='<section class="hero"><canvas id="art" aria-hidden="true"></canvas><small>'+
+    (next?'Up next / '+dateLabel(next.date):empty?'No active goals':unresolved?'Schedule conflict':'Plan complete')+'</small><h2>'+
+    (next?escapeText(next.title):empty?'Ready for a new goal?':unresolved?'Choose more training time':'All sessions done')+'</h2><p>'+
+    (next?escapeText(next.goalName)+' · '+next.minutes+' min · '+calendar.totals[next.date]+' / '+state.dailyLimit+' min that day':
+      empty?'Add a goal or restore one in Goals. Your food diary is still here.':unresolved?unresolved+' sessions need dates.':'Review your progress or start a new goal.')+'</p><button class="orange" '+
+    (next?sessionLink(next):empty?'data-create-goal="yes"':unresolved?'data-page="Plan"':'data-page="Progress"')+'>'+(next?'Open session':empty?'New goal':unresolved?'Review schedule':'Progress')+' →</button></section>'
+  const summary=empty?'':card('Goal progress','<h3>'+escapeText(goal.name)+'</h3><div class="stat">'+count+' <span>/ '+plan.length+' sessions</span></div><div class="meter"><i style="width:'+100*count/plan.length+'%"></i></div><p>'+goal.logs.reduce((sum,s)=>sum+s.minutes,0)+' min logged · '+goal.days+' requested per week</p>'+(upcoming?'<div class="note">'+(upcoming.date?dateLabel(upcoming.date):'Needs a date')+' · '+escapeText(upcoming.reason)+'</div>':''),'<button data-page="Progress">Details ↗</button>')
+  const schedule=page==='Today'||page==='Plan'?combinedSchedule():''
   if(page!=='Nutrition'||!foodDay)foodDay=today()
-  const food=Stride.mealPlan(goal,foodDay)
-  const nutrition=nutritionCard(goal,food)
+  const food=menu(foodDay)
+  const nutrition=page==='Nutrition'?nutritionCard(shared(),food):''
   const log=card('Training history',goal.logs.length?goal.logs.slice().reverse().map(s=>row(dateLabel(s.completed),s.title,s.minutes+' min · '+s.effort+(s.metric!==''?' · '+s.metric+' '+s.unit:''))).join('')+'<br><button id="undo">Undo last log</button>':'<p>Complete a session to see your time, effort and performance here.</p>')
-  const focus=card('Training focus',goal.areas.map(a=>row('→',Stride.library[a][0],Stride.library[a][3]+' tracked')).join('')+
+  const focus=empty?'':card('Training focus','<h3>'+escapeText(goal.name)+'</h3>'+goal.areas.map(a=>row('→',Stride.library[a][0],Stride.library[a][3]+' tracked')).join('')+
     (goal.areas.length?'<button class="dark" id="exercisePrefs">Exercise preferences</button>':'')+
-    research([...new Set(plan.slice(week*goal.days,(week+1)*goal.days).flatMap(s=>s.refs||[]))])+'<p class="note">Foundation plan for healthy adults. Specialized skills and event readiness need a separate assessment. Adjust around other activities and rest as needed. Stop if a movement causes pain.</p>')
-  const overview=page==='Today'&&next?card('Routine overview',categoryTiles(Routine.describe(next,plan,goal),next.index),'<button data-session="'+next.index+'">View routine →</button>'):''
+    research([...new Set(plan.slice(nextWeek*goal.days,(nextWeek+1)*goal.days).flatMap(s=>s.refs||[]))])+'<p class="note">Foundation plan for healthy adults. Specialized skills and event readiness need a separate assessment. Adjust around other activities and rest as needed. Stop if a movement causes pain.</p>')
+  const overview=page==='Today'&&next?card('Routine overview',
+    categoryTiles(Routine.describe(next,calendar.plans[next.goalIndex],state.goals[next.goalIndex]),next.index,next.goalIndex),
+    '<button '+sessionLink(next)+'>View routine →</button>'):''
   const left={Today:hero+overview+schedule,Plan:schedule,Progress:log,Nutrition:nutrition}
-  const right={Today:summary+card('Meal idea','<h3>'+escapeText(food.remaining?.find(d=>d.label==='Lunch')?.name||food.meals[0]||'Review your food log')+'</h3><p class="note">' +escapeText(food.note)+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)+foodHistory(goal)}
+  const right={Today:summary+card('Meal idea','<h3>'+escapeText(food.remaining?.find(d=>d.label==='Lunch')?.name||food.meals[0]||'Review your food log')+'</h3><p class="note">' +escapeText(food.note)+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)+foodHistory(shared())}
   $('view').innerHTML='<div class="grid"><div class="stack">'+left[page]+'</div><div class="stack">'+right[page]+'</div></div>'
   wireQuickLog()
   art()
@@ -693,6 +849,7 @@ const hosted=location.protocol==='https:' || (location.protocol==='http:' && !['
 const generateLabel=hosted?'Generate with browser AI':'Generate with local AI'
 function newGoal(){
   if(!GoalManager.canAdd(state))return manageGoals()
+  const first=current().demo&&!state.archived.length
   const options=Object.keys(Stride.library).map(k=>'<option>'+k+'</option>').join('')
   openModal('New goal',`<form id="create">
     <label>What would you like to achieve?<input name="name" required maxlength="120" placeholder="Describe one goal in your own words"></label>
@@ -701,19 +858,21 @@ function newGoal(){
     <div class="pair"><label>Primary focus<select name="primary">${options}</select></label><label>Supporting focus<select name="secondary"><option value="">None</option>${options}</select></label></div>
     <div class="pair"><label>Start date<input type="date" name="start" required value="${today()}"></label><label>Weeks<input type="number" name="weeks" min="1" max="52" value="6" required></label></div>
     <div class="pair"><label>Sessions per week<select name="days"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Experience<select name="level"><option>New</option><option>Regular</option><option>Advanced</option></select></label></div>
-    <div class="pair"><label>Comfortable minutes<input type="number" name="baseline" min="10" max="90" value="20" required></label><label>Time limit (min)<input type="number" name="minutes" min="10" max="90" value="30" required></label></div>
+    <div class="pair"><label>Comfortable minutes<input type="number" name="baseline" min="10" max="90" value="20" required></label><label>Session max (min)<input type="number" name="minutes" min="10" max="90" value="30" required></label></div>
+    ${dailyField()}
+    <p>This limit covers all sessions on the same day. Set available days and priority in Plan. Flexible plans can use one extra week by default.</p>
     <label>Training preference<select name="priority"><option value="balanced">Balanced</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option></select></label>
     <label id="baseDistance" hidden>Distance covered in your comfortable time (<span id="distanceUnit"></span>) · optional<input name="distance" type="number" min="0.01" max="100000" step="any"></label>
     <label>Third focus<select name="third"><option value="">None</option>${options}</select></label>
     <div class="pair"><label>Equipment<select name="equipment"><option value="home">Home basics</option><option value="dumbbells">Dumbbells</option><option value="bands">Resistance bands</option><option value="gym">Full gym</option></select></label>
     <label>Terrain<select name="terrain"><option value="hill">Hills available</option><option value="flat">Flat only</option></select></label></div>
     <label class="check"><input type="checkbox" name="event"> Trained runner or cyclist preparing for an event at the end of this plan</label>
-    ${foodSettings({usual:current().usual,styleChoice:current().styleChoice,diet:current().diet,learnDiet:current().learnDiet,india:current().india,exclude:current().exclude,prefer:current().prefer,onlyAvailable:current().onlyAvailable})}
+    ${first?foodSettings(shared()):'<p class="note">Your daily targets, Indian menu and food diary are shared. Edit them in Nutrition.</p>'}
     <button type="button" id="suggest" class="dark">${generateLabel}</button>${hosted?'<p>First use downloads the AI model and runtime. Processing happens on this device.</p>':''}
     <p id="result" aria-live="polite"></p>
     <button type="submit" class="orange">Create my plan →</button></form>`)
   const form=$('create'),fields=form.elements
-  showHabits(form)
+  if(first)showHabits(form)
   fields.primary.value='general'
   function distanceField(){
     const area=fields.primary.value
@@ -749,10 +908,10 @@ function newGoal(){
     button.disabled=true
     form.querySelector('[type=submit]').disabled=true
     button.textContent=hosted?'Loading browser AI and matching your goal…':'Checking local coach…'
-    const profile=Object.fromEntries(['level','days','baseline','minutes','weeks','equipment','terrain','diet','priority'].map(key=>[key,fields[key].value]))
-    const dietInfo=readFood(form)
-    for(const field of ['india','onlyAvailable','regularFoods','regularDishes','cuisine','mealPrefs'])profile[field]=dietInfo[field]
-    for(const field of ['prefer','exclude'])profile[field]=new FormData(form).getAll(field)
+    const profile=Object.fromEntries(['level','days','baseline','minutes','weeks','equipment','terrain','priority'].map(key=>[key,fields[key].value]))
+    const dietInfo=first?readFood(form):shared()
+    for(const field of ['india','indianOnly','diet','onlyAvailable','regularFoods','regularDishes','cuisine','mealPrefs'])profile[field]=dietInfo[field]
+    for(const field of ['prefer','exclude'])profile[field]=dietInfo[field]||[]
     let result={}
     let areas=Stride.match(goal),advice='Offline match · Check the focus and your comfortable duration before continuing.'
     try{
@@ -789,7 +948,6 @@ function newGoal(){
     const data=Object.fromEntries(new FormData(form))
     if(!data.name.trim())return
     for(const key of ['days','weeks','minutes','baseline'])data[key]=Number(data[key])
-    Object.assign(data,readFood(form))
     data.event=fields.event.checked
     data.areas=[...new Set([data.primary,data.secondary,data.third].filter(Boolean))]
     data.aiExercise=draft.exercise
@@ -811,23 +969,28 @@ function newGoal(){
       return
     }
     data.logs=[]
-    if(!GoalManager.add(state,data))return
+    const dailyLimit=Number(data.dailyLimit)
+    delete data.dailyLimit
+    if(!GoalManager.add(state,SharedCoach.training(data)))return
+    state.dailyLimit=dailyLimit
+    if(first)state.nutrition=SharedCoach.indian({...shared(),...readFood(form),start:data.start,
+      aiFoods:data.aiFoods,grain:data.grain,aiBreakfast:data.aiBreakfast})
     page='Today'
     $('modal').close()
     save()
   }
 }
-function categoryTiles(routine,sessionIndex){
+function categoryTiles(routine,sessionIndex,owner){
   return '<div class="categoryTiles">'+routine.tiles.map(t=>
     '<button class="blockColor '+t.color+'" type="button" data-block="'+t.index+'" '+
-    (sessionIndex===undefined?'aria-controls="stage-'+t.index+'"':'data-session="'+sessionIndex+'"')+
+    (sessionIndex===undefined?'aria-controls="stage-'+t.index+'"':'data-session="'+sessionIndex+'" data-owner="'+owner+'"')+
     '><strong>'+t.label+'</strong> '+t.minutes+' min</button>'
   ).join('')+'</div>'
 }
 function routineOverview(s,r){
   const legend='<div class="movementKey"><div class="keyDemo">'+Guides.example()+'<button type="button" class="motionToggle" hidden>Play</button></div>'+
     '<div><div><i></i>Faded figure shows the start</div><div><i></i>Solid figure shows the finish</div><div><i></i>Arrow shows the direction</div></div></div>'
-  return '<div class="sessionDate">'+escapeText(s.title)+' · '+dateLabel(s.date)+'</div>'+
+  return '<div class="sessionDate">'+escapeText(s.goalName)+' · '+escapeText(s.title)+' · '+dateLabel(s.date)+'</div>'+
     '<p class="brief">'+escapeText(r.summary)+'</p>'+categoryTiles(r)+legend+
     '<div class="cueCards">'+r.cards.map(([key,body])=>'<div><h3>'+escapeText(key)+'</h3><p>'+escapeText(body)+'</p></div>').join('')+'</div>'
 }
@@ -842,9 +1005,9 @@ function routineGroup(group){
         guide+'</div>'
     }).join('')+'</section>'
 }
-function showSession(index,target){
-  const goal=current(),plan=Stride.plan(goal),s=plan[index]
-  const canLog=index===goal.logs.length
+function showSession(index,target,owner){
+  const goal=state.goals[owner],plan=calendar.plans[owner],s=plan[index]
+  const canLog=!s.done&&s.date&&index===goal.logs.length
   const routine=Routine.describe(s,plan,goal)
   openModal(routine.title,routineOverview(s,routine)+
     '<p class="motionNote">Each loop shows the movement in 2.6 seconds. Follow the written pace and hold times.</p>'+
@@ -872,6 +1035,7 @@ function showSession(index,target){
   if(canLog)$('log').onsubmit=e=>{
     e.preventDefault()
     const data=Object.fromEntries(new FormData(e.target))
+    state.active=owner
     goal.logs.push({...s,...data,minutes:Number(data.minutes),completed:data.completed})
     $('modal').close()
     save()
@@ -888,18 +1052,28 @@ document.addEventListener('change',event=>{
 })
 $('manage').onclick=manageGoals
 $('add').onclick=newGoal
-$('goals').onchange=e=>{state.active=Number(e.target.value);page='Today';save()}
+$('goals').onchange=e=>{state.active=Number(e.target.value);save()}
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-session]')||e.target
   const {page:target,session,week:offset}=action.dataset
   const {eat,adjust,instead,editMeal}=e.target.dataset
+  if(action.dataset.createGoal)return newGoal()
+  if(action.id==='scheduleSettings')return calendarEditor()
+  if(action.id==='undoFood'&&undoFood){
+    const {before,index}=undoFood
+    const i=shared().intake.findIndex(r=>r.uid===before.uid)
+    if(i>=0)shared().intake[i]=before
+    else shared().intake.splice(index,0,before)
+    undoFood=null
+    return save()
+  }
   if(e.target.dataset.mealOptions)return chooseMeal(e.target.dataset.mealOptions)
   if(eat!==undefined||adjust!==undefined){
-    const dish=Stride.mealPlan(current(),foodDay).remaining?.[Number(eat??adjust)]
+    const dish=menu(foodDay).remaining?.[Number(eat??adjust)]
     if(!dish||foodDay>today())return
     if(adjust!==undefined)return mealEditor(dish.label,null,dish)
-    current().intake??=[]
-    current().intake.push({date:foodDay,slot:dish.label,name:dish.name,items:dish.items})
+    shared().intake??=[]
+    shared().intake.push({date:foodDay,slot:dish.label,name:dish.name,items:dish.items})
     save()
     return
   }
@@ -908,15 +1082,16 @@ document.addEventListener('click',e=>{
   if(e.target.dataset.intake){
     const grams=Number($('grams').value)
     const fdc=Number(e.target.dataset.intake)
-    if(!(grams>=1&&grams<=5000&&Nutrition.byId.has(fdc)))return
-    current().intake??=[]
-    current().intake.push({date:foodDay,fdc,grams,planned:Boolean(e.target.dataset.planned),snack:Boolean(e.target.dataset.snack)})
+    if(!(grams>=1&&grams<=5000&&Nutrition.isIndian(Nutrition.byId.get(fdc)?.label)))return
+    shared().intake??=[]
+    shared().intake.push({date:foodDay,fdc,grams,planned:Boolean(e.target.dataset.planned),snack:Boolean(e.target.dataset.snack)})
     page='Nutrition'
     save()
     return
   }
   if(e.target.dataset.removeFood!==undefined){
-    current().intake.splice(Number(e.target.dataset.removeFood),1)
+    const index=Number(e.target.dataset.removeFood)
+    undoFood={index,before:shared().intake.splice(index,1)[0]}
     save()
     return
   }
@@ -928,8 +1103,8 @@ document.addEventListener('click',e=>{
     $('kind').dispatchEvent(new Event('change'))
     $('search').focus()
   }
-  if(offset){week+=Number(offset);render()}
-  if(session!==undefined)showSession(Number(session),action.dataset.block)
+  if(offset){week=offset==='reset'?0:week+Number(offset);render()}
+  if(session!==undefined)showSession(Number(session),action.dataset.block,Number(action.dataset.owner))
   if(e.target.id==='undo'){current().logs.pop();save()}
   if(e.target.dataset.history){
     foodDay=e.target.dataset.history
@@ -946,33 +1121,28 @@ document.addEventListener('click',e=>{
   if(e.target.id==='weekMenu')return showWeek()
   if(e.target.id==='todayMenu'){foodDay=today();render();return}
   if(e.target.id==='changeRecipes'){
-    if(current().mealChoices)delete current().mealChoices[foodDay]
-    current().recipeSwaps??={}
-    const swaps=current().recipeSwaps
+    if(shared().mealChoices)delete shared().mealChoices[foodDay]
+    shared().recipeSwaps??={}
+    const swaps=shared().recipeSwaps
     swaps[foodDay]=(swaps[foodDay]||0)+1
-    save()
-  }
-  if(e.target.id==='indiaMenu'){
-    delete current().mealChoices
-    current().styleChoice='indian'
-    current().cuisine='indian'
-    current().india=true
     save()
   }
   if(e.target.id==='targets')return profileEditor()
   if(e.target.id==='diet'){
-    openModal('Food settings','<form id="preferences">'+foodSettings(current())+'<button type="submit" class="orange">Update menu</button></form>')
+    openModal('Food settings','<form id="preferences">'+foodSettings(shared())+'<button type="submit" class="orange">Update menu</button></form>')
     showHabits($('preferences'))
     $('preferences').onsubmit=event=>{
       event.preventDefault()
       const settings=readFood(event.target)
-      const goal=current()
+      const goal=shared()
       if((goal.usual||'')!==settings.usual||Boolean(goal.india)!==settings.india||
         (goal.cuisine||'global')!==settings.cuisine)delete goal.mealChoices
-      Object.assign(goal,settings)
+      Object.assign(goal,SharedCoach.indian(settings))
       $('modal').close()
       save()
     }
   }
 })
-render()
+if(!saved&&legacy&&SharedCoach.review(legacy).needed)importDiary()
+else if(!saved&&legacy)save()
+else render()

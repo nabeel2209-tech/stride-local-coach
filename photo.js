@@ -84,7 +84,12 @@ const MealPhoto=(()=>{
           worker.postMessage(pixels,pixels.map(p=>p.buffer))
         })
         if(!img.isConnected)return
-        const {selected,options,serving}=analyse(scores)
+        const result=analyse(scores),serving=result.serving
+        const inPantry=name=>{
+          const parsed=FoodText.parse(name,true)
+          return parsed.parts.length>0&&!parsed.unknown.length
+        }
+        const selected=result.selected.filter(inPantry),options=result.options.filter(inPantry)
         note.textContent=(selected.length?'Possible matches. ':'No clear match. ')+
           'Check dishes and amounts before logging. Portions use image coverage and typical servings. Depth, oil and hidden ingredients cannot be measured.'
         const add=name=>{

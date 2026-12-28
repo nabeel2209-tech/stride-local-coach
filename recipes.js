@@ -31,7 +31,7 @@ const IndianRecipes=(()=>{
     }
     const oil=pools.fat.find(x=>foods[x.label].category===4)?.label
     const options=breakfasts.slice()
-    if(goal.cuisine==='north'||goal.regularFoods?.length){
+    if(goal.indianOnly||goal.cuisine==='north'||goal.regularFoods?.length){
       options.push(['Besan chilla',[[174288,75],[170000,30]],'2 chillas',['Whisk gram flour with water into a smooth batter. Fold in finely chopped onion.','Spread thin rounds on a hot nonstick pan. Cook on both sides until set and browned.']],
         ['Paneer roti roll',[[171844,80],['Paneer',70]],'2 rolls',['Warm the rotis. Crumble and heat the paneer in a nonstick pan.','Divide the hot paneer between the rotis and roll tightly.']])
     }
@@ -53,7 +53,7 @@ const IndianRecipes=(()=>{
       ['paratha','Plain paratha',[[168893,80],[171314,10]],'2 parathas',['Knead the flour with water, rest and divide into two. Roll out and fold with the measured ghee. Roll again and cook thoroughly on both sides on a hot tawa.']]
     ]
     for(const [key,...option] of specials){
-      if(favourites.includes(key)||goal.regularDishes?.includes(key)||preferred.has(label(option[1][0][0])))options.push(option)
+      if((goal.indianOnly&&['poha','paratha'].includes(key))||favourites.includes(key)||goal.regularDishes?.includes(key)||preferred.has(label(option[1][0][0])))options.push(option)
     }
     const choices=options.filter(([,parts])=>parts.every(([key])=>usable(key))).map(([name,parts,yieldText,steps])=>{
       const score=(goal.cuisine==='north'&&/roll|chilla|paratha|Dahi/.test(name)?14:0)+

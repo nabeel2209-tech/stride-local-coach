@@ -13,7 +13,7 @@ const Nutrition = (() => {
   const byId=new Map()
   // Local names map to existing USDA records. These are ingredients, not recipe estimates.
   const india=new Map([
-    ...recipes.pantry,
+    ...recipes.pantry,[173412,'Ghee · butter oil'],[169655,'Cheeni / sugar'],[168106,'Papad'],
     [-2,'Poha / aval · dry rice flakes'],[172470,'Peanut butter'],['Avocado','Avocado'],
     [175304,'Mutton · roasted goat'],[175177,'Fish · cooked tilapia'],[173180,'Whey protein powder'],
     [173181,'Soy protein powder'],[171890,'Black coffee'],
@@ -45,6 +45,18 @@ const Nutrition = (() => {
     ['Watermelon','Tarbooz'],['Pomegranate arils','Anar'],['Dry oats','Oats'],
     ['Boiled egg','Anda'],['Roasted chicken','Chicken'],['Almonds','Badam'],['Cashews','Kaju']
   ].map(([key,name])=>[foods[key]?.fdc??key,name]))
+  // Keep the broad lookup for historical diary entries. Only curated staples
+  // may enter the shared planner, even if an old preference explicitly pins one.
+  const staples=new Set([...recipes.pantry.map(([id])=>id),
+    -2,175304,175177,171890,-1,174288,168893,168943,169697,171845,169714,
+    169999,168449,169146,168532,168394,168415,169233,168452,169257,169211,170005,
+    169230,170497,170922,171324,170931,171319,173474,170172,170174,167763,171314,
+    170150,171017,168191,171265,172427,172185,174271,169141,169252,170427,168483,
+    170285,170184,170187,170556,169118,174683,172421,172437,174257,173757,175194,
+    173759,169757,169704,168871,171844,170440,171284,173806,171410,171016,169261,
+    170397,169229,170420,168462,168409,170457,170393,169975,173944,171688,169926,
+    173044,169097,169910,167765,169134,173424,171477,170567,170162,173412,169655,168106])
+  const isIndian=label=>staples.has(foods[label]?.fdc)
   const display=label=>india.get(foods[label]?.fdc)||label
   const roles=['protein','grain','vegetable','fruit','breakfast','side','fat']
   // Classify every USDA row. A zero-role record remains available as a weighed intake.
@@ -90,7 +102,9 @@ const Nutrition = (() => {
     return entry=>exact.has(entry.label)||(terms.has('peanut')&&entry.food.fdc===172470)||terms.has(family(entry.food.name)) ||
       entry.food.name.toLowerCase().split(/[^a-z]+/).some(w=>terms.has(w)||terms.has(w.replace(/s$/,'')))
   }
+  const indianIndex=index.filter(e=>isIndian(e.label))
   function allowed(entry,goal,blocked=exclusions(goal)){
+    if(goal.indianOnly&&!isIndian(entry.label))return false
     if(blocked(entry))return false
     if(goal.diet==='vegan')return entry.diet==='vegan'
     if(goal.diet==='vegetarian')return entry.diet!=='mixed'
@@ -124,7 +138,7 @@ const Nutrition = (() => {
     const ai=new Set(goal.aiFoods)
     const terms=(goal.name||'').toLowerCase().split(/[^a-z]+/).filter(t=>t.length>3)
     const endurance=['cycling','walking','running','hiking','rowing','swimming','soccer','basketball','badminton','tennis','sprint'].includes(session?.area)
-    for(const entry of index){
+    for(const entry of goal.indianOnly?indianIndex:index){
       if(!entry.tags.length||!allowed(entry,goal,blocked))continue
       const {label,food,tags}=entry
       const requested=preferred.has(label)
@@ -132,6 +146,7 @@ const Nutrition = (() => {
       if(goal.india && !requested && !india.has(food.fdc))continue
       const picked=ai.has(food.fdc)
       for(const role of tags){
+        if(goal.indianOnly&&role==='grain'&&![169757,169704,168871,171844,171845,170285].includes(food.fdc))continue
         let score=(requested?500:0)+(picked?120:0)+(label===goal.grain?80:0)
         score+=Math.min(8,counts.get(label)||0)*45
         if(style?.test(display(label)))score+=35
@@ -188,7 +203,7 @@ const Nutrition = (() => {
     return {aerobic:!!cardio.length,extended,grain,protein,area:cardio[0]?.area||sessions[0]?.area,
       strength:!!lifts.length,actual:!!session?.actual,
       reason:[cardio.length?'More carbohydrate from staples for aerobic work.':'',lifts.length?'Larger protein portions for resistance training.':''].filter(Boolean).join(' ')||'Standard portions for a lighter day.',
-      description:session?(session.actual?'Completed':'Scheduled')+' · '+session.minutes+' min · '+session.title:'No workout recorded or scheduled'}
+      description:session?.description||(session?(session.actual?'Completed':'Scheduled')+' · '+session.minutes+' min · '+session.title:'No workout recorded or scheduled')}
   }
   function diary(goal,date){
     const rows=[]
@@ -297,7 +312,7 @@ const Nutrition = (() => {
     const {aerobic,extended}=work
     const size=Number(goal.portion)||1
     const intake=(goal.intake||[]).filter(item=>item.date===date && byId.has(item.fdc) && item.grams>0)
-    const planned=intake.filter(item=>item.planned && allowed(byId.get(item.fdc),goal))
+    const planned=intake.filter(item=>item.planned && usable(byId.get(item.fdc).label))
       .map(item=>[byId.get(item.fdc).label,item.grams])
     const logged=eaten.flatMap(row=>row.items)
     const title=label=>book?display(label):label
@@ -422,7 +437,7 @@ const Nutrition = (() => {
     for(const dish of dishes)if(taken.has(dish.label))dish.items=[]
     if(eaten.length)dishes.push({label:'Already eaten',name:'Logged foods',items:logged,...actual})
     const missing=roles.filter(role=>!pools[role].length && !(role==='breakfast'&&(breakfast||south)))
-    const labels={protein:'protein (dal or chana)',grain:'staples (rice or roti)',vegetable:'vegetables',fruit:'fruit',breakfast:'breakfast foods',side:'sides (curd or nuts)',fat:'cooking oil or avocado'}
+    const labels={protein:'protein (dal or chana)',grain:'staples (rice or roti)',vegetable:'vegetables',fruit:'fruit',breakfast:'breakfast foods',side:'sides (curd or nuts)',fat:goal.indianOnly?'groundnut or sesame oil':'cooking oil or avocado'}
     const gaps=missing.length?'Missing groups — '+missing.map(k=>labels[k]).join(', ')+'. ':''
 
     const strengthGoal=work.strength||goal.areas.some(a=>resistanceAreas.includes(a))
@@ -514,6 +529,6 @@ const Nutrition = (() => {
     const limited=goal.onlyAvailable&&(book.choices.length<3||pools.protein.length<2&&pools.grain.length<2||pools.vegetable.length<2||pools.side.length*pools.fruit.length<3)
     return {limited,estimate,budget,work,eaten,actual,remaining,proteinRange:showProtein?[low,high]:null,meals:remaining.map(d=>d.name),dishes,note,total,produce,refs,micros}
   }
-  return {foods,habits,activity,diary,sumMeals,slots,logSlots,restorePreferences,recipeBook,india,display,day,applyMealOption,nutrients,byId,index,allowed,candidates,roles}
+  return {foods,habits,activity,diary,sumMeals,slots,logSlots,restorePreferences,recipeBook,india,display,day,applyMealOption,nutrients,byId,index,indianIndex,isIndian,allowed,candidates,roles}
 })()
 if(typeof module!=='undefined') module.exports=Nutrition

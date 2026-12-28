@@ -84,7 +84,7 @@ test('usual meals influence recipes, ingredients and seasoning subject to explic
   assert.ok(nutrition.allowed(nutrition.byId.get(170172),goal))
   assert.ok(!nutrition.allowed(nutrition.byId.get(-1),goal))
   assert.equal(text.parse('100 g paneer').total.kcal,347)
-  assert.equal(nutrition.india.size,108)
+  assert.equal(nutrition.india.size,111)
   assert.equal(nutrition.index.length,7795)
   assert.equal(catalog.foods.length,7793)
 })

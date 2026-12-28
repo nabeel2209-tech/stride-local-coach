@@ -8,6 +8,7 @@ import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {isDeepStrictEqual as equal} from 'node:util'
 import Stride from '../engine.js'
+import SharedCoach from '../coach.js'
 import Guides from '../guides.js'
 import Knowledge from '../knowledge.js'
 import Nutrition from '../nutrition.js'
@@ -177,18 +178,58 @@ const gaps=Object.fromEntries(Targets.keys.map(k=>{
   return [k,{medianPercent:percentile(scores,.5),p95Percent:percentile(scores,.95),within10:scores.filter(x=>x<=10).length}]
 }))
 const goals=['hiking','shoulders','running'].map(a=>goal(a,{weeks:1,minutes:30,profile}))
-const calendar={}
-for(const g of goals)for(const s of Stride.plan(g))calendar[s.date]=(calendar[s.date]||0)+s.minutes
 goals[0].intake=[{date:start,slot:'Breakfast',manual:{kcal:475,protein:22,carbs:63,fat:15}}]
-const multiGoal={dailyBudget:45,plannedMinutes:calendar,overBudgetDates:Object.values(calendar).filter(n=>n>45).length,
-  loggedKcalVisible:goals.map(g=>Stride.mealPlan(g,start).actual.kcal)}
+const state=SharedCoach.migrate({goals,active:0})
+state.dailyLimit=45
+const calendar=SharedCoach.calendar(state,start)
+const views=goals.map((_,active)=>SharedCoach.menu({...state,active},start,null,calendar))
+const multiGoal={dailyBudget:state.dailyLimit,plannedMinutes:calendar.totals,
+  overBudgetDates:calendar.over.length,pending:calendar.pending.length,
+  sessions:calendar.plans.flat().length,changed:calendar.changed.length,
+  loggedKcalVisible:views.map(menu=>menu.actual.kcal),
+  remainingKcal:views.map(menu=>menu.budget.kcal)}
+check('sharedCalendar','S04',!calendar.over.length&&!calendar.pending.length&&
+  Object.values(calendar.totals).reduce((a,b)=>a+b,0)===270&&Object.values(calendar.totals).every(t=>t<=45))
+check('sharedDiary','S05',views.every(menu=>menu.actual.kcal===475&&menu.eaten.length===1&&
+  menu.budget.kcal===menu.estimate.target.kcal-475&&equal(menu.remaining,views[0].remaining)))
+// Keep the legacy matrix above for comparisons. Also check the production path
+// (Indian pantry and coordinator) on exactly the same 21 synthetic days.
+const indian={ingredients:Nutrition.indianIndex.length,days:0,slots:0,withChoice:0,swaps:0}
+for(const diet of diets){
+  const person=SharedCoach.migrate({goals:[goal('strength',{...diet,profile})]})
+  const cal=SharedCoach.calendar(person,start)
+  for(let i=0;i<7;i++){
+    const current=date(i),id=diet.diet+'/'+current
+    const original=SharedCoach.menu(person,current,null,cal)
+    indian.days++
+    check('indianCoverage',id,Nutrition.slots.every(k=>original.remaining.some(d=>d.label===k)))
+    const permitted=meal=>meal.items.every(([key,grams])=>grams>0&&Nutrition.isIndian(key)&&
+      (!diet.onlyAvailable||diet.prefer.includes(key))&&Nutrition.allowed(Nutrition.byId.get(Nutrition.foods[key].fdc),person.nutrition))
+    for(const dish of original.remaining){
+      indian.slots++
+      check('indianMenu',id+'/'+dish.label,permitted(dish))
+      const options=SharedCoach.menu(person,current,dish.label,cal)
+      if(options.length>=2)indian.withChoice++
+      for(const option of options){
+        const undo=Nutrition.applyMealOption(person.nutrition,current,option)
+        const saved=SharedCoach.menu(person,current,null,cal)
+        const others=m=>recipes(m).filter(([slot])=>slot!==dish.label)
+        check('indianSwap',id+'/'+option.dish.name,saved.remaining.every(permitted)&&
+          equal(others(original),others(saved))&&equal(option.total,saved.total))
+        indian.swaps++
+        undo()
+      }
+    }
+  }
+}
 const typical=goal('hiking',{...diets[0],india:true,profile,weeks:6})
-const latency={plan:measure(()=>Stride.plan(typical)),menu:measure(()=>Stride.mealPlan(typical,start)),
+const latency={calendar:measure(()=>SharedCoach.calendar(state,start)),
+  sharedMenu:measure(()=>SharedCoach.menu(state,start,null,calendar)),plan:measure(()=>Stride.plan(typical)),menu:measure(()=>Stride.mealPlan(typical,start)),
   options:measure(()=>Stride.mealOptions(typical,start,'Lunch')),week:measure(()=>Array.from({length:7},(_,i)=>Stride.mealPlan(typical,date(i))))}
 const results={commit:git('rev-parse','HEAD'),node:process.version,platform:process.platform,arch:process.arch,
   inputs:{goals:digest('goals'),meals:digest('meals')},counts:{plans,sessions,references:Object.keys(refs).length,
     sources:new Set(Object.values(refs).map(r=>r.url)).size,foods:Nutrition.index.length,eligibleFoods:Nutrition.index.filter(e=>e.tags.length).length},
   gates,visuals,quality:{offline:summary(prompts),text:summary(meals.filter(r=>r.expected)),choiceCoverage:{withChoice,checked},
-    gaps,menus,multiGoal,equipmentExceptions:exceptions},latency,details:{prompts,meals,metrics}}
+    gaps,menus,multiGoal,indian,equipmentExceptions:exceptions},latency,details:{prompts,meals,metrics}}
 console.log(JSON.stringify(results,null,2))
 if(Object.values(gates).some(g=>g.passed!==g.total||!g.total))process.exitCode=1

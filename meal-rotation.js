@@ -100,6 +100,15 @@ const MealRotation=(()=>{
         if(ready)options.get(group).push(part)
       }
       const recipes=[...options.values()].filter(list=>list.length)
+      if(goal.indianOnly&&!recipes.length&&parts(slot).length){
+        const choices=slot==='Pre-workout'?
+          [['banana',173944,118],['date',168191,24],['roasted peanuts',173806,25]]:
+          [['dahi',171284,150],['milk',171265,200],['roasted peanuts',173806,30]]
+        for(const [name,id,grams] of choices){
+          const key=byId.get(id).label
+          if(usable(key)&&eligible(key))recipes.push([{name,grams,items:[[key,grams]]}])
+        }
+      }
       if(!recipes.length)return null
       let selected=at(recipes,trainingIndex+swaps)
       if(variation){

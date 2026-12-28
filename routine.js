@@ -40,7 +40,7 @@ const Routine=(()=>{
     })
     const mains=tiles.slice(1,-1)
     const focus=mains.map(t=>t.label.toLowerCase()).join(' and ')
-    const day=1+Math.floor(s.index*7/goal.days)
+    const day=s.date&&goal.start&&s.date>=goal.start?1+(Date.parse(s.date)-Date.parse(goal.start))/86400000:1+Math.floor(s.index*7/goal.days)
     const title='Day '+day+(goal.equipment==='gym'?' gym':'')+' routine'
     const when=s.done?'Logged '+s.minutes+' min · '+s.effort+' effort. ':''
     const previous=plan.slice(0,s.index).reverse().find(item=>item.done&&item.area===s.area)
@@ -59,7 +59,7 @@ const Routine=(()=>{
       s.area==='swimming'?['Recovery','Rest at the wall between lengths.']:
       ['Timing','Rest is included in each exercise block.']
     const cards=[coaching,effort,[s.phase||'Plan',s.reason],next?
-      ['Next session',next.title+' · '+new Date(next.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})]:
+      ['Next session',!next.date?'Needs a date in Plan':next.title+' · '+new Date(next.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})]:
       ['Last session','Review your training history in Progress.']]
     return {title,summary,minutes,tiles,groups,cards}
   }

@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {interpret} from './model.mjs'
 
 const port = Number(process.env.PORT || 4173)
-const files = {'/machines.js':'machines.js','/meal-rotation.js':'meal-rotation.js','/motion.js':'motion.js','/routine.js':'routine.js','/exercise-frames.js':'exercise-frames.js','/food-vectors.json':'food-vectors.json','/photo.js':'photo.js','/vision-worker.js':'vision-worker.js','/goals.js':'goals.js','/guides.js':'guides.js','/food-text.js':'food-text.js','/targets.js':'targets.js','/recipes.js':'recipes.js','/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
+const files = {'/coach.js':'coach.js','/machines.js':'machines.js','/meal-rotation.js':'meal-rotation.js','/motion.js':'motion.js','/routine.js':'routine.js','/exercise-frames.js':'exercise-frames.js','/food-vectors.json':'food-vectors.json','/photo.js':'photo.js','/vision-worker.js':'vision-worker.js','/goals.js':'goals.js','/guides.js':'guides.js','/food-text.js':'food-text.js','/targets.js':'targets.js','/recipes.js':'recipes.js','/browser-coach.js':'browser-coach.js','/semantic-worker.js':'semantic-worker.js','/guidance.js':'guidance.js','/catalog.js':'catalog.js','/training.js':'training.js','/knowledge.js':'knowledge.js','/nutrition.js':'nutrition.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/engine.js':'engine.js','/style.css':'style.css'}
 createServer(async (req,res)=>{
   try {
     req.url=req.url.split('?')[0]
