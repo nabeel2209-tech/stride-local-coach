@@ -108,6 +108,80 @@ const MealPhoto=(()=>{
       return ctx.getImageData(0,0,224,224).data
     })
   }
+  function regionOptions(data,i){
+    const parser=typeof module==='undefined'?FoodText:require('./food-text')
+    const row=data.scores[i+1]
+    if(!row||row[0][0]==='other'&&row[0][1]-row[1][1]>.02)return []
+    return row.filter(([name,score])=>name!=='other'&&score>.22&&
+      parser.parse(name,true).parts.length>0).slice(0,5).map(([name])=>name)
+  }
+  function inspectPlate(img,target,data,options,field,add){
+    const controls=document.createElement('div')
+    controls.className='plateControls'
+    const panel=document.createElement('div')
+    panel.className='dishMatches'
+    panel.setAttribute('aria-live','polite')
+    const heading=document.createElement('p')
+    const plate=document.createElement('div')
+    plate.className='selectRegion'
+    img.replaceWith(plate)
+    plate.append(img)
+    const grid=document.createElement('div')
+    grid.className='regionGrid'
+    plate.append(grid)
+    const buttons=[]
+    const show=(title,names,active=-1)=>{
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(active===i)))
+      heading.textContent=names.length?title:'No clear match here. Try another area or type the dish.'
+      panel.replaceChildren(heading)
+      for(const name of names){
+        const button=document.createElement('button')
+        button.type='button'
+        button.textContent='＋ '+name
+        button.onclick=()=>{
+          const canonical=FoodText.parse(name,true).parts[0]?.name
+          if(!canonical)return
+          if(FoodText.parse(field.value,true).parts.some(p=>p.name===canonical)){
+            heading.textContent='Already in your draft. Change the serving amount below.'
+            return
+          }
+          if(field.form.dataset.pendingPortions){
+            heading.textContent='Apply your serving edits before adding more dishes.'
+            return
+          }
+          add(name)
+          heading.textContent='Added '+name+'. Check its amount below.'
+        }
+        panel.append(button)
+      }
+    }
+    const hint=document.createElement('p')
+    hint.textContent='Tap a part of your photo for local matches or browse common dishes.'
+    target.append(hint,controls,panel)
+    for(let i=0;i<9;i++){
+      const b=document.createElement('button')
+      b.type='button'
+      const position=['Top','Middle','Bottom'][Math.floor(i/3)]+' '+['left','centre','right'][i%3]
+      b.setAttribute('aria-label','Inspect '+position.toLowerCase())
+      b.onclick=()=>show(position+' · possible matches',regionOptions(data,i),i)
+      buttons.push(b)
+      grid.append(b)
+    }
+    const lists=[
+      ['Whole plate',options],
+      ['Thali',['rice','roti','dal','chole','rajma curry','paneer curry','curd','cucumber','poori']],
+      ['Tiffin',['idli','vada','dosa','masala dosa','appam','poha','upma','pongal','samosa']],
+      ['Sides',['sambar','rasam','coconut chutney','peanut chutney','curd','ghee']]
+    ]
+    for(const [title,names] of lists){
+      const button=document.createElement('button')
+      button.type='button'
+      button.textContent=title
+      button.onclick=()=>show(title==='Whole plate'?'Whole plate · possible matches':title+' · manual choices',names)
+      controls.append(button)
+    }
+    show('Whole plate · possible matches',options)
+  }
   let cancel
   function run(file){
     if(!file)return
@@ -163,25 +237,13 @@ const MealPhoto=(()=>{
         const tip=document.createElement('p')
         tip.textContent='Portions start from your saved servings or typical amounts. Check the number of pieces, weight and sides. Oil and fillings can be hidden.'
         target.append(tip)
-        for(const name of options){
-          const button=document.createElement('button')
-          button.type='button'
-          button.textContent='＋ '+name
-          button.onclick=()=>{
-            if(field.value.trim()&&FoodText.parse(field.value,true).parts.some(p=>p.name===name)){
-              note.textContent='Already in your draft. Adjust the count in the description or edit its grams below.'
-              return
-            }
-            add(name)
-          }
-          target.append(button)
-        }
+        if(!background)inspectPlate(img,target,scores,options,field,add)
       }catch{
         note.textContent='Photo AI could not load. Check the connection and device memory, or type your meal below.'
       }finally{stop();if(cancel===close.onclick)cancel=null}
     }
     img.src=url
   }
-  return {run,analyse,review,family}
+  return {run,analyse,review,family,regionOptions}
 })()
 if(typeof module!=='undefined')module.exports=MealPhoto

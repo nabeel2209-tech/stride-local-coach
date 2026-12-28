@@ -274,3 +274,10 @@ dialog.routine{width:min(620px,96vw);padding:clamp(18px,4vw,30px);color:#191a1d;
 #photoStatus button{border:1px solid var(--line);margin:3px 3px 2px 0}
 #photoStatus p{margin:9px 0}
 #photoStatus .photoReview{font-weight:bold;color:#172f28}
+#photoStatus .selectRegion{position:relative;width:fit-content;margin:10px auto;max-width:100%}
+#photoStatus .selectRegion img{margin:0;max-height:330px}
+.regionGrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border-radius:12px;overflow:hidden}
+#photoStatus .regionGrid button{margin:0;padding:0;min-width:0;border-radius:0;border:1px solid #fff4;background:transparent}
+#photoStatus .regionGrid button:is(:hover,:focus-visible,[aria-pressed=true]){box-shadow:inset 0 0 0 3px white,inset 0 0 0 5px #192921;background:#ffffff22}
+#photoStatus .plateControls button{border:none;background:#e5efde}
+#photoStatus .dishMatches{border-bottom:1px solid var(--line);padding-bottom:10px}

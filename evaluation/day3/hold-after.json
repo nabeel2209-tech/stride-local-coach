@@ -1,0 +1,240 @@
+{
+  "commit": "e157005c8d7ed4c0757ebe0f8e0f0dd8dcba0d03",
+  "node": "v26.13.1",
+  "runtime": "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js",
+  "sha256": "bcf7cf304e51f470ed59409622b9d6ffbad80dfcf5baf6a40c919e4b9c4ff812",
+  "model": "Xenova/all-MiniLM-L6-v2",
+  "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+  "settings": {
+    "indianOnly": true,
+    "level": "New",
+    "equipment": "gym",
+    "diet": "vegetarian",
+    "exclude": [
+      "Paneer"
+    ],
+    "india": true
+  },
+  "summary": {
+    "D": {
+      "n": 7,
+      "offline": 6,
+      "hybrid": 6
+    },
+    "P": {
+      "n": 7,
+      "offline": 3,
+      "hybrid": 5
+    },
+    "U": {
+      "n": 4,
+      "offline": 4,
+      "hybrid": 4
+    },
+    "all": {
+      "n": 18,
+      "offline": 13,
+      "hybrid": 15
+    }
+  },
+  "rows": [
+    {
+      "id": "D31",
+      "expected": "running",
+      "offline": "running",
+      "hybrid": "running",
+      "rawTop": "running",
+      "similarity": 0.4723,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 10431
+    },
+    {
+      "id": "D32",
+      "expected": "posture",
+      "offline": "posture",
+      "hybrid": "posture",
+      "rawTop": "posture",
+      "similarity": 0.7888,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 615
+    },
+    {
+      "id": "D33",
+      "expected": "rowing",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "rowing",
+      "similarity": 0.2791,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 657
+    },
+    {
+      "id": "D34",
+      "expected": "badminton",
+      "offline": "badminton",
+      "hybrid": "badminton",
+      "rawTop": "badminton",
+      "similarity": 0.5015,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 691
+    },
+    {
+      "id": "D35",
+      "expected": "hiking",
+      "offline": "hiking",
+      "hybrid": "hiking",
+      "rawTop": "hiking",
+      "similarity": 0.4909,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 586
+    },
+    {
+      "id": "D36",
+      "expected": "calves",
+      "offline": "calves",
+      "hybrid": "calves",
+      "rawTop": "calves",
+      "similarity": 0.7486,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 706
+    },
+    {
+      "id": "D37",
+      "expected": "strength",
+      "offline": "strength",
+      "hybrid": "strength",
+      "rawTop": "glutes",
+      "similarity": 0.5919,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 558
+    },
+    {
+      "id": "P31",
+      "expected": "mobility",
+      "offline": "general",
+      "hybrid": "legs",
+      "rawTop": "legs",
+      "similarity": 0.5082,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 568
+    },
+    {
+      "id": "P32",
+      "expected": "cycling",
+      "offline": "cycling",
+      "hybrid": "cycling",
+      "rawTop": "cycling",
+      "similarity": 0.4257,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 588
+    },
+    {
+      "id": "P33",
+      "expected": "basketball",
+      "offline": "basketball",
+      "hybrid": "basketball",
+      "rawTop": "basketball",
+      "similarity": 0.5963,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 725
+    },
+    {
+      "id": "P34",
+      "expected": "grip",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "grip",
+      "similarity": 0.2861,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 534
+    },
+    {
+      "id": "P35",
+      "expected": "swimming",
+      "offline": "swimming",
+      "hybrid": "swimming",
+      "rawTop": "swimming",
+      "similarity": 0.6427,
+      "coverage": "direct",
+      "valid": true,
+      "ms": 644
+    },
+    {
+      "id": "P36",
+      "expected": "balance",
+      "offline": "general",
+      "hybrid": "balance",
+      "rawTop": "balance",
+      "similarity": 0.5825,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 553
+    },
+    {
+      "id": "P37",
+      "expected": "hiking",
+      "offline": "general",
+      "hybrid": "hiking",
+      "rawTop": "hiking",
+      "similarity": 0.52,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 603
+    },
+    {
+      "id": "U31",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "arms",
+      "similarity": 0.1307,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 534
+    },
+    {
+      "id": "U32",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "hiking",
+      "similarity": 0.1028,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 534
+    },
+    {
+      "id": "U33",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "cycling",
+      "similarity": 0.2296,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 553
+    },
+    {
+      "id": "U34",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "general",
+      "similarity": 0.2419,
+      "coverage": "foundation",
+      "valid": true,
+      "ms": 559
+    }
+  ]
+}

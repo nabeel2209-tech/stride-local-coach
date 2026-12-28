@@ -1,0 +1,1504 @@
+{
+  "commit": "e157005c8d7ed4c0757ebe0f8e0f0dd8dcba0d03",
+  "text": {
+    "legacy": {
+      "positive": {
+        "passed": 16,
+        "total": 16,
+        "misses": []
+      },
+      "controls": {
+        "passed": 4,
+        "total": 4,
+        "misses": []
+      },
+      "results": [
+        {
+          "id": "M01",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "idli",
+              100
+            ],
+            [
+              "sambar",
+              150
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M02",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "dosa",
+              90
+            ],
+            [
+              "coconut chutney",
+              15
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M03",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "dal",
+              150
+            ],
+            [
+              "roti",
+              80
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M04",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "roti",
+              40
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M05",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "roti",
+              80
+            ],
+            [
+              "curd",
+              100
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M06",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "protein shake",
+              30
+            ],
+            [
+              "date",
+              48
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M07",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "egg",
+              100
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M08",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "poha",
+              180
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M09",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "bread",
+              60
+            ],
+            [
+              "peanut butter",
+              16
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M10",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "banana",
+              59
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M11",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "milk",
+              250
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M12",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "idli",
+              50
+            ],
+            [
+              "sambar",
+              150
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M13",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "milk",
+              240
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M14",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "vada",
+              180
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M15",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "appam",
+              160
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "M16",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "rasam",
+              150
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "X01",
+          "ok": true,
+          "review": true,
+          "observed": [],
+          "unknown": [
+            "mystery stew"
+          ]
+        },
+        {
+          "id": "X02",
+          "ok": true,
+          "review": true,
+          "observed": [
+            [
+              "egg",
+              50
+            ]
+          ],
+          "unknown": [
+            "mystery sauce"
+          ]
+        },
+        {
+          "id": "X03",
+          "ok": true,
+          "review": true,
+          "observed": [],
+          "unknown": [
+            "an unknown powder"
+          ]
+        },
+        {
+          "id": "X04",
+          "ok": true,
+          "review": true,
+          "observed": [
+            [
+              "roti",
+              80
+            ]
+          ],
+          "unknown": [
+            "unlisted garnish"
+          ]
+        }
+      ]
+    },
+    "indian": {
+      "positive": {
+        "passed": 16,
+        "total": 16,
+        "misses": []
+      },
+      "controls": {
+        "passed": 6,
+        "total": 6,
+        "misses": []
+      },
+      "results": [
+        {
+          "id": "T01",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "dal",
+              225
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T02",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "roti",
+              80
+            ],
+            [
+              "curd",
+              125
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T03",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "rajma",
+              225
+            ],
+            [
+              "rice",
+              80
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T04",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "dosa",
+              180
+            ],
+            [
+              "sambar",
+              150
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T05",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "roti",
+              120
+            ],
+            [
+              "chole",
+              75
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T06",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "vada",
+              120
+            ],
+            [
+              "coconut chutney",
+              30
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T07",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "milk",
+              200
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T08",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "brown rice",
+              187.5
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T09",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "curd",
+              240
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T10",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "roti",
+              100
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T11",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "chole",
+              150
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T12",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "milk",
+              120
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T13",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "poha",
+              100
+            ],
+            [
+              "ghee",
+              5
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T14",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "rasam",
+              150
+            ],
+            [
+              "idli",
+              100
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T15",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "appam",
+              60
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T16",
+          "ok": true,
+          "review": false,
+          "observed": [
+            [
+              "curd rice",
+              75
+            ]
+          ],
+          "unknown": []
+        },
+        {
+          "id": "T17",
+          "ok": true,
+          "review": true,
+          "observed": [
+            [
+              "curd",
+              150
+            ]
+          ],
+          "unknown": [
+            "two unknown sides"
+          ]
+        },
+        {
+          "id": "T18",
+          "ok": true,
+          "review": true,
+          "observed": [],
+          "unknown": [
+            "-2 idlis"
+          ]
+        },
+        {
+          "id": "T19",
+          "ok": true,
+          "review": true,
+          "observed": [
+            [
+              "roti",
+              160
+            ]
+          ],
+          "unknown": [
+            "mystery powder"
+          ]
+        },
+        {
+          "id": "T20",
+          "ok": true,
+          "review": true,
+          "observed": [],
+          "unknown": [
+            "100 g pasta"
+          ]
+        },
+        {
+          "id": "T21",
+          "ok": true,
+          "review": true,
+          "observed": [
+            [
+              "rice",
+              150
+            ]
+          ],
+          "unknown": [
+            "extra mystery gravy"
+          ]
+        },
+        {
+          "id": "T22",
+          "ok": true,
+          "review": true,
+          "observed": [],
+          "unknown": [
+            "a photo of a plate"
+          ]
+        }
+      ]
+    }
+  },
+  "portions": {
+    "evaluated": 8,
+    "total": 8,
+    "meanAbsoluteError": {
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0
+    },
+    "measures": [
+      {
+        "id": "W01",
+        "expected": {
+          "kcal": 260,
+          "protein": 5,
+          "carbs": 56,
+          "fat": 1
+        },
+        "observed": {
+          "kcal": 260,
+          "protein": 5,
+          "carbs": 56,
+          "fat": 1
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      },
+      {
+        "id": "W02",
+        "expected": {
+          "kcal": 195,
+          "protein": 9,
+          "carbs": 24,
+          "fat": 7
+        },
+        "observed": {
+          "kcal": 195,
+          "protein": 9,
+          "carbs": 24,
+          "fat": 7
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      },
+      {
+        "id": "W03",
+        "expected": {
+          "kcal": 251,
+          "protein": 10,
+          "carbs": 51,
+          "fat": 1
+        },
+        "observed": {
+          "kcal": 251,
+          "protein": 10,
+          "carbs": 51,
+          "fat": 1
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      },
+      {
+        "id": "W04",
+        "expected": {
+          "kcal": 260,
+          "protein": 14,
+          "carbs": 28,
+          "fat": 11
+        },
+        "observed": {
+          "kcal": 260,
+          "protein": 14,
+          "carbs": 28,
+          "fat": 11
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      },
+      {
+        "id": "W05",
+        "expected": {
+          "kcal": 199,
+          "protein": 8,
+          "carbs": 25,
+          "fat": 8
+        },
+        "observed": {
+          "kcal": 199,
+          "protein": 8,
+          "carbs": 25,
+          "fat": 8
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      },
+      {
+        "id": "W06",
+        "expected": {
+          "kcal": 305,
+          "protein": 20,
+          "carbs": 45,
+          "fat": 6
+        },
+        "observed": {
+          "kcal": 305,
+          "protein": 20,
+          "carbs": 45,
+          "fat": 6
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      },
+      {
+        "id": "W07",
+        "expected": {
+          "kcal": 466,
+          "protein": 25,
+          "carbs": 23,
+          "fat": 31
+        },
+        "observed": {
+          "kcal": 466,
+          "protein": 25,
+          "carbs": 23,
+          "fat": 31
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      },
+      {
+        "id": "W08",
+        "expected": {
+          "kcal": 349,
+          "protein": 18,
+          "carbs": 60,
+          "fat": 4
+        },
+        "observed": {
+          "kcal": 349,
+          "protein": 18,
+          "carbs": 60,
+          "fat": 4
+        },
+        "error": {
+          "kcal": 0,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 0
+        }
+      }
+    ]
+  },
+  "nutrition": [
+    {
+      "diet": "mixed",
+      "days": [
+        {
+          "date": "2027-01-04",
+          "gap": {
+            "kcal": -0.78,
+            "protein": 2.11,
+            "carbs": 3.9,
+            "fat": 3.9
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-05",
+          "gap": {
+            "kcal": -0.87,
+            "protein": 3.16,
+            "carbs": 0.32,
+            "fat": 2.6
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-06",
+          "gap": {
+            "kcal": 0,
+            "protein": -4.21,
+            "carbs": 9.42,
+            "fat": -1.3
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-07",
+          "gap": {
+            "kcal": -1.39,
+            "protein": 5.26,
+            "carbs": -2.6,
+            "fat": 2.6
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-08",
+          "gap": {
+            "kcal": 1.34,
+            "protein": -12.63,
+            "carbs": 16.23,
+            "fat": -5.19
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-09",
+          "gap": {
+            "kcal": -8.93,
+            "protein": 9.47,
+            "carbs": -28.57,
+            "fat": 22.08
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-10",
+          "gap": {
+            "kcal": 0.26,
+            "protein": -13.68,
+            "carbs": 10.06,
+            "fat": 0
+          },
+          "ok": true
+        }
+      ],
+      "meanAbsolutePercent": {
+        "kcal": 1.94,
+        "protein": 7.22,
+        "carbs": 10.16,
+        "fat": 5.38
+      },
+      "within10": {
+        "kcal": 7,
+        "protein": 5,
+        "carbs": 4,
+        "fat": 6
+      }
+    },
+    {
+      "diet": "vegetarian",
+      "days": [
+        {
+          "date": "2027-01-04",
+          "gap": {
+            "kcal": -1.95,
+            "protein": 3.16,
+            "carbs": -0.32,
+            "fat": 5.19
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-05",
+          "gap": {
+            "kcal": -2.04,
+            "protein": -1.05,
+            "carbs": 2.27,
+            "fat": 3.9
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-06",
+          "gap": {
+            "kcal": -0.65,
+            "protein": -2.11,
+            "carbs": 2.92,
+            "fat": 6.49
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-07",
+          "gap": {
+            "kcal": -3.12,
+            "protein": 3.16,
+            "carbs": -3.25,
+            "fat": 2.6
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-08",
+          "gap": {
+            "kcal": -1.6,
+            "protein": -2.11,
+            "carbs": 2.27,
+            "fat": 3.9
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-09",
+          "gap": {
+            "kcal": -0.69,
+            "protein": 1.05,
+            "carbs": 2.92,
+            "fat": 2.6
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-10",
+          "gap": {
+            "kcal": -1.26,
+            "protein": -1.05,
+            "carbs": -0.97,
+            "fat": 10.39
+          },
+          "ok": true
+        }
+      ],
+      "meanAbsolutePercent": {
+        "kcal": 1.62,
+        "protein": 1.96,
+        "carbs": 2.13,
+        "fat": 5.01
+      },
+      "within10": {
+        "kcal": 7,
+        "protein": 7,
+        "carbs": 7,
+        "fat": 6
+      }
+    },
+    {
+      "diet": "vegan",
+      "days": [
+        {
+          "date": "2027-01-04",
+          "gap": {
+            "kcal": -4.99,
+            "protein": -5.26,
+            "carbs": 23.38,
+            "fat": -48.05
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-05",
+          "gap": {
+            "kcal": -7.24,
+            "protein": -16.84,
+            "carbs": 23.05,
+            "fat": -48.05
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-06",
+          "gap": {
+            "kcal": -6.59,
+            "protein": -4.21,
+            "carbs": 20.13,
+            "fat": -48.05
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-07",
+          "gap": {
+            "kcal": -5.85,
+            "protein": -5.26,
+            "carbs": 22.73,
+            "fat": -48.05
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-08",
+          "gap": {
+            "kcal": -5.59,
+            "protein": -9.47,
+            "carbs": 23.38,
+            "fat": -48.05
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-09",
+          "gap": {
+            "kcal": -7.11,
+            "protein": -12.63,
+            "carbs": 22.08,
+            "fat": -48.05
+          },
+          "ok": true
+        },
+        {
+          "date": "2027-01-10",
+          "gap": {
+            "kcal": -7.59,
+            "protein": -4.21,
+            "carbs": 18.83,
+            "fat": -48.05
+          },
+          "ok": true
+        }
+      ],
+      "meanAbsolutePercent": {
+        "kcal": 6.42,
+        "protein": 8.27,
+        "carbs": 21.94,
+        "fat": 48.05
+      },
+      "within10": {
+        "kcal": 7,
+        "protein": 5,
+        "carbs": 0,
+        "fat": 0
+      }
+    }
+  ],
+  "training": {
+    "rows": [
+      {
+        "id": "D01",
+        "expected": "running",
+        "primary": "running",
+        "match": true,
+        "firstArea": "running",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D02",
+        "expected": "pulling",
+        "primary": "pulling",
+        "match": true,
+        "firstArea": "pulling",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D03",
+        "expected": "hiking",
+        "primary": "hiking",
+        "match": true,
+        "firstArea": "hiking",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D04",
+        "expected": "shoulders",
+        "primary": "shoulders",
+        "match": true,
+        "firstArea": "shoulders",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D05",
+        "expected": "swimming",
+        "primary": "swimming",
+        "match": true,
+        "firstArea": "swimming",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D06",
+        "expected": "cycling",
+        "primary": "cycling",
+        "match": true,
+        "firstArea": "cycling",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D07",
+        "expected": "balance",
+        "primary": "balance",
+        "match": true,
+        "firstArea": "balance",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D08",
+        "expected": "legs",
+        "primary": "legs",
+        "match": true,
+        "firstArea": "legs",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D09",
+        "expected": "yoga",
+        "primary": "yoga",
+        "match": true,
+        "firstArea": "yoga",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D10",
+        "expected": "mobility",
+        "primary": "mobility",
+        "match": true,
+        "firstArea": "mobility",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P01",
+        "expected": "hiking",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P02",
+        "expected": "mobility",
+        "primary": "mobility",
+        "match": true,
+        "firstArea": "mobility",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P03",
+        "expected": "power",
+        "primary": "power",
+        "match": true,
+        "firstArea": "power",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P04",
+        "expected": "mobility",
+        "primary": "mobility",
+        "match": true,
+        "firstArea": "mobility",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P05",
+        "expected": "basketball",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P06",
+        "expected": "swimming",
+        "primary": "swimming",
+        "match": true,
+        "firstArea": "swimming",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P07",
+        "expected": "running",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P08",
+        "expected": "grip",
+        "primary": "grip",
+        "match": true,
+        "firstArea": "grip",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P09",
+        "expected": "balance",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P10",
+        "expected": "cycling",
+        "primary": "cycling",
+        "match": true,
+        "firstArea": "cycling",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U01",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U02",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U03",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U04",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D31",
+        "expected": "running",
+        "primary": "running",
+        "match": true,
+        "firstArea": "running",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D32",
+        "expected": "posture",
+        "primary": "posture",
+        "match": true,
+        "firstArea": "posture",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D33",
+        "expected": "rowing",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D34",
+        "expected": "badminton",
+        "primary": "badminton",
+        "match": true,
+        "firstArea": "badminton",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D35",
+        "expected": "hiking",
+        "primary": "hiking",
+        "match": true,
+        "firstArea": "hiking",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D36",
+        "expected": "calves",
+        "primary": "calves",
+        "match": true,
+        "firstArea": "calves",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "D37",
+        "expected": "strength",
+        "primary": "strength",
+        "match": true,
+        "firstArea": "strength",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P31",
+        "expected": "mobility",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P32",
+        "expected": "cycling",
+        "primary": "cycling",
+        "match": true,
+        "firstArea": "cycling",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P33",
+        "expected": "basketball",
+        "primary": "basketball",
+        "match": true,
+        "firstArea": "basketball",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P34",
+        "expected": "grip",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P35",
+        "expected": "swimming",
+        "primary": "swimming",
+        "match": true,
+        "firstArea": "swimming",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P36",
+        "expected": "balance",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "P37",
+        "expected": "hiking",
+        "primary": "general",
+        "match": false,
+        "firstArea": "general",
+        "onFocus": false,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U31",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U32",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U33",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      },
+      {
+        "id": "U34",
+        "expected": "general",
+        "primary": "general",
+        "match": true,
+        "firstArea": "general",
+        "onFocus": true,
+        "budget": true,
+        "responds": true,
+        "references": true
+      }
+    ],
+    "totals": {
+      "match": 33,
+      "onFocus": 33,
+      "budget": 42,
+      "responds": 42,
+      "references": 42
+    }
+  }
+}

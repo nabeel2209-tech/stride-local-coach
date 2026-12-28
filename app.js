@@ -519,6 +519,7 @@ function wireQuickLog(){
   const input=$('ateText'),slot=$('quickSlot'),output=$('parsedMeal')
   let parsed
   function update(){
+    delete form.dataset.pendingPortions
     parsed=FoodText.parse(input.value,true,shared().servings)
     const explicit=FoodText.mealLabel(input.value)
     if(explicit)slot.value=explicit
@@ -539,6 +540,7 @@ function wireQuickLog(){
   input.oninput=update
   output.oninput=e=>{
     if(!e.target.matches('[data-portion],[data-remember]'))return
+    form.dataset.pendingPortions='yes'
     form.querySelector('[type=submit]').disabled=true
     for(const b of output.querySelectorAll('[data-update-portion]'))b.textContent='Apply edits'
   }

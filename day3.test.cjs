@@ -117,3 +117,9 @@ test('small vegan pantry improves fit, explains residual shortfalls, keeps logge
   assert.ok(menu.remaining.every(d=>d.label!=='Lunch'&&!d.items.some(([k])=>k==='Almonds')))
   assert.deepEqual(menu.actual,nutrition.nutrients([['Cooked white rice',176]]))
 })
+test('each local photo region uses only Indian alternatives and can abstain on an empty crop',()=>{
+  const scores=[[],[['other',.32],['idli',.21]],[['pizza',.35],['idli',.31],['sambar',.28],['curd',.2]]]
+  assert.deepEqual(photo.regionOptions({scores},0),[])
+  assert.deepEqual(photo.regionOptions({scores},1),['idli','sambar'])
+  assert.deepEqual(photo.regionOptions({scores},2),[])
+})
