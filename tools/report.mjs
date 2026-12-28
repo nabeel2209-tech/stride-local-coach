@@ -1,11 +1,13 @@
-// Materialize the versioned Day 1 evidence. The report works from file:// too.
+// Materialize the versioned evaluation snapshots. The report works from file:// too.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 const file=name=>new URL('../evaluation/'+name,import.meta.url)
 const load=name=>JSON.parse(readFileSync(file(name+'.json'),'utf8'))
 const first=load('baseline/initial'),day=load('baseline/verified'),model=load('baseline/minilm-verified')
-const issues=load('issues'),goals=new Map(load('goals').map(([id,q])=>[id,q]))
+const latest=load('day2/verified'),updates=load('day2/resolutions')
+const shared=latest.quality.multiGoal,indian=latest.quality.indian
+const issues=load('issues').map(t=>({...t,...updates[t.id]})),goals=new Map(load('goals').map(([id,q])=>[id,q]))
 const repo='https://github.com/nabeel2209-tech/stride-local-coach/blob/main/'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const count=v=>v.passed+'/'+v.total
@@ -13,17 +15,17 @@ const labels={guide:'Illustrated guides',apparatus:'Machine coverage',source:'So
 const all=Object.keys(labels),passing=all.filter(k=>day.gates[k].passed===day.gates[k].total)
 const score=s=>s+'/'+model.rows.length
 const cards=[
-  [passing.length+'/'+all.length,'Release checks','After correcting equipment selection'],
+  [passing.length+'/'+all.length,'Day 1 checks','After correcting equipment selection'],
   [score(model.summary.all.hybrid),'Goal matches','Compared with '+score(model.summary.all.offline)+' offline'],
-  [count(day.gates.swap),'Meal swaps','Saved servings match the preview'],
+  [count(latest.gates.indianSwap),'Indian meal swaps','Saved totals match the preview'],
   [count(day.gates.apparatus),'Machine guides','Cable and machine catalog entries']
 ]
 const rows=(head,body)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const bar=(n,total)=>'<progress max="'+total+'" value="'+n+'">'+n+'/'+total+'</progress> <b>'+n+'/'+total+'</b>'
 const lanes=[
   ['Goal','Explicit or semantic match','Eligible catalog IDs','User confirms focus','Dated sessions'],
-  ['Workout','Actual minutes and effort','History per goal','Schedule recalculation','Next session'],
-  ['Food','Text or local photo estimate','User reviews portions','Diary and daily budget','Remaining servings']
+  ['Workout','Actual minutes and effort','History per goal','Shared time and recovery','Next session'],
+  ['Food','Indian pantry and meal estimates','User reviews portions','One shared diary and budget','Remaining servings']
 ]
 const sourceLink=link=>link.startsWith('../')?repo+link.slice(3):link
 const metric=(key,label)=>[label,day.quality.gaps[key].medianPercent+'%',day.quality.gaps[key].p95Percent+'%',bar(day.quality.gaps[key].within10,day.gates.diary.total)]
@@ -33,7 +35,7 @@ const gateRows=all.map(key=>[labels[key],count(first.gates[key]),'<b>'+count(day
 export function render(){
 return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stride · Day 1 evaluation</title>
+<title>Stride · Coaching evaluation</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#142d24;font:16px/1.52 system-ui,sans-serif}main,nav{width:min(1120px,92%);margin:auto}
 a{color:inherit;text-underline-offset:4px}nav,.row,summary,aside{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -51,17 +53,29 @@ footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary
 @media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr;gap:0}.lane{display:flex;flex-direction:column;gap:16px;flex:1;min-width:0}.flows{display:flex;gap:6px}.lane span+span:before{content:'↓';top:-17px;left:45%}.lane span{font-size:12px;padding:8px;overflow-wrap:anywhere;flex:1}.lane span:first-child{flex:none}article,details,aside{padding:14px}nav .row{gap:10px}td,th{font-size:12px}progress{display:none}.grid span{font-size:12px}}
 @media print{header{background:white;color:#142d24}header p,header small,.grid span{color:inherit}.ticket,article{break-inside:avoid}button,nav{display:none}}
 </style></head><body><nav><strong>Stride</strong><div class="row"><a href="#system">Architecture</a><a href="#quality">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
-<main><header><small>Day 1 • Engineering report</small>
+<main><header><small>Days 1–2 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
 <p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Two equipment bugs surfaced. Both fixes passed the same checks on replay.</p>
 <div class="grid">${cards.map(([v,l,s])=>'<div><b>'+v+'</b>'+l+'<span>'+s+'</span></div>').join('')}</div></header>
-<aside><p><b>Next priority · one calendar and one diary.</b> Three goals each booked 30 minutes on the same dates. The person had 45 minutes. A logged breakfast appeared in only one goal.</p><a href="#issues">See blockers ↓</a></aside>
+<aside><p><b>Day 2 · One calendar and one diary.</b> Both multi-goal checks now pass. We kept the original test inputs and replayed them against the shared planner.</p><a href="#day2">See results ↓</a></aside>
+<section id="day2"><small>Day 2 / Adaptive coaching</small><h2>Three goals, 45 minutes a day</h2>
+<p>Each goal requested 30 minutes on Monday, Wednesday and Friday. The coordinator tried whole sessions first. Two sessions moved into the optional extra week.</p>
+${rows(['Synthetic case','Day 1','Day 2'],[
+ ['Minutes on busiest date',Math.max(...Object.values(day.quality.multiGoal.plannedMinutes)),Math.max(...Object.values(shared.plannedMinutes))],
+ ['Dates over 45 minutes',day.quality.multiGoal.overBudgetDates,shared.overBudgetDates],
+ ['Total scheduled minutes',Object.values(day.quality.multiGoal.plannedMinutes).reduce((a,b)=>a+b),Object.values(shared.plannedMinutes).reduce((a,b)=>a+b)],
+ ['Breakfast kcal by goal',day.quality.multiGoal.loggedKcalVisible.join(' / '),shared.loggedKcalVisible.join(' / ')]
+])}
+<div class="duo"><article><h3>${shared.sessions} sessions · ${shared.pending} unresolved</h3><p>The planner protects actual logs and event deadlines. Sessions that cannot fit stay visible. Recovery rules use broad activity categories.</p>
+<details><summary>Inspect each training date</summary>${rows(['Date','Used / limit (min)'],Object.entries(shared.plannedMinutes).sort().map(([date,n])=>[date,n+' / '+shared.dailyBudget]))}</details></article>
+<article><h3>${indian.ingredients} Indian pantry entries</h3><p>All three views showed ${shared.remainingKcal[0].toLocaleString('en-US')} kcal remaining. In a separate ${indian.days}-day test, ${indian.withChoice} of ${indian.slots} meals had at least two alternatives. ${count(latest.gates.indianSwap)} swaps respected the pantry, preserved other recipes and reproduced the preview totals.</p></article></div>
+<a href="day2/verified.json">Day 2 JSON · ${latest.commit.slice(0,7)}</a> · <a href="${repo}docs/DAY2.md">Scheduling rules and migration tests ↗</a></section>
 <section id="system"><small>01 / Current architecture</small><h2>How a decision reaches the user</h2>
 <p>The browser runs the hosted planner. Models help match goals, foods and exercises. The application enforces eligibility and computes portions from recorded quantities.</p>
 <div class="flows">${lanes.map(lane=>'<div class="lane">'+lane.map(v=>'<span>'+v+'</span>').join('')+'</div>').join('')}</div>
 <details><summary>Where the models and personal data live</summary><p>MiniLM ranks text candidates and CLIP estimates meal labels in browser workers. The browser downloads their assets. A local file copy can use offline rules. A separate loopback server supports optional Qwen inference. Goal histories and food entries stay in this browser’s storage. A privacy and network review remains open.</p></details>
 <a href="${repo}docs/ARCHITECTURE.md">See three architecture diagrams ↗</a> · <a href="${repo}docs/REQUIREMENTS.md">Review the 14 requirements ↗</a></section>
-<section id="quality"><small>02 / Paired comparison</small><h2>Five more goals matched with MiniLM</h2>
+<section id="quality"><small>02 / Day 1 paired comparison</small><h2>Five more goals matched with MiniLM</h2>
 <p>Each method received the same 24 fictional inputs. The hybrid path keeps explicit matches and uses the model for uncertain goals. These are development examples, with four general fallbacks included in both totals.</p>
 <article>${rows(['Input group','Offline rules','Rules + MiniLM'],Object.entries(model.summary).map(([k,s])=>[{D:'Direct',P:'Indirect',U:'General fallback',all:'All prompts'}[k],bar(s.offline,s.n),bar(s.hybrid,s.n)]))}</article>
 <article><div class="row"><h3>Inspect the predictions</h3><button id="misses" aria-pressed="true">Show misses only</button></div>
@@ -79,7 +93,7 @@ ${rows(['Target','Median','p95','Within 10%'],[metric('kcal','Energy'),metric('p
 <article><h3>Local planning time</h3>${rows(['40 warm runs','Median','p95'],Object.entries(day.latency).map(([k,v])=>[k,v.medianMs+' ms',v.p95Ms+' ms']))}<p>Node CPU-side calls exclude browser rendering and inference.</p></article></div>
 <details><summary>Inspect all ${all.length} checks</summary>${rows(['Check','Initial','Replay'],gateRows)}<p>The first and second columns here already include the machine update. The earlier guide comparison uses d852e6f.</p></details></section>
 <section id="issues"><small>04 / Issue tracker</small><h2>What needs to change next</h2>
-<div class="row"><label>Show <select id="filter"><option value="all">All issues</option><option>Open</option><option>Verified</option><option value="P0">P0 blockers</option></select></label><span role="status" id="total"></span></div>
+<div class="row"><label>Show <select id="filter"><option value="all">All issues</option><option>Open</option><option>Verified</option><option value="P0">P0 issues</option></select></label><span role="status" id="total"></span></div>
 ${[...issues].sort((a,b)=>a.state.localeCompare(b.state)).map(t=>`<details class="ticket" id="${t.id}" data-state="${t.state}" data-priority="${t.priority}"><summary><span class="pill ${t.state==='Open'?'open':''}">${t.state} · ${t.priority}</span> ${t.id} · ${esc(t.title)}</summary>
 <p><b>Day ${t.day} · ${t.req}</b> · ${esc(t.evidence)}</p><p><b>Reproduce</b> · ${esc(t.repro)}</p><p><b>Acceptance</b> · ${esc(t.accept)}</p><a href="${sourceLink(t.link)}">Inspect evidence ↗</a></details>`).join('')}</section>
 <footer><p>Day 1 snapshot · ${day.commit.slice(0,7)} · ${day.node} · ${day.platform} ${day.arch}. All fixtures are synthetic. This evaluation cannot establish medical suitability or training outcomes.</p>

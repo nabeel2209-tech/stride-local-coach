@@ -1,8 +1,8 @@
 # Stride
 
-A local-first personal trainer prototype. Describe one goal at a time, confirm the suggested training focus, and choose a time budget, experience level, schedule and meal preference. Use the goal switcher to track independent plans.
+A local-first personal trainer prototype. Describe one goal at a time, confirm the suggested training focus, and choose a time budget, experience level, schedule and meal preference. Train for multiple goals with one daily time limit, one Indian menu and one food diary. Each goal keeps its own progress.
 
-[Day 1 evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
+[Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
 
 ![Stride dashboard](evidence/desktop.png)
 
@@ -34,7 +34,7 @@ node --test
 node tools/benchmark.mjs > /tmp/stride-evaluation.json
 ```
 
-See [evaluation methods](evaluation/README.md) to replay the earlier guide comparison, run the optional real MiniLM experiment, inspect the two open multi-goal probes or rebuild the report. The [Day 1 guide](docs/DAY1.md) separates release checks from quality measurements.
+See [evaluation methods](evaluation/README.md) to replay the earlier guide comparison, run the optional real MiniLM experiment, replay the two multi-goal checks or rebuild the report. The [Day 1 guide](docs/DAY1.md) separates release checks from quality measurements.
 
 ## Research workflow
 
@@ -50,9 +50,13 @@ Replace the arguments with a source identifier and a permitted plain-text excerp
 
 Set the primary focus and any supporting work independently for each goal. For a new activity, start with a comfortable baseline. The Plan tab shows upcoming sessions. Open a session for timed blocks, exercise cues and a **Why this plan?** panel linking to relevant findings. Log actual time and effort to adjust later sessions. An event taper is available for trained runners and cyclists on blocks of at least four weeks.
 
+### One schedule across goals
+
+Open **Plan → Edit schedule** to set your daily limit (10–180 minutes), available weekdays and priority. The default on upgrade is the smallest active session limit. Your session maximum still limits each workout. The calendar protects completed work, avoids overlapping training and explains moved or shorter sessions. Flexible goals can use up to one extra week by default. Turn this off for a firm end date. Event plans keep their deadlines. Any sessions that still need dates appear above the calendar. [See the scheduling rules and limitations](docs/DAY2.md).
+
 ### Goals and movement guides
 
-Create up to three active goals. Open **Goals** to switch, archive or restore plans. Each has its own schedule, diary and progress. **Developer mode** removes the cap in this browser. Anyone using the app can turn it on. Switching it off retains the current goal and up to two others, with additional goals archived. Earlier users with more than three goals can restore extras from the archive.
+Create up to three active goals. Open **Goals** to switch, archive or restore plans. The goal selector changes training details. It keeps the same schedule, targets and food diary. **Developer mode** removes the cap in this browser. Anyone using the app can turn it on. Switching it off retains the current goal and up to two others, with additional goals archived. Earlier users with more than three goals can restore extras from the archive.
 
 Open **Today → View routine** or choose a session in **Plan**. The day number counts calendar days from the start of this goal. The summary shows the planned time for each category, coaching cues and the next scheduled session. Tap a colour tile to go to the first movement in that category. The exercise order stays the same, even when a category occurs more than once. In a logged session, the recorded duration appears separately from the planned breakdown.
 
@@ -66,7 +70,7 @@ Sessions and the Library show stick figures and written instructions for all 887
 
 ### Usual diet
 
-In **New goal** or **Nutrition → Food settings**, label each meal on its own line. Use “or” for alternatives and “with” for combinations. Here is a sample.
+When creating your first goal or in **Nutrition → Food settings**, label each meal on its own line. Use “or” for alternatives and “with” for combinations. Here is a sample.
 
 ```text
 Breakfast - upma, poha or dosa
@@ -77,17 +81,17 @@ Post-workout - milk and dates
 Dinner - rice with rajma
 ```
 
-Open **Nutrition → 7-day menu** to review the week starting on any date. Select **View day** to edit or log a meal. Calendar rotation continues before the first session. Your breakfast list guides recipe choices. Daily lunch staples can stay the same while compatible sides change. “Rarely” makes an ingredient eligible on one day in fourteen. A “light rice” portion defaults to 100 g cooked, and a “protein shake” uses 30 g generic whey powder with water unless adjusted. Mutton and fish use cooked goat and tilapia as estimates. Confirm the ingredients, quantities and product labels.
+Open **Nutrition → 7-day menu** to review the week starting on any date. Select **View day** to edit or log a meal. Calendar rotation continues before the first session. Your breakfast list guides recipe choices. Daily lunch staples can stay the same while compatible sides change. “Rarely” makes an ingredient eligible on one day in fourteen. A “light rice” portion defaults to 100 g cooked. Mutton and fish use cooked goat and tilapia as estimates. Confirm the ingredients, quantities and product labels.
 
 Workout slots appear on scheduled and recorded training days when there are matching usual foods. They count towards the same budget. Logging a replacement removes the corresponding suggestion. Existing saved meal descriptions are parsed locally on load. Check the preview for unrecognized entries and conflicts. Use **Add missing usual ingredients to my shopping list** to include compatible ingredients when strict selection is enabled.
 
-Review the cuisine and meal matches before creating the plan. You can override the cuisine. A local dictionary recognizes dishes and ingredients. Indian profiles activate regional recipes. Mediterranean and East Asian preferences adjust ingredient ranking. Unrecognized names appear in the preview and have no effect on ranking. Repeated ingredients from the list have extra weight. The optional diary setting also counts each ingredient once per logged entry across the last 60 entries for this goal. Manual macro totals have no ingredients to learn from. Diet, exclusions and strict shopping lists take priority.
+Review the meal matches before creating the plan. Choose South Indian, North Indian, Mixed Indian or automatic detection. Entries outside the pantry are flagged and skipped in suggestions. Training-day slots can use compatible alternatives such as banana, dates, dahi or roasted peanuts.
 
 ### Change one meal
 
 Open **Nutrition**, choose a date and tap **Change meal** beside a suggestion. Compare up to six recipes with serving sizes and nutrition estimates. Open **Daily macros & portion changes** to see the projected day and the ingredients that would change in other servings. Use **Ingredients & recipe** to review the food before choosing. A smaller shopping list or exclusions can leave fewer options.
 
-**Choose this meal** saves that selection for the active goal and date on this device. You can change several meals independently, plan ahead in the seven-day menu or use **Undo** immediately after a change. **Change all meals** resets the recipe choices for the displayed day and rotates the suggestions. Updating the usual diet text or cuisine refreshes saved menus for that goal. Food logs remain intact.
+**Choose this meal** saves that selection for the selected date across goals on this device. You can change several meals independently, plan ahead in the seven-day menu or use **Undo** immediately after a change. **Change all meals** resets the recipe choices for the displayed day and rotates the suggestions. Updating the usual diet text or cuisine refreshes shared menus. Food logs remain intact.
 
 **Set daily targets** enables portion fitting. The planner counts all logged food once, keeps the other dishes and their ingredients, and adjusts eligible serving weights. A measured staple, workout portion or explicitly weighed snack stays fixed during fitting. Choosing an alternative to the weighed snack itself replaces that snack. Changing a suggestion does not record it as eaten. Use **Ate this** or log the food you actually ate.
 
@@ -95,11 +99,11 @@ Open **Nutrition**, choose a date and tap **Change meal** beside a suggestion. C
 
 In **Nutrition**, use **Take photo** on a phone or **Choose photo** for an existing image. Use an overhead shot with a clear view of the dishes. The first scan downloads about 90 MB of [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) weights plus a browser runtime. Images stay in memory on this device. Only the confirmed food log is stored. If loading fails, type the meal or enter measured amounts.
 
-The scanner compares the plate and nine overlapping regions with 47 food labels, including Indian dishes. Typical servings and the number of matching regions provide a rough portion estimate. It can miss small sides, confuse similar curries or misjudge quantities. It cannot measure depth, oil or hidden ingredients. Edit the text or tap a missing side and review the totals before choosing **Log meal**. The diary then updates the remaining meals against your targets.
+The scanner compares the plate and nine overlapping regions with 47 food labels and offers matches supported by the Indian pantry. Typical servings and the number of matching regions provide a rough portion estimate. It can miss small sides, confuse similar curries or misjudge quantities. It cannot measure depth, oil or hidden ingredients. Edit the text or tap a missing side and review the totals before choosing **Log meal**. The diary then updates the remaining meals against your targets.
 
 ### Daily calorie and macro estimates
 
-Go to **Nutrition → Set daily targets**. Choose the adult equation, age, height, weight, usual activity including exercise and a nutrition goal. Preview and apply to the active goal. Use **Edit profile** to change or remove it. Profiles stay in browser storage. The current profile also applies when reviewing past dates. Eaten foods stay unchanged.
+Go to **Nutrition → Set daily targets**. Choose the adult equation, age, height, weight, usual activity including exercise and a nutrition goal. Preview and apply across all goals. Use **Edit profile** to change or remove it. Profiles stay in browser storage. The current profile also applies when reviewing past dates. Eaten foods stay unchanged.
 
 The [Health Canada DRI energy equations](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/equations-estimate-energy-requirement.html) estimate maintenance for adults aged 19 and older. Stride uses maintenance for general, strength and endurance goals. The gain and loss options adjust this by +5% and −5% respectively. These are planning assumptions. Protein starts at 1.4 g/kg or 1.6 for strength, gain or loss, bounded to 10–25% of energy. Fat receives 30% or 25% for endurance. Remaining energy goes to carbohydrates. See [adult macro distribution ranges](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html). Estimates do not replace individual advice. Pregnancy, breastfeeding and medical or eating disorder needs are outside scope.
 
@@ -115,19 +119,19 @@ Meals rotate through compatible choices while preserving diet, exclusions and st
 
 ### Daily nutrition and food diary
 
-Nutrition opens on today's date. Pick any date using the calendar or arrows. For the active goal, all workouts completed on that date take priority over scheduled activity. The planner adjusts staple and protein portions using workout type, minutes and effort. It also ranks eligible Indian breakfasts by estimated macros. These are bounded planning heuristics. Exact dietary needs cannot be inferred from exercise alone.
+Nutrition opens on today's date. Pick any date using the calendar or arrows. The calendar combines completed workouts with any remaining scheduled sessions on that date across goals. Each workout counts once. The planner adjusts staple and protein portions using workout type, minutes and effort. It also ranks eligible Indian breakfasts by estimated macros. These are bounded planning heuristics. Exact dietary needs cannot be inferred from exercise alone.
 
 Use **Ate this** to save a suggested dish, **Adjust portion** to edit weights, or **Ate something else** for a replacement. Search for multiple ingredients by name or USDA ID and enter edible weights in grams. Alternatively choose **Enter macros** for a whole meal with known nutrition. Each occupied meal slot removes its suggestion. Extras add to the day. Edit or remove entries in Nutrition. Eaten totals include only logged foods. The projection includes remaining suggestions. Manual entries omit micronutrient estimates. Use Food settings for the optional adult protein comparison.
 
-The diary is stored in this browser under the active goal. Keep one food log per day and avoid adding menus from different goals together.
+The shared diary stays in this browser. The first upgrade combines previous diaries, including archived goals. Check any profile conflicts and possible duplicates on the review screen. Both matching rows are selected by default. The original data remains available in **Goals → Original import**. [Import and recovery details](docs/DAY2.md#migration-and-recovery).
 
 ## Library and preferences
 
-Library searches 887 exercises, 7,793 USDA foods, two product labels and 76 research summaries. Change the gram weight to calculate a serving. Nutrient totals omit fields missing for any ingredient. Search results include advanced techniques and raw ingredients.
+Library searches 887 exercises, 100 Indian pantry entries and 76 research summaries. Change the gram weight to calculate a serving. Nutrient totals omit fields missing for any ingredient. Search results include advanced techniques and raw ingredients.
 
 ### Indian staples and available foods
 
-In Nutrition, select **Try South Indian breakfasts & Indian meals** to rotate among common ingredients plus your preferences. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. The Indian pantry contains 108 entries. Local names link to USDA ingredient approximations, the [Vijay Gold medium poha label](https://www.bigbasket.com/pd/40216184/vijay-medium-poha-1-kg/) or the [Everest paneer label](https://www.tesco.com/shop/en-GB/products/282412588). Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
+The menu, ingredient search and suggestions use Indian foods. In Food settings, use **Foods I can buy** for choices and **Foods to avoid** for exclusions. To restrict the menu to a shopping list, enable **Use only foods I select**. Exclusions and diet take precedence. Unavailable groups are flagged and omitted. A partial menu is an ingredient estimate and may be nutritionally incomplete. The Indian pantry contains 100 entries. Local names link to USDA ingredient approximations, the [Vijay Gold medium poha label](https://www.bigbasket.com/pd/40216184/vijay-medium-poha-1-kg/) or the [Everest paneer label](https://www.tesco.com/shop/en-GB/products/282412588). Dal refers to cooked pulses and roti uses commercially prepared plain chapati.
 
 ### Measured recipes
 
@@ -139,9 +143,9 @@ Select cooked white rice for meals and dry white rice plus dry urad dal for idli
 
 1. In local server mode, Qwen identifies up to three training areas. Explicit activity names and user-confirmed settings take priority. Offline mode uses keywords and named exercise matching.
 2. The planner ranks 887 exercises using the goal, muscles, equipment, level, preferences and training focus. It separates main movements from stretches. Original drills cover gaps. Use **Plan → Exercise preferences** to change future sessions. Some advanced or partner exercises require explicit selection. Verify equipment and technique before starting.
-3. All 7,795 food entries are classified by category, description, preparation and nutrients. 1,789 qualify for at least one automatic meal role before diet and exclusion filters. The remaining records include raw ingredients, alcohol and products that do not fit a standard serving. The original 98 short labels remain for compatibility.
+3. The 7,795 nutrient entries remain available to decode earlier logs. A curated list of 100 Indian pantry entries limits new menu suggestions, ingredient searches, meal swaps and assisted logging. Diet, exclusions and a strict shopping list narrow the eligible foods further.
 4. In local server mode, Qwen receives the highest-ranking choices and relevant findings in a second pass. Returned IDs are checked against that shortlist. The browser rechecks suitability and generates sessions, portion weights, daily totals and research links. Exercise order, rest cues, recovery, carbohydrate portions and optional protein comparisons use selected evidence and planner heuristics. Individual studies do not validate complete plans.
-5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Browse food library**, choose a weight for any USDA record. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
+5. Search **Nutrition → Food settings** for automatic ingredients, including by USDA ID. Under **Browse food library**, choose a weight for any pantry ingredient. Plan a custom snack, log an extra or replace a snack with what you ate. Custom foods are user choices. Check safe preparation, diet and allergens yourself. Logs stay in the totals even after preference changes. The optional adult protein comparison considers these foods when selecting lunch and dinner. If you have already eaten a suggested meal, logging it as an extra counts it twice.
 
 Filters use names and categories. They can miss ingredients, cross-contact or preparation details. Verify labels independently. Only select specialist exercises you can perform safely.
 

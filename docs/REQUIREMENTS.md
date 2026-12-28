@@ -6,7 +6,7 @@
 
 **Release boundary.** The hosted path should work without a paid key or a running laptop. Offline use means a local copy with deterministic matching. Machine demonstrations are illustrations. Clinical suitability, event readiness and exact nutrition from a photo are outside the tested scope.
 
-| ID | Acceptance criterion | Evidence or next check | Day 1 status |
+| ID | Acceptance criterion | Evidence or next check | Status through Day 2 |
 |---|---|---|---|
 | R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | Partial · 17/24 first choices |
 | R02 | Respect equipment, experience and exclusions even when an AI preference conflicts. Ordinary runs stay on land. | [Regression tests](../expansion.test.cjs), S02–03 | Verified on 2,160 sessions |
@@ -16,8 +16,8 @@
 | R06 | Translate supported meal text into named items with reviewable quantities. Block automatic logging of unknown fragments. | [Text cases](../evaluation/meals.json), S07 | Partial · 12/16 recognized exactly, 4/4 review cases flagged |
 | R07 | Swap one dish, preserve the others, count actuals once and fit permitted portions within the stated diet. Explain limited options and residual gaps. | [Meal tests](../meal-options.test.cjs), S08 | 470/470 swap previews matched. Target fit varies |
 | R08 | Let a person review, correct or discard a photo estimate. Quantify label and portion errors separately. | [Photo pipeline](../photo.js), S09 | Review UI available. Image accuracy unmeasured |
-| R09 | Coordinate up to three active goals with a shared time limit and visible conflict resolution. Preserve independent history and developer mode. | [Goal management](../goals.js), S04 | Goal management exists. Three conflicts remain |
-| R10 | Count completed sessions and the day's food once across goals. Migrate legacy entries without silent data loss. | [Day 2 probes](../tools/day2-probes.mjs), S05 | Open · separate diaries |
+| R09 | Coordinate up to three active goals with a shared time limit and visible conflict resolution. Preserve independent history and developer mode. | [Coordinator tests](../coach.test.cjs), S04 | Verified · 9 sessions, 270 min, 0 dates over cap |
+| R10 | Count completed sessions and the day's food once across goals. Migrate legacy entries without silent data loss. | [Day 2 probes](../tools/day2-probes.mjs), S05 | Verified · one 475 kcal entry visible across all three views |
 | R11 | Complete onboarding, logging, swapping and review using phone and desktop layouts, keyboard and reduced motion. | S10 | Partial · real-device run pending |
 | R12 | Keep sensitive data on device in hosted mode, verify download boundaries and run regression checks on every proposed release. | [Boundaries](ARCHITECTURE.md), S11 | Partial · CI, network audit and independent review pending |
 | R13 | Record model versions, available effort settings, controlled comparisons and failures. | [Evidence pack](../EVIDENCE.md), S12 | Runtime comparison complete. Coding-effort experiment pending |
@@ -27,11 +27,11 @@
 
 The tracker lives in [issues.json](../evaluation/issues.json) alongside the code. P0 marks a blocker for the combined coaching experience. P1 marks work needed before the submission review. Each record carries a requirement, a reproduction, an observable exit condition and a link. Change its state to Verified only after recording the evidence. Keep the Day 1 snapshots immutable. Create a separate dated result for later experiments.
 
-### Proposed Day 2 scenarios
+### Day 2 acceptance scenarios
 
 * **Conflicting days.** Given three distinct goals requesting Monday, Wednesday and Friday at 30 minutes each, when the person sets 45 minutes per date, no accepted date should exceed the cap. Surface unresolved work and account for each proposed session. A blank calendar is a failure.
 * **Shared food.** Given one confirmed 475 kcal entry and three active goals, switching goals should show the same 475 kcal in each view. Editing, undoing and restoring must act on the same row. The combined total must remain 475 kcal.
 * **Rescheduling.** Given a scheduled run logged on Tuesday instead of Monday, count it once on Tuesday. Keep its original goal attribution. Show conflicts with any other Tuesday work.
 * **Migration.** Given two identical-looking rows with different legacy owners, preserve both until reviewed. Verify a second migration has no further effect and that rollback restores both original histories.
 
-Only the numeric conflict and visibility probes are executable today. The remaining examples define additional acceptance work for the new coordinator.
+See the [replay and migration walkthrough](DAY2.md), [tests](../coach.test.cjs) and [Day 2 tracker updates](../evaluation/day2/resolutions.json). The first eight requirements retain the original baseline measurements for comparison.

@@ -1,3 +1,17 @@
+# Codex Evidence Pack · Day 2
+
+[Adaptive coaching walkthrough](docs/DAY2.md) · [Before and after](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day2) · [Implementation](https://github.com/nabeel2209-tech/stride-local-coach/commit/c9a8d14) · [Raw results](evaluation/day2/verified.json)
+
+| Stage | Decision and verification |
+|---|---|
+| Reproduce | Replayed the Day 1 failures for S04 and S05. Three calendars exceeded the limit and a confirmed breakfast disappeared in two views. |
+| Design | Added a deterministic coordinator above the per-goal engine. Pinned actuals, explained changes and kept unresolved sessions visible. Centralized the profile, menu choices and diary with reviewed migration. |
+| Implement | Connected the calendar, goal creation, logging, progress, meal options, quick entry, photo candidates and library. Restricted new menu ingredients to 100 Indian pantry entries. |
+| Verify | Used Node tests, synthetic jsdom flows and a local browser. Checked a 17-minute cap, Wednesday unavailable, a shifted Thursday workout and a 412 kcal sample diary entry after reload. The jsdom flow checked three goals, archive, restore, profile migration, duplicate review, rollback, edit and undo. |
+| Evaluate | The three-goal replay retained all 270 minutes across nine dates. A new 21-day Indian menu matrix checked 458 swaps. Some slots had fewer than two alternatives. [Tests](coach.test.cjs) and [reproduction commands](evaluation/README.md#day-2-replay) are included. |
+
+OpenAI Codex (GPT-6) handled design, code, testing and documentation. No reasoning-effort setting was exposed. The existing browser and optional local models are unchanged. Deterministic coordination makes budget enforcement and data migration repeatable. The replay uses synthetic fixtures and does not measure user outcomes, photo accuracy or clinical safety.
+
 # Codex Evidence Pack · Day 1
 
 [Interactive report and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Judging map](docs/DAY1.md) · [Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Exact replay commands](evaluation/README.md)
@@ -22,7 +36,7 @@ Use deterministic code for exclusions, catalog ID checks, calorie arithmetic, SV
 
 ## Release status
 
-The final local Day 1 run passed 92 Node tests and all 16 offline benchmark groups. A separate future-feature probe reproduces two open failures. The current app has no cross-goal time coordinator or shared food ledger. Tests do not establish physical phone layout, medical or nutritional validity, or an independent code review.
+The final local Day 1 run passed 92 Node tests and all 16 offline benchmark groups. A separate future-feature probe reproduces two open failures. At that revision the app had no cross-goal time coordinator or shared food ledger. Tests do not establish physical phone layout, medical or nutritional validity, or an independent code review.
 
 # Machines and cable attachments
 

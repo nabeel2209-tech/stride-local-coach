@@ -1,8 +1,7 @@
-// Evaluate today's counterexamples separately from the current release gates.
-// Replace the input adapter with coordinator output once the shared calendar exists.
+// Pass evaluation/baseline/verified.json to reproduce the original failures.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const defaultPath=new URL('../evaluation/baseline/verified.json',import.meta.url)
+const defaultPath=new URL('../evaluation/day2/verified.json',import.meta.url)
 const snapshot=JSON.parse(readFileSync(process.argv[2]||defaultPath,'utf8'))
 const {plannedMinutes,dailyBudget,loggedKcalVisible}=snapshot.quality.multiGoal
 const totals=Object.values(plannedMinutes)

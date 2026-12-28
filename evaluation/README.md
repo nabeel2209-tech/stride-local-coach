@@ -1,4 +1,4 @@
-# How to reproduce the Day 1 measurements
+# How to reproduce the coaching evaluations
 
 Use Node 22 or newer in the repository root. The offline evaluation reads source files and synthetic fixtures. It never reads browser history or account data. Output goes to stdout so a new run leaves the committed results intact.
 
@@ -37,6 +37,16 @@ The first call includes worker and model startup after the runtime fetch. Later 
 
 The [first recording](baseline/initial.json) used the machine update at `9feb1e9` and preserves the failing checks. The [replay](baseline/verified.json) uses the corrected planner at `3f5b627`. The model runs are [initial](baseline/minilm.json) and [verified](baseline/minilm-verified.json). The optional guide comparison uses the earlier `d852e6f` implementation. These files contain aggregate counts, per-case predictions, failures and timing metadata.
 
-Run `node tools/report.mjs` to build the self-contained HTML tables from the committed data. Keep the evidence GIF beside the repository when using the local report. Run `node --test evaluation.test.mjs` to check fixture digests, summaries, issue links and generated HTML. The report represents the Day 1 snapshot. Future releases should retain these inputs and publish a separate replay.
+Run `node tools/report.mjs` to build the self-contained HTML tables from the committed data. Keep the evidence GIF beside the repository when using the local report. Run `node --test evaluation.test.mjs` to check fixture digests, summaries, issue links and generated HTML. The report keeps the [Day 1 tracker](issues.json) and overlays [Day 2 resolutions](day2/resolutions.json).
 
-Run `node tools/day2-probes.mjs` to reproduce the two outstanding multi-goal failures. The command deliberately exits 1 on this snapshot and does not run as part of the Day 1 release checks. Pass a fresh benchmark JSON path to inspect another run. Those two probes test the time cap and visibility of one breakfast. Confirmation, migration and undo need separate tests before closing the issues.
+## Day 2 replay
+
+```sh
+node tools/benchmark.mjs --compare > /tmp/stride-day2.json
+node tools/day2-probes.mjs /tmp/stride-day2.json
+node --test coach.test.cjs
+```
+
+With no argument the probes use the [Day 2 results](day2/verified.json). Use `node tools/day2-probes.mjs evaluation/baseline/verified.json` to reproduce both historical failures and an expected exit status of 1. The probes require the full 270 minutes, all dates within 45 minutes and a single breakfast visible from every goal.
+
+The earlier menu matrix still exercises the single-goal engine for comparison. The additional checks call the shared planner on all 21 days, apply the Indian pantry, replay each offered swap, validate permitted ingredients and compare saved totals to previews. The timing fields for the coordinator and shared menu refer to the three-goal fixture. [See Day 2 decisions and limits](../docs/DAY2.md).

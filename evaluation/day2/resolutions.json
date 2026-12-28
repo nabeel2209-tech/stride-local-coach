@@ -1,0 +1,14 @@
+{
+  "S04": {
+    "state": "Verified",
+    "title": "Share a daily time limit across goals",
+    "evidence": "Day 2 replay kept nine sessions and all 270 minutes, with zero over-budget dates. The last two sessions used the optional extra week. Separate tests cover recovery, priority, pinned completions and sessions without a date.",
+    "link": "../coach.test.cjs"
+  },
+  "S05": {
+    "state": "Verified",
+    "title": "Share one food diary and remaining budget",
+    "evidence": "Day 2 replay showed the same 475 kcal breakfast and 1,831 kcal remaining in each view. Separate checks cover conflicting profiles, duplicate review, editing, archive, restore and undo.",
+    "link": "../docs/DAY2.md"
+  }
+}
