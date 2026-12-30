@@ -593,3 +593,12 @@ textarea{font-weight:400}
   .guide .poseControls button{flex:1;padding-inline:8px}
   .guide svg{max-height:220px}
 }
+
+#storageNotice {
+  position:sticky; top:8px; z-index:4; margin:0 0 18px; padding:12px 16px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  background:#fff2d1; color:#61380c; border:1px solid #dbb45d; border-radius:14px;
+  font-size:14px; line-height:1.5;
+}
+#saveStatus{flex:1 1 220px}
+#eraseData{color:#98291c;border-color:#d99f97}

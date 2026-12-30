@@ -58,14 +58,25 @@ const BrowserCoach=(()=>{
     result.evidence=findings.sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.id)
     return result
   }
-  async function runWorker(task){
+  async function runWorker(task,signal){
     const worker=new Worker('./semantic-worker.js',{type:'module'})
     function similarity(texts){
       return new Promise((resolve,reject)=>{
-        const timer=setTimeout(()=>reject(Error('Model timeout')),90000)
-        worker.onerror=()=>{clearTimeout(timer);reject(Error('Worker unavailable'))}
-        worker.onmessage=({data})=>{
+        const timer=setTimeout(()=>fail('Model timeout'),90000)
+        function cleanup(){
           clearTimeout(timer)
+          signal?.removeEventListener('abort',abort)
+        }
+        function fail(message){
+          cleanup()
+          reject(Error(message))
+        }
+        const abort=()=>fail('Cancelled')
+        if(signal?.aborted)return abort()
+        signal?.addEventListener('abort',abort)
+        worker.onerror=()=>fail('Worker unavailable')
+        worker.onmessage=({data})=>{
+          cleanup()
           if(!Array.isArray(data)||data.length!==texts.length-1||!data.every(Number.isFinite))reject(Error('Model unavailable'))
           else resolve(data)
         }
@@ -75,14 +86,14 @@ const BrowserCoach=(()=>{
     try{return await task(similarity)}
     finally{worker.terminate()}
   }
-  function generate(name,profile){
-    return runWorker(similarity=>interpret(name,profile,similarity))
+  function generate(name,profile,signal){
+    return runWorker(similarity=>interpret(name,profile,similarity),signal)
   }
-  function foodMatches(query,names){
+  function foodMatches(query,names,signal){
     return runWorker(async similarity=>{
       const scores=await similarity([query,...names])
       return scores.map((score,i)=>({score,i})).sort((a,b)=>b.score-a.score).slice(0,3).map(r=>r.i)
-    })
+    },signal)
   }
   return {generate,interpret,foodMatches}
 })()

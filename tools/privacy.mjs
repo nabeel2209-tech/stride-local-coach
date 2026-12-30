@@ -158,6 +158,91 @@ try{
       throw new DOMException('full','QuotaExceededError')
     }
   })
+  await run('meal-quota-retry',async(page,at)=>{
+    await plan(page)
+    await create(page)
+    await nutrition(page)
+    at('meal write fails')
+    await page.fill('#ateText','3 idli')
+    await page.evaluate(()=>{
+      const put=Storage.prototype.setItem
+      Storage.prototype.setItem=function(key,value){
+        if(key!=='stride-v2')return put.call(this,key,value)
+        Storage.prototype.setItem=put
+        throw new DOMException('full','QuotaExceededError')
+      }
+    })
+    await page.click('#quickLog [type=submit]')
+    check((await stored(page)).nutrition.intake.length===0,'failed write persisted')
+    check(await page.inputValue('#ateText')===''&&await page.isVisible('#retrySave'),'duplicate submission possible')
+    at('retry one meal')
+    await page.click('#retrySave')
+    await page.reload()
+    check((await stored(page)).nutrition.intake.length===1,'meal lost or duplicated')
+  })
+  await run('legacy-isolation',async(page,at)=>{
+    await plan(page)
+    await create(page)
+    at('bad original and backup')
+    await page.evaluate(()=>{
+      localStorage.setItem('stride-v1','{broken')
+      localStorage.setItem('stride-previous','{broken')
+    })
+    await page.reload()
+    await nutrition(page)
+    await page.fill('#ateText','1 dosa')
+    await page.click('#quickLog [type=submit]')
+    check((await stored(page)).nutrition.intake.length===1,'lost current diary')
+    check(await page.evaluate(()=>['stride-v1','stride-previous'].every(k=>localStorage.getItem(k)==='{broken')),'backup overwritten')
+  })
+  await run('newer-diary-wins',async(page,at,blocked,context)=>{
+    await plan(page)
+    await create(page)
+    const other=await context.newPage()
+    await other.goto(site+'index.html')
+    await nutrition(page)
+    await nutrition(other)
+    at('stale edit')
+    await page.fill('#ateText','2 idlis')
+    await other.fill('#ateText','1 dosa')
+    await other.click('#quickLog [type=submit]')
+    await page.click('#quickLog [type=submit]')
+    const entries=(await stored(other)).nutrition.intake
+    check(entries.length===1&&entries[0].name==='1 dosa','newer entry overwritten')
+    await page.click('#refreshData')
+    await page.waitForSelector('#storageNotice',{state:'hidden'})
+    check((await stored(page)).nutrition.intake.length===1,'reload lost diary')
+  })
+  await run('abandoned-work',async(page,at)=>{
+    await plan(page)
+    at('discard onboarding')
+    await page.click('#suggest')
+    await page.waitForFunction(()=>window.probe.posts===1)
+    await page.click('#close')
+    await page.waitForFunction(()=>window.probe.stops===1&&!document.querySelector('#create'))
+    check(await stored(page)===null,'discarded onboarding persisted')
+    await nutrition(page)
+    at('edit pending meal')
+    await page.fill('#ateText',marker)
+    await page.locator('[data-match-food]').first().click()
+    await page.waitForFunction(()=>window.probe.posts===2)
+    await page.fill('#ateText','1 dosa')
+    await page.waitForFunction(()=>window.probe.stops===2)
+    at('photo cleanup')
+    await photo(page)
+    await page.waitForFunction(()=>window.probe.posts===3)
+    await page.click('#tabs [data-page=Plan]')
+    await page.waitForFunction(()=>window.probe.stops===3&&window.probe.revoked===1)
+    check(await stored(page)===null,'photo draft persisted')
+  },()=>{
+    window.probe={posts:0,stops:0,revoked:0}
+    window.Worker=class {
+      postMessage(){window.probe.posts++}
+      terminate(){window.probe.stops++}
+    }
+    const revoke=URL.revokeObjectURL.bind(URL)
+    URL.revokeObjectURL=url=>{window.probe.revoked++;revoke(url)}
+  })
   await run('erase-and-stale-tab',async(page,at,blocked,context)=>{
     at('seed and reopen')
     await plan(page)

@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>Stride · Personal trainer</title>
-<link rel="stylesheet" href="style.css?v=gear1">
+<link rel="stylesheet" href="style.css?v=day5">
 </head>
 <body>
 <header><div class="wrap bar">
@@ -14,8 +16,13 @@
 </div></header>
 <main class="wrap">
   <div class="top"><div><small id="context"></small><h1 tabindex="-1" id="title"></h1></div><select id="goals" aria-label="Switch goal"></select></div>
+  <aside id="storageNotice" role="status" hidden>
+    <strong id="saveStatus"></strong>
+    <button id="retrySave" hidden>Retry save</button>
+    <button id="refreshData" hidden>Reload latest</button>
+  </aside>
   <div id="view"></div>
-  <footer>Stride · Personal training prototype <span>Stored on this device</span></footer>
+  <footer>Stride · Personal training prototype <span id="storageLabel">Stored in this browser</span><button id="privacy">Privacy &amp; data</button></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <script src="knowledge.js"></script>
@@ -27,21 +34,22 @@
 <script src="meal-rotation.js?v=day3"></script>
 <script src="nutrition.js?v=day3"></script>
 <script src="engine.js?v=day3"></script>
-<script src="browser-coach.js?v=day3"></script>
+<script src="browser-coach.js?v=day5"></script>
 <script src="food-text.js?v=day3"></script>
 <script src="goals.js"></script>
-<script src="coach.js?v=day3"></script>
+<script src="coach.js?v=day5"></script>
 <script src="exercise-frames.js"></script>
 <script src="machines.js?v=machines1"></script>
 <script src="demonstrations.js?v=gear1"></script>
 <script src="equipment.js?v=gear1"></script>
-<script src="apparatus.js?v=gear1"></script>
+<script src="apparatus.js?v=day5"></script>
 <script src="motion.js?v=gear1"></script>
 <script src="guides.js?v=gear1"></script>
 <script src="routine.js?v=day3"></script>
 <script src="photo.js?v=day3"></script>
 <script src="progress.js?v=day4"></script>
-<script src="dashboard.js?v=day4"></script>
-<script src="app.js?v=gear1"></script>
+<script src="dashboard.js?v=day5"></script>
+<script src="storage.js?v=day5"></script>
+<script src="app.js?v=day5"></script>
 </body>
 </html>

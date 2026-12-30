@@ -2,8 +2,9 @@ const $ = id=>document.getElementById(id)
 const escapeText = value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const today=()=>Stride.dateString(new Date())
 const demo={name:'Build hiking endurance',start:today(),days:3,weeks:6,minutes:35,baseline:25,level:'New',areas:['hiking','strength','walking'],diet:'vegetarian',logs:[],demo:true}
-const legacy=JSON.parse(localStorage.getItem('stride-v1')||'null')
-const saved=JSON.parse(localStorage.getItem('stride-v2')||'null')
+const diary=StrideStorage.open(()=>localStorage)
+const {legacy,saved}=diary
+let matchingGoal,matchingFood
 let state=saved||SharedCoach.migrate(legacy||{goals:[demo],active:0})
 if(!state.developer&&GoalManager.count(state)>3)GoalManager.mode(state,false)
 let page='Today'
@@ -15,20 +16,81 @@ const current=()=>state.goals[state.active]
 const shared=()=>state.nutrition
 const menu=(date,slot=null)=>SharedCoach.menu(state,date,slot,calendar)
 const dateLabel=date=>new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+function storageNotice(){
+  const messages={
+    blocked:'Temporary session. Browser storage is unavailable. Changes will be lost when you leave.',
+    unreadable:'Temporary session. The saved diary could not be read. The original data is untouched. Changes here will be lost when you leave.',
+    unsaved:'Changes are only in this tab. Free some browser storage, then retry without entering them again.',
+    stale:'Your saved diary changed in another tab. This tab cannot save. Reload to see the latest diary and discard edits here.'
+  }
+  const status=diary.status
+  $('storageNotice').hidden=!status
+  $('saveStatus').textContent=messages[status]||''
+  $('retrySave').hidden=status!=='unsaved'
+  $('refreshData').hidden=status!=='stale'
+  $('storageLabel').textContent=status?'Changes are temporary':'Stored in this browser'
+}
 function persist(){
   SharedCoach.setIds(state)
-  try{localStorage.setItem('stride-v2',JSON.stringify(state))}
-  catch{
-    alert('This browser could not save changes. Keep this page open and check available storage.')
-    return false
-  }
-  return true
+  const ok=diary.save(state)
+  storageNotice()
+  return ok
 }
 function save(){
-  if(!persist())return false
+  const ok=persist()
+  // Even temporary edits consume the form. Retry writes this same snapshot.
   render()
-  return true
+  return ok
 }
+function clearMealDraft(){
+  matchingFood?.abort()
+  // Use the same cleanup as Clear photo, including its worker and blob URL.
+  $('photoStatus')?.querySelector(':scope > button')?.click()
+}
+function releaseDialog(){
+  matchingGoal?.abort()
+  Motion.release($('modal'))
+  $('modal').replaceChildren()
+}
+function privacy(){
+  openModal('Privacy &amp; data',`<h3>In this browser</h3>
+    <p>Stride keeps goals, workouts, profile, food preferences, portions, meals and any import backups in this browser. No account or sync. These records are readable by people using this browser profile and scripts on the same origin.</p>
+    <h3>Optional AI</h3>
+    <p>Photo and food matching ${hosted?'and goal matching ':''}run in browser workers. They can download software and model files from jsDelivr and Hugging Face. Those services can see connection details. Stride does not save photo files to the diary.</p>
+    ${!hosted&&location.protocol!=='file:'?'<p>Generate with local AI sends the goal, training settings and food preferences to the local server and Ollama.</p>':''}
+    <h3>Erase this copy</h3><p>This removes Stride records and import backups for this site in this browser. Other devices, downloaded models and your original photos are unaffected.</p>
+    <button id="eraseData">Erase Stride data</button><p id="eraseStatus" role="status"></p>`)
+  $('eraseData').onclick=()=>{
+    if(!confirm('Permanently erase all Stride goals, training history, meals, profile and import backups here?'))return
+    clearMealDraft()
+    if(diary.erase())location.reload()
+    else{
+      storageNotice()
+      $('eraseStatus').textContent='Could not confirm complete erasure. Check site data in your browser settings.'
+    }
+  }
+}
+$('privacy').onclick=privacy
+$('retrySave').onclick=persist
+$('refreshData').onclick=()=>location.reload()
+function checkStorage(key){
+  if(diary.changed(key)==='reload')return location.reload()
+  storageNotice()
+}
+window.addEventListener('storage',event=>checkStorage(event.key))
+window.addEventListener('pagehide',()=>{
+  clearMealDraft()
+  if($('modal').open)$('modal').close()
+  releaseDialog()
+})
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){
+    checkStorage('stride-v2')
+    if(!saved&&legacy&&!$('view').childElementCount)importDiary()
+    else render()
+  }
+})
+storageNotice()
 function importDiary(restart=false){
   const {owners,profiles,base,profileBase,sources,duplicates}=SharedCoach.review(legacy)
   function select(name,ids,selected,summary){
@@ -56,22 +118,23 @@ function importDiary(restart=false){
     e.preventDefault()
     const data=new FormData(e.target)
     const omit=duplicates.map(r=>r.id).filter(id=>!data.getAll('keep').includes(id))
-    if(restart){
-      try{localStorage.setItem('stride-previous',JSON.stringify(state))}
-      catch{return alert('Not enough browser storage for a backup. Your plans are unchanged.')}
+    const next=SharedCoach.migrate(legacy,{source:Number(data.get('source')),profile:data.has('profile')?Number(data.get('profile')):undefined,omit})
+    if(!next.developer&&GoalManager.count(next)>3)GoalManager.mode(next,false)
+    if(restart&&!diary.replace(next,state)){
+      storageNotice()
+      return alert('Could not safely replace the diary. Check storage, backups and other tabs. Current plans are unchanged.')
     }
-    state=SharedCoach.migrate(legacy,{source:Number(data.get('source')),profile:data.has('profile')?Number(data.get('profile')):undefined,omit})
-    if(!state.developer&&GoalManager.count(state)>3)GoalManager.mode(state,false)
+    state=next
     page='Today'
     undoFood=null
-    if(save()){
-      $('modal').oncancel=null
-      $('modal').close()
-    }
+    $('modal').oncancel=null
+    $('modal').close()
+    if(restart)render()
+    else save()
   }
 }
 function openModal(title,html){
-  Motion.release($('modal'))
+  releaseDialog()
   $('modal').classList.remove('routine','setup')
   $('modal').innerHTML='<div class="heading"><h2 id="modalTitle">'+title+'</h2><button aria-label="Close" id="close">✕</button></div>'+html
   $('close').onclick=()=>$('modal').close()
@@ -273,15 +336,23 @@ function manageGoals(){
     (full?'<p class="note">Archive a goal to free a slot. Its history stays on this device.</p>':'<button class="orange" id="newFromManager">＋ Add goal</button>')+
     (old?'<h3>Archived goals</h3>'+old:'')+
     (legacy?'<details><summary>Original import</summary><button id="restartImport">Review original goals and diary</button>'+
-      (localStorage.getItem('stride-previous')?'<button id="undoImport">Undo last import</button>':'')+'</details>':'')+
+      (diary.previous()?'<button id="undoImport">Undo last import</button>':'')+'</details>':'')+
     '<label class="check"><input type="checkbox" id="developer"  '+(state.developer?'checked':'')+'> Developer mode · unlimited goals</label><p>Local testing only. Turning this off keeps your current goal and up to two others active. Additional goals move to the archive.</p>')
   if($('restartImport'))$('restartImport').onclick=()=>{$('modal').close();importDiary(true)}
   if($('undoImport'))$('undoImport').onclick=()=>{
     if(!confirm('Restore the snapshot saved before your last import? This replaces any edits since that import.'))return
-    state=JSON.parse(localStorage.getItem('stride-previous'))
+    const next=diary.previous()
+    if(!next||!diary.replace(next)){
+      storageNotice()
+      return alert('Could not safely restore this backup. Current plans are unchanged.')
+    }
+    state=next
     undoFood=null
-    if(save())localStorage.removeItem('stride-previous')
-    finish()
+    page='Today'
+    $('modal').close()
+    storageNotice()
+    render()
+    manageGoals()
   }
   $('developer').onchange=e=>{
     GoalManager.mode(state,e.target.checked)
@@ -479,6 +550,7 @@ function wireQuickLog(){
   const input=$('ateText'),slot=$('quickSlot'),output=$('parsedMeal')
   let parsed
   function update(){
+    matchingFood?.abort()
     delete form.dataset.pendingPortions
     parsed=FoodText.parse(input.value,true,shared().servings)
     const explicit=FoodText.mealLabel(input.value)
@@ -548,11 +620,17 @@ function wireQuickLog(){
     const query=parsed.unknown[i].key
     button.disabled=true
     button.textContent='Matching on this device…'
+    matchingFood?.abort()
+    matchingFood=new AbortController()
+    const {signal}=matchingFood
     try{
-      const matches=await BrowserCoach.foodMatches(query,FoodText.indianNames)
-      if(!button.isConnected)return
+      const matches=await BrowserCoach.foodMatches(query,FoodText.indianNames,signal)
+      if(signal.aborted||!button.isConnected)return
       button.parentElement.innerHTML='Choose a match for “'+escapeText(query)+'” only if correct. '+matches.map(index=>'<button type="button" data-unmatched="'+i+'" data-use-food="'+index+'">'+escapeText(FoodText.indianNames[index])+'</button>').join('')
-    }catch{button.textContent='AI unavailable. Try ingredients or manual macros.'}
+    }catch{
+      button.disabled=false
+      button.textContent=signal.aborted?'Try AI match':'AI unavailable. Try ingredients or manual macros.'
+    }
   }
   form.onsubmit=e=>{
     e.preventDefault()
@@ -807,6 +885,7 @@ function combinedSchedule(){
     (showWeek?'':'<button data-page="Plan">Full calendar →</button>'),'<button class="dark" id="scheduleSettings">Edit schedule</button>')
 }
 function render(){
+  clearMealDraft()
   Motion.release($('view'))
   calendar=SharedCoach.calendar(state,today())
   const goal=current(),plan=calendar.plans[state.active],upcoming=plan.find(s=>!s.done)
@@ -944,6 +1023,7 @@ function newGoal(){
   }
   function show(index){
     step=index
+    matchingGoal?.abort()
     request++
     submit.disabled=false
     $('suggest').disabled=false
@@ -978,6 +1058,7 @@ function newGoal(){
   }
   fields.primary.onchange=fields.secondary.onchange=fields.third.onchange=event=>{
     if(event.target===fields.primary)fields.distance.value=''
+    matchingGoal?.abort()
     request++
     submit.disabled=false
     $('suggest').disabled=false
@@ -997,6 +1078,9 @@ function newGoal(){
   $('suggest').onclick=async event=>{
     const goal=fields.name.value.trim()
     if(!goal)return fields.name.reportValidity()
+    matchingGoal?.abort()
+    matchingGoal=new AbortController()
+    const {signal}=matchingGoal
     const id=++request
     const button=event.currentTarget
     button.disabled=true
@@ -1010,9 +1094,9 @@ function newGoal(){
     try{
       if(location.protocol==='file:')throw Error()
       if(hosted){
-        result=await BrowserCoach.generate(goal,profile)
+        result=await BrowserCoach.generate(goal,profile,signal)
       }else{
-        const response=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal,profile})})
+        const response=await fetch('/interpret',{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal,profile})})
         if(!response.ok)throw Error()
         result=await response.json()
       }
@@ -1025,7 +1109,7 @@ function newGoal(){
       result={}
       advice=(hosted?'Browser AI':'Local model')+' unavailable. Your current focus is still selected. Review it before continuing.'
     }
-    if(!form.isConnected||!modal.open||id!==request)return
+    if(signal.aborted||!form.isConnected||!modal.open||id!==request)return
     if(result.areas&&fields.name.value.trim()===goal){
       draft=result
       fields.third.value=areas[2]||''
@@ -1175,7 +1259,7 @@ function showSession(index,target,owner){
   }
 }
 $('modal').addEventListener('close',()=>{
-  if(!$('modal').open)Motion.release($('modal'))
+  if(!$('modal').open)releaseDialog()
 })
 document.addEventListener('change',event=>{
   if(event.target.id==='diaryDate' && event.target.value){

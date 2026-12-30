@@ -61,6 +61,8 @@ const SharedCoach=(()=>{
   }
   function migrate(legacy,choices={}){
     if(legacy.schema===2)return legacy
+    // Imports must remain reusable after nested log and portion edits.
+    legacy=JSON.parse(JSON.stringify(legacy))
     const {sources,base,profileBase}=review(legacy)
     const chosen=sources[choices.source??base]
     const ordered=[...sources,chosen]
