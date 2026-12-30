@@ -1,0 +1,18 @@
+{
+  "name": "stride-local-coach",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint . --max-warnings 0",
+    "test:privacy": "node tools/privacy.mjs",
+    "test:journey": "node tools/experience.mjs",
+    "test:browser": "npm run test:privacy && npm run test:journey"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "globals": "17.15.1",
+    "playwright-core": "1.66.1"
+  }
+}

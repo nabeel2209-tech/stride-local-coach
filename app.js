@@ -1006,8 +1006,7 @@ function newGoal(){
     const dietInfo=first?readFood(form):shared()
     for(const field of ['india','indianOnly','diet','onlyAvailable','regularFoods','regularDishes','cuisine','mealPrefs'])profile[field]=dietInfo[field]
     for(const field of ['prefer','exclude'])profile[field]=dietInfo[field]||[]
-    let result={}
-    let areas=Stride.match(goal),advice='Offline match · Check the focus and your comfortable duration before continuing.'
+    let result,areas,advice
     try{
       if(location.protocol==='file:')throw Error()
       if(hosted){

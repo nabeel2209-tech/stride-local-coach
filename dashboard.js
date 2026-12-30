@@ -1,3 +1,4 @@
+/* exported Dashboard */
 // Screen components use the existing app's escaped text, session links and shared diary.
 const Dashboard=(()=>{
   const paths={

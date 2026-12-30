@@ -5,7 +5,8 @@ const runtime=pathToFileURL(process.argv[2])
 
 globalThis.self=globalThis
 globalThis.location=new URL('https://nabeel2209-tech.github.io/stride-local-coach/')
-globalThis.process=undefined
+// Force the browser path inside this isolated CLI, as in the worker replay.
+delete globalThis.process
 const {env,CLIPTextModelWithProjection,AutoTokenizer}=await import(runtime)
 env.allowLocalModels=false
 env.backends.onnx.wasm.numThreads=1

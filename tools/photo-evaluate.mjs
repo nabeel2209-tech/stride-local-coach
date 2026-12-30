@@ -1,5 +1,5 @@
 // Re-score precomputed image features. Each development image is left out of its own index.
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import photo from '../photo.js'

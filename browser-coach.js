@@ -1,3 +1,4 @@
+/* exported BrowserCoach */
 const BrowserCoach=(()=>{
   const intents={
     hiking:'trekking backpacking over mountain passes with a pack on steep trails',

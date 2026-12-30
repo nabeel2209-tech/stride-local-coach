@@ -1,0 +1,192 @@
+// Hosted-mode browser checks. Every request goes through a local fixture or
+// is aborted. Persist only counts, test names and fixed reason codes.
+import {chromium} from 'playwright-core'
+import {execFileSync} from 'node:child_process'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {extname} from 'node:path'
+
+const baseline=process.argv.includes('--baseline')
+const git=(...args)=>execFileSync('git',args,{maxBuffer:8e6})
+const commit=git('rev-parse',baseline?'6b8db37':'HEAD').toString().trim()
+const site='https://stride.test/coach/'
+const runtime='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js'
+const load=file=>baseline?git('show',commit+':'+file):readFileSync(file)
+const home=load('index.html').toString()
+const assets=new Map(['index.html','ridge.svg','semantic-worker.js','vision-worker.js?v=day3',
+  ...Array.from(home.matchAll(/(?:src|href)="([\w.-]+(?:\?v=[\w.-]+)?)"/g),m=>m[1])].map(name=>[site+name,load(name.split('?')[0])]))
+const content={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.html':'text/html'}
+const driver=await chromium.launch({channel:'chrome'})
+const results={commit,browser:driver.version(),network:'intercepted',runs:[]}
+const output='browser-results/'+(baseline?'baseline':'privacy')+'.json'
+mkdirSync('browser-results',{recursive:true})
+const save=()=>writeFileSync(output,JSON.stringify(results,null,2)+'\n')
+const check=(ok,message)=>{if(!ok)throw new Error(message)}
+const marker='stride-fixture-9764'
+async function run(test,scenario,init){
+  const row={test,gets:0,blocked:0,unexpected:0,marked:0,errors:0,passed:false}
+  results.runs.push(row)
+  const context=await driver.newContext({serviceWorkers:'block',viewport:{width:390,height:844},isMobile:true,timezoneId:'Asia/Kolkata',reducedMotion:'reduce'})
+  context.setDefaultTimeout(4000)
+  const blocked=[]
+  let stage='startup'
+  const at=name=>{stage=name}
+  function observe(page){
+    page.on('pageerror',()=>row.errors++)
+    page.on('websocket',()=>row.unexpected++)
+    page.on('dialog',dialog=>dialog.dismiss())
+  }
+  context.on('page',observe)
+  await context.route('**/*',async route=>{
+    const r=route.request(),url=r.url()
+    const headers=r.headers()
+    if([url,r.postData(),JSON.stringify(headers)].some(x=>x?.includes(marker)))row.marked++
+    if(r.method()==='GET'&&!r.postData()){
+      if(assets.has(url)){
+        row.gets++
+        return route.fulfill({contentType:content[extname(new URL(url).pathname)],body:assets.get(url)})
+      }
+      if(url===runtime&&['goal AI','food AI','photo AI','photo cleanup'].includes(stage)){
+        blocked.push(stage)
+        row.blocked++
+        return route.abort('failed')
+      }
+    }
+    row.unexpected++
+    await route.abort('blockedbyclient')
+  })
+  try{
+    if(init)await context.addInitScript(init)
+    const page=await context.newPage()
+    await page.goto(site+'index.html')
+    await scenario(page,at,blocked,context)
+    check(!row.unexpected&&!row.marked&&!row.errors,'request or page error')
+    row.passed=true
+  }catch(error){
+    row.failedAt=stage
+    console.error(test,stage,error.name,error.message.split('\n')[0].slice(0,140))
+  }finally{
+    await context.close()
+    if(row.errors||row.marked||row.unexpected)row.passed=false
+    save()
+  }
+}
+
+const plan=async page=>{
+  await page.click('#add')
+  await page.fill('#create [name=name]','Train for a trek '+marker)
+  for(let i=0;i<2;i++)await page.click('#create [type=submit]')
+  await page.fill('#create [name=usual]','Breakfast - idli and dosa '+marker)
+  await page.click('#create [type=submit]')
+}
+const create=page=>page.click('#create [type=submit]')
+const nutrition=page=>page.click('[data-page=Nutrition]')
+const stored=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('stride-v2')))
+const photo=async page=>{
+  // Synthetic canvas, no personal image and no third-party fetch.
+  const data=await page.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1])
+  await page.setInputFiles('#choosePhoto',{name:marker+'.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')})
+}
+try{
+  await run('hosted-private-flow',async(page,at,blocked)=>{
+    at('private draft')
+    await plan(page)
+    check(await stored(page)===null,'draft was stored')
+    at('goal AI')
+    await page.click('#suggest')
+    await page.waitForFunction(()=>document.querySelector('#result')?.textContent.includes('unavailable'))
+    check(blocked.includes('goal AI'),'goal download not intercepted')
+    await create(page)
+    check((await stored(page))?.goals[0].areas[0]==='hiking','focus changed')
+    at('profile')
+    await nutrition(page)
+    await page.click('#targets')
+    for(const [name,value] of Object.entries({age:'31',height:'171',weight:'71'}))await page.fill('#targetForm [name='+name+']',value)
+    for(const [name,value] of Object.entries({sex:'male',activity:'1',aim:'maintain'}))await page.selectOption('#targetForm [name='+name+']',value)
+    await page.check('#targetForm [name=eligible]')
+    await page.click('#targetForm [type=submit]')
+    check((await stored(page)).nutrition.profile?.age===31,'profile missing')
+    at('food AI')
+    await page.fill('#ateText',marker)
+    await page.locator('[data-match-food]').first().click()
+    await page.waitForFunction(()=>document.querySelector('[data-match-food]')?.textContent.includes('unavailable'))
+    check(blocked.includes('food AI')&&await page.isDisabled('#quickLog [type=submit]'),'unknown meal allowed')
+    at('photo AI')
+    const before=JSON.stringify(await stored(page))
+    await photo(page)
+    await page.waitForFunction(()=>document.querySelector('#photoStatus')?.textContent.includes('could not load'))
+    check(blocked.includes('photo AI'),'photo download not intercepted')
+    await page.getByText('Clear photo',{exact:true}).click()
+    check(!await page.locator('#photoStatus img').count()&&before===JSON.stringify(await stored(page)),'photo changed diary')
+    at('manual fallback')
+    await page.fill('#ateText','2 idlis with sambar')
+    await page.click('#quickLog [type=submit]')
+    await page.reload()
+    const final=await stored(page)
+    check(final.nutrition.intake.length===1&&final.goals.length===1,'manual fallback lost')
+    check(!JSON.stringify(final).includes(marker+'.png'),'filename stored')
+  })
+  await run('blocked-storage',async(page,at)=>{
+    at('temporary plan')
+    await plan(page)
+    await create(page)
+    await nutrition(page)
+    check(await page.isVisible('#storageNotice')&&await page.isVisible('#quickLog'),'temporary mode missing')
+  },()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('blocked','SecurityError')}}))
+  await run('unreadable-storage',async(page,at)=>{
+    at('protected existing records')
+    await plan(page)
+    await create(page)
+    check(await page.isVisible('#storageNotice'),'warning missing')
+    check(await page.evaluate(()=>localStorage.getItem('stride-v2')==='{broken'),'unreadable record overwritten')
+  },()=>localStorage.setItem('stride-v2','{broken'))
+  await run('quota-retry',async(page,at)=>{
+    at('write fails')
+    await plan(page)
+    await create(page)
+    check(await stored(page)===null,'unexpected write')
+    check(await page.isVisible('#storageNotice'),'missing warning')
+    at('retry same edit')
+    await page.click('#retrySave')
+    check((await stored(page))?.goals.length===1,'lost or doubled edit')
+    await page.reload()
+    check(!await page.isVisible('#storageNotice'),'stale warning')
+  },()=>{
+    const put=Storage.prototype.setItem
+    Storage.prototype.setItem=function(key,value){
+      if(key!=='stride-v2')return put.call(this,key,value)
+      Storage.prototype.setItem=put
+      throw new DOMException('full','QuotaExceededError')
+    }
+  })
+  await run('erase-and-stale-tab',async(page,at,blocked,context)=>{
+    at('seed and reopen')
+    await plan(page)
+    await create(page)
+    await page.evaluate(()=>{
+      localStorage.setItem('stride-v1',JSON.stringify({active:0,goals:JSON.parse(localStorage.getItem('stride-v2')).goals}))
+      localStorage.setItem('stride-previous',localStorage.getItem('stride-v2'))
+      localStorage.setItem('other-app','preserve')
+    })
+    const other=await context.newPage()
+    await other.goto(site+'index.html')
+    at('erase cancelled')
+    await page.click('#privacy')
+    await page.click('#eraseData')
+    check((await stored(page)).goals.length===1,'cancel erased data')
+    at('confirmed erase')
+    page.removeAllListeners('dialog')
+    page.once('dialog',d=>d.accept())
+    await page.click('#eraseData')
+    await page.waitForSelector('.intro')
+    await other.waitForSelector('.intro')
+    check(await other.evaluate(()=>['stride-v1','stride-v2','stride-previous'].every(k=>localStorage.getItem(k)===null)&&localStorage.getItem('other-app')==='preserve'),'unexpected deletion or retained records')
+    await page.reload()
+    check(await stored(page)===null,'resurrected data')
+  })
+}finally{
+  await driver.close()
+  save()
+}
+const failures=results.runs.filter(r=>!r.passed)
+console.log(results.runs.length-failures.length,'of',results.runs.length,'privacy journeys passed')
+if(failures.length&&!baseline)process.exitCode=1

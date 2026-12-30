@@ -54,7 +54,7 @@ const Apparatus=(()=>{
     return {parts,a,b,g,hand,foot,hip,shoulder,feet,wrist,wallX,postX,seated,left,low,top,benchY,span}
   }
   function strokes(key,p,ctx){
-    const {a,g,hand,foot,hip,shoulder,feet,wrist,wallX,postX,seated,left,low,top,benchY,span}=ctx
+    const {a,g,hand,foot,hip,shoulder,feet,wrist,wallX,postX,seated,left,top,benchY,span}=ctx
     const hands=p.slice(5,7),ankles=p.slice(11,13),w=mid(p,5),f=mid(p,11),s=mid(p,1),b=mid(p,7),k=mid(p,9),el=mid(p,3)
     const held=p[hand],ankle=p[foot],under=[hip[0],benchY]
     const barX=Math.min(234-span,Math.max(span+6,w[0])),barY=w[1]
