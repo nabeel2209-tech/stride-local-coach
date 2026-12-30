@@ -32,6 +32,13 @@ const Motion=(()=>{
       const weight=Math.min(1,movement/18)*(Math.abs(Math.sin(delta/2))>.94 ? .25 : .85)
       result[joint]=mix(result[joint],polar(result[parent],length,radians),weight)
     }
+    // Interpolating two elbows independently can separate hands that are
+    // clasped or gripping a horizontal bar. Preserve the shared coordinates.
+    for(const axis of [0,1]){
+      if(a[5][axis]===a[6][axis]&&b[5][axis]===b[6][axis]){
+        result[5][axis]=result[6][axis]=(result[5][axis]+result[6][axis])/2
+      }
+    }
     return result
   }
   function poseAt(frames,phase){
@@ -58,16 +65,16 @@ const Motion=(()=>{
     const shoulder=mid(p,1),hip=mid(p,7)
     const head=polar(shoulder,Math.max(14,Math.min(24,dist(p[0],shoulder))),angle(shoulder,p[0]))
     return [[p[8],p[10],p[12]],[p[2],p[4],p[6]],[p[7],p[8]],[p[1],p[2]],
-      [shoulder,hip],[p[7],p[9],p[11]],[p[1],p[3],p[5]],[head]].map(line=>line.map(round))
+      [shoulder,hip],[p[7],p[9],p[11]],[p[1],p[3],p[5]],[shoulder,head],[head]].map(line=>line.map(round))
   }
   function body(p,solid,feet){
-    const widths=[7,6,7,7,11,7,6]
+    const widths=[7,6,7,7,11,7,6,5]
     return '<g class="'+(solid?'solid':'ghost')+'" opacity="'+(solid?1:.23)+'" stroke-linecap="round" stroke-linejoin="round">'+
       paths(p).map((pts,i)=>{
-        if(i===7)return '<circle cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="9.3" fill="#18191c"/>'
+        if(i===8)return '<circle cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="9.3" fill="#18191c"/>'
         const stroke=i<2?'#404247':'#18191c'
         const line=(width,color)=>'<polyline data-bone="'+i+'" points="'+pts.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"/>'
-        return (i>=5?line(widths[i]+2.5,'#f2f3f4'):'')+line(widths[i],stroke)
+        return (i===5||i===6?line(widths[i]+2.5,'#f2f3f4'):'')+line(widths[i],stroke)
       }).join('')+(feet?'<path d="M'+p[11]+' h10" stroke="#18191c" stroke-width="7"/>':'')+'</g>'
   }
   function arrow(start,end){
@@ -91,16 +98,16 @@ const Motion=(()=>{
   }
   function diagram(name,input,photographed=false,variant='',machineId,setup={}){
     const scene=machines.get(machineId)
-    const frames=scene?.poses||setup.poses||fit(input,photographed)
+    const parts=setup.parts||[]
+    const frames=scene?.poses||apparatus.align(parts,setup.poses||fit(input,photographed))
     const feet=!setup.poses&&variant==='squat'
-    const finish=scene?.finish??(variant==='gait' ? .25 : .5)
+    const finish=scene?.finish??setup.finish??(variant==='gait' ? .25 : .5)
     const start=frames[0],end=poseAt(frames,finish)
     const trace=setup.trace|| (scene?scene.trace:feet?'M82 67 Q69 82 76 98 M69 93 L76 98 L79 89':
       variant==='overhead'?'M77 56 Q72 34 85 20 M78 22 L85 20 L86 28':'')
     const pointer=trace?'<path d="'+trace+'" fill="none" stroke="#dc371f" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>':arrow(start,end)
     const moving=!!pointer
     const ground=scene||setup.poses?145:Math.max(...frames.flat().map(pt=>pt[1]))+5
-    const parts=setup.parts||[]
     const gear=apparatus.context(parts,frames,ground)
     const equipment=setup.items?.join(' · ')||scene?.label
     const alt=(name+(equipment?' · '+equipment:'')+' · '+(moving?'movement from faded start to solid finish':'position reference')).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
@@ -119,8 +126,8 @@ const Motion=(()=>{
     const group=svg.querySelector('.solid')
     for(const line of group.querySelectorAll('polyline'))line.setAttribute('points',bones[line.dataset.bone].join(' '))
     const head=group.querySelector('circle')
-    head.setAttribute('cx',bones[7][0][0])
-    head.setAttribute('cy',bones[7][0][1])
+    head.setAttribute('cx',bones[8][0][0])
+    head.setAttribute('cy',bones[8][0][1])
   }
   const duration=2600
   const active=new Map()
@@ -133,8 +140,9 @@ const Motion=(()=>{
         active.delete(svg)
         continue
       }
-      state.start??=now
-      paint(svg,poseAt(state.frames,((now-state.start)%duration)/duration))
+      state.start??=now-state.phase*duration
+      state.phase=((now-state.start)%duration)/duration
+      paint(svg,poseAt(state.frames,state.phase))
     }
     if(active.size)request=requestAnimationFrame(animate)
   }
@@ -150,7 +158,7 @@ const Motion=(()=>{
       state.start=null
       const start=state.still==='start'
       svg.querySelector('.ghost')?.setAttribute('opacity',start?'0':'.23')
-      paint(svg,poseAt(state.frames,start?0:Number(svg.dataset.finish)))
+      if(state.still!=='paused')paint(svg,poseAt(state.frames,start?0:Number(svg.dataset.finish)))
     }
     for(const control of state.stills)control.setAttribute('aria-pressed',String(!state.play&&state.still===control.dataset.pose))
     if(state.button){
@@ -173,11 +181,16 @@ const Motion=(()=>{
       const frames=JSON.parse(svg.dataset.frames)
       const stills=svg.closest('.guide')?.querySelectorAll('[data-pose]')||[]
       const state={frames,paintMachine:machines.bind(svg),paintEquipment:apparatus.bind(svg,frames),
-        play:!!observer&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,visible:!observer,button,stills,still:'finish'}
+        play:!!observer&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,visible:!observer,button,stills,phase:0,still:'finish'}
       controls.set(svg,state)
       if(button){
         button.hidden=false
-        button.onclick=()=>{state.play=!state.play;state.still='finish';sync(svg)}
+        button.onclick=()=>{
+          state.play=!state.play
+          if(!state.play)state.still='paused'
+          else if(state.still!=='paused')state.phase=0
+          sync(svg)
+        }
       }
       for(const control of stills)control.onclick=()=>{
         state.play=false

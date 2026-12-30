@@ -158,6 +158,21 @@ async function run(dir,width,height,version){
       assert.equal(await end.getAttribute('aria-pressed'),'true')
       assert.equal(await solid.innerHTML(),finish)
       assert.equal(await card.locator('.motionToggle').innerText(),'Play')
+      if(part==='grip'){
+        // Confirm the enlarged cross-section and figure move together and
+        // freeze in place on pause, including with reduced motion enabled.
+        const grip=card.locator('[data-part=grip]')
+        const toggleGuide=card.locator('.motionToggle')
+        const closed=await grip.innerHTML()
+        await toggleGuide.click()
+        await page.waitForFunction(html=>document.querySelector('#results [data-part=grip]').innerHTML!==html,closed)
+        await toggleGuide.click()
+        const frozen=await grip.innerHTML()
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+        assert.equal(await grip.innerHTML(),frozen)
+        await end.click()
+        assert.equal(await grip.innerHTML(),closed)
+      }
       await check('guide-'+part)
       if(width===390||width===1366)await card.screenshot({path:join(out,id+'-'+part+'.png')})
     }

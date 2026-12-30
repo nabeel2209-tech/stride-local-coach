@@ -4,14 +4,16 @@ const Equipment=(()=>{
   const demos=typeof module==='undefined'?Demonstrations:require('./demonstrations')
   const machines=typeof module==='undefined'?Machines:require('./machines')
   const labels={
-    step:'Step',backPanel:'Wall',mat:'Exercise mat',chair:'Chair',squatChair:'Chair',edgeChair:'Chair',support:'Sturdy support',holdChair:'Chair',wall:'Wall',wallBack:'Wall',
+    kneelBench:'Bench',rollBar:'Barbell',upperRoll:'Foam roller',declinePad:'Decline bench',longBench:'Bench',toeStrap:'Stretch strap',
+    jumpBox:'Plyo box',rearPost:'Band anchor',frontPost:'Band anchor',toeBand:'Resistance band',step:'Step',backPanel:'Wall',mat:'Exercise mat',chair:'Chair',squatChair:'Chair',edgeChair:'Chair',support:'Sturdy support',holdChair:'Chair',wall:'Wall',wallBack:'Wall',
     bench:'Bench',incline:'Incline bench',decline:'Decline bench',preacher:'Preacher bench',pressBench:'Bench',fingerBench:'Bench',rowBench:'Bench',flatBench:'Bench',
     heelBench:'Bench',handBench:'Bench',benches:'Two benches',box:'Plyo box',boxes:'Two boxes',block:'Step',blocks:'Blocks',rack:'Rack',board:'Press board',
+    oneBar:'Barbell',thrustBench:'Bench',hipBar:'Barbell with pad',groundPlate:'Weight plate',highBell:'Kettlebell',floorBell:'Kettlebell',
     bar:'Barbell',shortBar:'Barbell',ez:'EZ curl bar',pairEZ:'Two EZ bars',axle:'Axle bar',hex:'Trap bar',landmine:'Landmine bar',log:'Log bar',pivot:'Pivot arm',
     db:'Dumbbell',singleDB:'Dumbbell',dbs:'Dumbbells',footDB:'Dumbbell',calfDB:'Dumbbell',bell:'Kettlebell',bells:'Kettlebells',swing:'Kettlebell',goblet:'Kettlebell',horns:'Kettlebell',
     plate:'Weight plate',plates:'Weight plates',lapPlate:'Weight plate',headPlate:'Weight plate',belt:'Weighted belt',harness:'Head harness',chains:'Chains',chainHandles:'Chain handles',
     pullBar:'Pull-up bar',fixedBar:'Fixed bar',parallel:'Parallel bars',vGrip:'V-bar',rings:'Gym rings',straps:'Suspension straps',footStraps:'Suspension straps',ankleStrap:'Stretch strap',
-    pullBand:'Resistance band',footBand:'Resistance band',highBand:'Resistance band',lowBand:'Resistance band',postBand:'Resistance band',ankleBand:'Resistance band',kneeBand:'Resistance band',loopBand:'Resistance band',
+    pullBand:'Resistance band',footBand:'Resistance band',highBand:'Resistance band',lowBand:'Resistance band',postBand:'Resistance band',ankleBand:'Resistance band',kneeBand:'Resistance band',loopBand:'Two resistance bands',
     hipBand:'Resistance band',neckBand:'Resistance band',postNeckBand:'Resistance band',barBands:'Resistance bands',reverseBands:'Resistance bands',post:'Band anchor',pegs:'Band anchors',
     ball:'Exercise ball',legBall:'Exercise ball',armBall:'Exercise ball',hugBall:'Exercise ball',bigBall:'Exercise ball',medBall:'Medicine ball',oneBall:'Medicine ball',
     foam:'Foam roller',legRoll:'Foam roller',armRoll:'Foam roller',backRoll:'Foam roller',handRoll:'Massage roller',neckRoll:'Massage roller',footRoll:'Foot roller',
@@ -53,6 +55,9 @@ const Equipment=(()=>{
   assign('pullBar','Hanging_Leg_Raise Hanging_Pike Gorilla_Chin_Crunch Wind_Sprints Scapular_Pull-Up Gironda_Sternum_Chins Mixed_Grip_Chin One_Arm_Chin-Up One_Handed_Hang Rocky_Pull-Ups_Pulldowns Side_To_Side_Chins V-Bar_Pullup')
   assign('vGrip','V-Bar_Pullup')
   assign('parallel','Dips_-_Triceps_Version')
+  assign('groundPlate','Squat_with_Plate_Movers')
+  assign('oneBar','One-Arm_Side_Deadlift One_Arm_Floor_Press')
+  assign('partner','One_Arm_Floor_Press')
   assign('towel','Standing_Towel_Triceps_Extension One_Arm_Chin-Up')
   assign('belt','Weighted_Pull_Ups')
   assign('kneeBand','Band_Assisted_Pull-Up')
@@ -147,13 +152,15 @@ const Equipment=(()=>{
       else parts.push('dbs')
     }
     if(kind==='kettlebells'){
-      if(/^(Double_|Two-Arm_|Alternating_|Front_Squats|Advanced_|Plyo_|Kettlebell_(Seesaw|Thruster))/.test(id))parts.push('bells')
+      if(/Windmill$|^One-Arm_Overhead_Kettlebell_Squats/.test(id)&&!id.startsWith('Double'))parts.push('highBell')
+      else if(id==='Plyo_Kettlebell_Pushups')parts.push('floorBell','mat')
+      else if(/^(Double_|Two-Arm_|Alternating_|Front_Squats|Kettlebell_(Seesaw|Thruster))/.test(id))parts.push('bells')
       else if(/Halo/.test(id))parts.push('horns')
       else if(/Pistol|Pirate|Sumo|Triceps_Extension/.test(id))parts.push('goblet')
       else parts.push('bell')
     }
     if(['barbell','e-z curl bar'].includes(kind)){
-      if(!['Weighted_Sissy_Squat','Car_Drivers','Incline_Bench_Pull'].includes(id))parts.push(/Landmine|Linear_Jammer|Long_Bar_Row/.test(id)?'landmine':id==='Bodyweight_Flyes'?'pairEZ':kind==='e-z curl bar'?'ez':'bar')
+      if(!parts.includes('oneBar')&&!['Weighted_Sissy_Squat','Car_Drivers','Incline_Bench_Pull'].includes(id))parts.push(/Landmine|Linear_Jammer|Long_Bar_Row/.test(id)?'landmine':id==='Bodyweight_Flyes'?'pairEZ':kind==='e-z curl bar'?'ez':'bar')
       if(/\brack\b/i.test(text)||/Reverse_Band/.test(id))parts.push('rack')
       if(/Box_Squat/.test(id))parts.push('box')
       if(/Band/.test(id))parts.push(id.startsWith('Reverse')?'reverseBands':'barBands')
@@ -190,7 +197,7 @@ const Equipment=(()=>{
     const machineId=e?.id||(/rowing endurance/i.test(name)?'Rowing_Stationary':/warm.up/i.test(name)&&/pedal/i.test(detail)?'Bicycling_Stationary':null)
     const machine=machines.get(machineId)
     const demo=demos.get(name,e)
-    const keys=demo?[...demo.parts,...accessories.get(e?.id)||[]]:e?catalogParts(e):otherParts(name)
+    const keys=demo?demo.parts:e?catalogParts(e):otherParts(name)
     const parts=[...new Set(keys)]
     const equipment=parts.map(k=>labels[k]).filter(Boolean)
     if(machine){
@@ -200,7 +207,7 @@ const Equipment=(()=>{
       if(e?.id==='London_Bridges')equipment.push('Climbing rope')
       if(/Bench|Cable_(?:Incline|Lying_Triceps|Seated|Wrist)|Cable_Flye|Kneeling_Cable_Triceps|Low_Cable_Triceps_Extension|Lying_Close-Grip_Bar_Curl|Low-Pulley_Wrist_Curl/.test(e?.id||''))equipment.push('Bench')
     }
-    return {...demo,machineId,parts,items:[...new Set(equipment)]}
+    return {...demo,machineId,machine:!!machine,parts,items:[...new Set(equipment)]}
   }
   return {resolve,labels}
 })()

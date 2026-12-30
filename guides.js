@@ -126,11 +126,11 @@ const Guides=(()=>{
     const setup=equipmentFor(name,exercise,detail)
     const steps=exercise?.instructions?.length?exercise.instructions:[(!exercise&&setup.cue)||extra[exercise?.id]||(/warm.up|cool.down/i.test(name)&&detail)||matched?.[2]||detail||'Use the written session instructions and ask a coach to demonstrate unfamiliar movements.']
     poses=poses||matched?.[1]||[stand]
-    const {machineId}=setup
-    const {svg,moving,equipment}=motion.diagram(name,poses,photographed,poses===sideSquat?'squat':poses===gait?'gait':poses.at(-1)===overhead?'overhead':'',machineId,setup)
+    const variant=poses===sideSquat?'squat':poses===gait?'gait':poses.at(-1)===overhead?'overhead':''
+    const {svg,moving,equipment}=motion.diagram(name,poses,photographed,variant,setup.machineId,setup)
     const key=moving?'Faded start · Red arrow shows direction':'Single position'
     const buttons=moving?'<div class="poseControls" role="group" aria-label="Movement controls"><button type="button" data-pose="start">Start</button><button type="button" data-pose="finish">Finish</button><button class="motionToggle" type="button" hidden>Play</button></div>':''
-    const source=setup.poses||svg.includes('data-machine=')?'Illustration':exact?'Estimated from photos':'Simplified guide'
+    const source=setup.poses||setup.machine?'Illustration':exact?'Pose estimated from photos':'Simplified guide'
     const caption='<figcaption><span>'+key+'<br>'+source+'</span>'+buttons+'</figcaption>'
     const tools='<div class="guideKit"><b>Equipment</b> '+escape(equipment||'None')+'</div>'
     const cue=setup.cue&&exercise?'<p class="guideCue">'+escape(setup.cue)+'</p>':''

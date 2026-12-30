@@ -26,6 +26,15 @@ const Apparatus=(()=>{
   const chair=(x,y,g)=>[...seat([x-28,y],[x+28,y],g),...[-20,20].map(dx=>line(steel,4,[x+dx,y],[x+dx,y-37])),...cushion([x-21,y-38],[x+21,y-38]),h([x,y-29],20,pad,6)]
   const box=(x,y,g,r=21)=>[line(steel,4,[x-r,y],[x-r,g-2],[x+r,g-2],[x+r,y]),line('#a9b9c3',3,[x-r,g-2],[x+r,y]),h([x,y],r+2,pad,5)]
   const cone=(x,g)=>[line('#d28318',4,[x-6,g-3],[x,g-20],[x+6,g-3],[x-6,g-3]),h([x,g-9],2,gold,5),h([x,g-2],10,dark,3)]
+  // Estimated wrists can project to different heights even on the same
+  // rigid bar. Project these grips together before interpolation.
+  function align(parts,frames){
+    if(!parts.some(key=>['bar','ez','axle','log','hex'].includes(key)))return frames
+    return frames.map(p=>{
+      const y=mid(p,5)[1]
+      return p.map((q,i)=>i===5||i===6?[q[0],y]:q)
+    })
+  }
   function context(parts,frames,g){
     const a=frames[0],b=frames.at(-1)
     const travel=i=>dist(a[i],b[i])
@@ -33,7 +42,7 @@ const Apparatus=(()=>{
     const foot=travel(12)>travel(11)?12:11
     const far=([x],[y])=>Math.abs(x-120)>Math.abs(y-120)?x:y
     const wallX=far(a[5],a[6])
-    const postX=mid(a,5)[0]<120?25:215
+    const postX=parts.includes('frontPost')?215:parts.includes('rearPost')||mid(a,5)[0]<120?25:215
     const hip=mid(a,7),shoulder=mid(a,1),feet=mid(a,11),wrist=mid(a,5)
     const seated=Math.abs(hip[1]-shoulder[1])>Math.abs(hip[0]-shoulder[0])
     const left=shoulder[0]<hip[0]?-1:1
@@ -62,6 +71,12 @@ const Apparatus=(()=>{
       case 'chair':return chair(hip[0],Math.min(hip[1]+7,g-18),g)
       case 'edgeChair':return [...seat([90,108],[142,108],g),line(steel,5,[94,108],[90,50]),...cushion([90,51],[91,76]),...hands.flatMap(grip)]
       case 'squatChair':return [...seat([53,112],[106,112],g),line(steel,5,[57,111],[51,62]),...cushion([51,61],[53,83])]
+      case 'kneelBench':return seat([33,102],[90,102],g)
+      case 'longBench':return seat([46,101],[197,101],g)
+      case 'declinePad':return [...seat([42,114],[164,78],g),v([178,91],18,steel,4),h([177,106],10,pad,6)]
+      case 'rollBar':return [...disk([w[0],130],15),h(w,21,steel,4),...hands.flatMap(grip)]
+      case 'upperRoll':return [h([77,134],14,pad,20),...disk([91,134],10)]
+      case 'toeStrap':return [line(band,3,p[5],[180,126],p[11],p[6]),line(ink,5,p[11],[180,126])]
       case 'fingerBench':return seat([49,102],[93,102],g)
       case 'pressBench':return [...seat([92,117],[148,117],g),v([120,94],10,pad,34)]
       case 'flatBench':return seat([42,106],[134,106],g)
@@ -112,6 +127,8 @@ const Apparatus=(()=>{
       case 'footDB':return db(add(feet,0,6))
       case 'calfDB':return db(add(k,0,-7))
       case 'bell':return bell(held)
+      case 'highBell':return bell(p[a[5][1]<a[6][1]?5:6])
+      case 'floorBell':return bell([wrist[0],g-19])
       case 'bells':return hands.flatMap(q=>bell(q))
       case 'swing':{
         const angle=(p[5][0]-94)/56*1.57
@@ -119,6 +136,13 @@ const Apparatus=(()=>{
       }
       case 'horns':return bell(w,0,-1)
       case 'goblet':return [...bell(w),...hands.flatMap(grip)]
+      case 'oneBar':return [h(held,39,steel,4),...[-33,33].map(x=>v(add(held,x,0),13,edge,7)),...grip(held)]
+      case 'hipBar':{
+        const q=add(b,0,-6)
+        return [h(q,27,steel,5),h(q,15,pad,10),...disk(q,13)]
+      }
+      case 'thrustBench':return seat([40,105],[90,105],g)
+      case 'groundPlate':return [h(add(ankle,0,5),15,edge,5)]
       case 'shortBar':case 'bar':case 'ez':case 'axle':case 'log':case 'hex':{
         const midBar=[barX,barY]
         const shape=key==='ez'?[-26,-16,-8,8,16,26].map((x,i)=>add(midBar,x,[0,5,0,0,5,0][i])):[midBar]
@@ -139,15 +163,16 @@ const Apparatus=(()=>{
       case 'rack':return [...rest(38,15,g),...rest(202,15,g),h([120,14],82,steel,4),...[38,202].map(x=>h([x,55],6,edge,4))]
       case 'board':return [h(add(s,0,-10),15,'#bb803c',8)]
       case 'chains':case 'chainHandles':return (key==='chains'?ends:hands).flatMap(q=>[line(steel,3,q,[q[0],g]),...Array.from({length:8},(_,i)=>dot([q[0],q[1]+i*(g-q[1])/8],2.7,dark))])
-      case 'pullBar':case 'fixedBar':return [...[45,195].map(x=>v([x,wrist[1]-7],7,steel,4)),h([120,wrist[1]],83,edge,5),...a.slice(5,7).flatMap(grip)]
+      case 'pullBar':case 'fixedBar':return [...[45,195].flatMap(x=>key==='fixedBar'?rest(x,wrist[1],g):[v([x,Math.max(6,wrist[1]-7)],6,steel,4)]),h([120,wrist[1]],83,edge,5),...a.slice(5,7).flatMap(grip)]
       case 'parallel':return a.slice(5,7).flatMap(q=>[...rest(q[0],q[1],g),h(q,12,pad,5)])
       case 'vGrip':return [line(steel,4,p[5],add(w,0,-12),p[6])]
       case 'rings':case 'straps':case 'footStraps':return (key==='footStraps'?ankles:hands).flatMap(q=>[line(steel,3,[120,6],q),dot(q,8,pad),dot(q,5,white),...grip(q)])
-      case 'post':return [...rest(postX,23,g),...rest(postX+side*6,g-10,g)]
+      case 'rearPost':case 'frontPost':case 'post':return [...rest(postX,23,g),...rest(postX+side*6,g-10,g)]
       case 'pegs':return [...rest(42,g-16,g),...rest(198,g-16,g)]
       case 'pullBand':return [line(band,4,...hands),...hands.flatMap(grip)]
+      case 'toeBand':return [line(band,3,p[5],add(a[11],10,1),add(a[12],10,1),p[6]),...hands.flatMap(grip)]
       case 'footBand':return [line(band,3,p[5],p[11],p[12],p[6]),...hands.flatMap(grip)]
-      case 'loopBand':return [line(band,6,...ankles),line('#edb0dd',2,...ankles)]
+      case 'loopBand':return [ankles,p.slice(9,11)].flatMap(points=>[line(band,6,...points),line('#edb0dd',2,...points)])
       case 'kneeBand':return [line(band,3,[116,24],p[9],[124,24]),...grip(p[9])]
       case 'neckBand':return [line(band,3,p[11],p[1],p[2],p[12])]
       case 'postNeckBand':return [line(band,3,[postX,g-10],s)]
@@ -165,8 +190,9 @@ const Apparatus=(()=>{
       case 'medBall':case 'oneBall':return ball(key==='medBall'?w:held,11)
       case 'basketball':return ball(add(held,0,10),10)
       case 'football':return ball(add(ankle,12,-5),9)
-      case 'foam':case 'armRoll':case 'legRoll':case 'backRoll':case 'footRoll':case 'handRoll':case 'neckRoll':{
-        const q={foam:between(b,k),armRoll:between(s,el),legRoll:between(k,f),backRoll:between(s,b),footRoll:ankle,handRoll:w,neckRoll:between(s,p[0])}[key]
+      case 'footRoll':return [h([153,136],15,pad,16),...disk([168,136],8),line(ink,5,p[11],[154,126],[172,126])]
+      case 'foam':case 'armRoll':case 'legRoll':case 'backRoll':case 'handRoll':case 'neckRoll':{
+        const q={foam:between(b,k),armRoll:between(s,el),legRoll:between(k,f),backRoll:between(s,b),handRoll:w,neckRoll:between(s,p[0])}[key]
         const c=add(q,0,/hand|neck/.test(key)?0:10)
         return [h(c,12,pad,15),...disk(add(c,12,0),7.5)]
       }
@@ -176,10 +202,14 @@ const Apparatus=(()=>{
       case 'rope':return [v([w[0],75],69,'#c18c42',5),...hands.flatMap(grip)]
       case 'jumpRope':return [curve(pad,3,p[5],add(w,0,2*(g-w[1])),p[6]),...hands.flatMap(grip)]
       case 'ropes':return hands.map(q=>curve(pad,5,q,add(q,42,-28),[216,g-4]))
-      case 'towel':return [line('#4d83b7',8,p[5],add(w,0,6),p[6]),...hands.flatMap(grip)]
+      case 'towel':{
+        const end=ctx.parts.includes('partner')?[64,80]:ctx.parts.includes('pullBar')?[wrist[0],wrist[1]]:add(w,0,6)
+        return [line('#4d83b7',7,p[5],end,p[6]),...hands.flatMap(grip)]
+      }
       case 'heelTowel':return [h(add(ankle,0,5),15,'#4d83b7',5)]
       case 'wrist':return [h(w,21,pad,6),line(steel,2,w,add(w,0,37)),...disk(add(w,0,37),8)]
       case 'balance':return [dot(add(f,0,12),8,dark),h(add(f,0,4),31,pad,6)]
+      case 'jumpBox':return box(160,120,g,32)
       case 'box':return box(top[0],Math.min(g-16,top[1]+5),g)
       case 'boxes':return [...box(56,g-22,g),...box(184,g-32,g)]
       case 'block':return box(top[0],top[1]+5,g+11)
@@ -212,7 +242,7 @@ const Apparatus=(()=>{
       default:throw new Error('Unknown equipment part '+key)
     }
   }
-  const foreground=new Set('spreadHands toeUp toes toeCircle feet sideFeet clasp palms grip dbs db singleDB calfDB bell bells swing goblet horns bar shortBar ez axle hex log pairEZ plate plates lapPlate headPlate grip belt harness pullBand footBand loopBand kneeBand neckBand postNeckBand ankleBand ankleStrap hipBand highBand lowBand postBand barBands reverseBands medBall oneBall basketball football wheel stick ropes towel wrist float kickboard skates bottles pack hammer'.split(' '))
+  const foreground=new Set('spreadHands toeUp toes toeCircle feet sideFeet clasp palms grip rollBar toeStrap oneBar hipBar highBell dbs db singleDB calfDB bell bells swing goblet horns bar shortBar ez axle hex log pairEZ plate plates lapPlate headPlate belt harness pullBand footBand toeBand loopBand kneeBand neckBand postNeckBand ankleBand ankleStrap hipBand highBand lowBand postBand barBands reverseBands medBall oneBall basketball football wheel stick ropes towel wrist float kickboard skates bottles pack hammer'.split(' '))
   function markup(ctx,p,front){
     return ctx.parts.filter(key=>foreground.has(key)===front).map(key=>
       '<g data-part="'+key+'" stroke-linecap="round" stroke-linejoin="round" fill="none">'+strokes(key,p,ctx).map(([d,c,width])=>
@@ -251,6 +281,6 @@ const Apparatus=(()=>{
     }
     return [box[0],box[1],box[2]-box[0],box[3]-box[1]].join(' ')
   }
-  return {context,markup,bind,strokes,bounds}
+  return {align,context,markup,bind,strokes,bounds}
 })()
 if(typeof module!=='undefined')module.exports=Apparatus
