@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stride · Personal trainer</title>
-<link rel="stylesheet" href="style.css?v=day3">
+<link rel="stylesheet" href="style.css?v=day4">
 </head>
 <body>
 <header><div class="wrap bar">
   <strong class="logo"><i></i>stride</strong>
-  <nav id="tabs"></nav>
-  <div class="goalActions"><button id="manage">Goals</button><button class="dark" id="add">＋ New goal</button></div>
+  <nav id="tabs" aria-label="Main"></nav>
+  <div class="goalActions"><button id="manage">Goals</button><button class="dark" id="add">+ New goal</button></div>
 </div></header>
 <main class="wrap">
-  <div class="top"><div><small id="context"></small><h1 id="title"></h1></div><select id="goals" aria-label="Switch goal"></select></div>
+  <div class="top"><div><small id="context"></small><h1 tabindex="-1" id="title"></h1></div><select id="goals" aria-label="Switch goal"></select></div>
   <div id="view"></div>
   <footer>Stride · Personal training prototype <span>Stored on this device</span></footer>
 </main>
-<dialog id="modal"></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <script src="knowledge.js"></script>
 <script src="catalog.js"></script>
 <script src="training.js?v=day1"></script>
@@ -37,6 +37,8 @@
 <script src="guides.js?v=machines1"></script>
 <script src="routine.js?v=day3"></script>
 <script src="photo.js?v=day3"></script>
-<script src="app.js?v=day3"></script>
+<script src="progress.js?v=day4"></script>
+<script src="dashboard.js?v=day4"></script>
+<script src="app.js?v=day4"></script>
 </body>
 </html>

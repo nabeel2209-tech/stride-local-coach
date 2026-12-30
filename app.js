@@ -8,6 +8,7 @@ let state=saved||SharedCoach.migrate(legacy||{goals:[demo],active:0})
 if(!state.developer&&GoalManager.count(state)>3)GoalManager.mode(state,false)
 let page='Today'
 let week=0
+let progressDays=7
 let calendar
 let undoFood=null
 const current=()=>state.goals[state.active]
@@ -71,54 +72,11 @@ function importDiary(restart=false){
 }
 function openModal(title,html){
   Motion.release($('modal'))
-  $('modal').classList.remove('routine')
-  $('modal').innerHTML='<div class="heading"><h2>'+title+'</h2><button aria-label="Close" id="close">✕</button></div>'+html
+  $('modal').classList.remove('routine','setup')
+  $('modal').innerHTML='<div class="heading"><h2 id="modalTitle">'+title+'</h2><button aria-label="Close" id="close">✕</button></div>'+html
   $('close').onclick=()=>$('modal').close()
   $('modal').showModal()
   $('modal').scrollTop=0
-}
-function art(){
-  const c=$('art')
-  if(!c)return
-  const ctx=c.getContext('2d')
-  const w=c.width=1300,h=c.height=600
-  const sky=ctx.createLinearGradient(0,0,0,h)
-  sky.addColorStop(0,'#ed9863')
-  sky.addColorStop(.57,'#ffe2a0')
-  ctx.fillStyle=sky
-  ctx.fillRect(0,0,w,h)
-  ctx.fillStyle='#fff2b7'
-  ctx.beginPath()
-  ctx.arc(1000,205,108,0,Math.PI*2)
-  ctx.fill()
-  let seed=17
-  const random=()=> (seed=seed*16807%2147483647)/2147483647
-  ;['#d77c54','#ac5845','#6c5141','#355547','#152f28'].forEach((color,i)=>{
-    ctx.fillStyle=color
-    ctx.beginPath()
-    ctx.moveTo(0,h)
-    let jitter=0
-    for(let x=0;x<=w;x+=2){
-      jitter=.94*jitter+(random()-.5)*11
-      const y=220+i*72+Math.sin(x/113+i*2)*58+Math.sin(x/41+i*4)*12+jitter
-      ctx.lineTo(x,y)
-      if(i>2 && random()<.43){
-        const size=random()*55
-        ctx.lineTo(x+5,y-size)
-        ctx.lineTo(x+10,y+5)
-      }
-    }
-    ctx.lineTo(w,h)
-    ctx.fill()
-  })
-  const shade=ctx.createLinearGradient(0,0,w,0)
-  shade.addColorStop(0,'#102d24')
-  shade.addColorStop(.42,'#102d24ce')
-  shade.addColorStop(.8,'#102d2400')
-  ctx.fillStyle=shade
-  ctx.fillRect(0,0,w,h)
-  ctx.fillStyle='#fff9d61a'
-  for(let i=0;i<50000;i++)ctx.fillRect(random()*w,random()*h,1.5,1.5)
 }
 function row(tag,title,detail,action='',done=false){
   return '<div class="row"><b class="'+(done?'done':'')+'">'+escapeText(tag)+'</b><div><h3>'+escapeText(title)+'</h3><p>'+escapeText(detail)+'</p></div>'+action+'</div>'
@@ -379,17 +337,19 @@ function showHabits(form){
 }
 function foodLink(food){return food.source||'https://fdc.nal.usda.gov/food-details/'+food.fdc+'/nutrients'}
 
-function foodSettings(goal){
+function foodSettings(goal,setup=false){
   const style=goal.styleChoice||(goal.india?'indian':'auto')
   return `<h3>Indian food for all goals</h3>
   ${Object.keys(goal.mealChoices||{}).length?'<p class="note">Changing your regular diet text or cuisine refreshes saved menus across all goals. Logged food stays unchanged.</p>':''}
-  <label>Regular diet · one labelled meal per line<textarea name="usual" rows="7" maxlength="1500" placeholder="Breakfast - idli or poha&#10;Lunch - rice and dal daily with vegetables&#10;Snack - apple and almonds&#10;Pre-workout - banana&#10;Post-workout - milk and dates&#10;Dinner - roti with paneer">${escapeText(goal.usual||'')}</textarea></label>
+  <label>Regular diet · one labelled meal per line<textarea name="usual" rows="${setup?4:7}" maxlength="1500" placeholder="Breakfast - idli or poha&#10;Lunch - rice and dal daily with vegetables&#10;Snack - apple and almonds&#10;Pre-workout - banana&#10;Post-workout - milk and dates&#10;Dinner - roti with paneer">${escapeText(goal.usual||'')}</textarea></label>
   <p>Use “or” for alternatives. Mark staples “daily” and occasional choices “rarely”. Workout meals appear on scheduled or logged training days.</p>
+  <div class="pair">  <label>Meal preference<select name="diet">${['mixed','vegetarian','vegan'].map(d=>'<option '+(goal.diet===d?'selected':'')+'>'+d+'</option>').join('')}</select></label>
   <label>Preferred cuisine<select name="styleChoice">${Object.entries(cuisineLabels).map(([key,text])=>'<option value="'+key+'" '+(style===key?'selected':'')+'>'+text+'</option>').join('')}</select></label>
+  </div>
   <label class="check"><input type="checkbox" name="learnDiet" ${goal.learnDiet===false?'':'checked'}> Learn from the last 60 shared food entries</label>
   <div class="usualPreview" aria-live="polite"></div>
   <button type="button" class="addUsual dark" hidden>Add missing usual ingredients to my shopping list</button>
-  <label>Meal preference<select name="diet">${['mixed','vegetarian','vegan'].map(d=>'<option '+(goal.diet===d?'selected':'')+'>'+d+'</option>').join('')}</select></label>
+  ${setup?'<details><summary>Portions, shopping list & exclusions</summary>':''}
   <div class="pair"><label>Serving size<select name="portion">${[0.9,1,1.15,1.3].map(p=>'<option value="'+p+'" '+((goal.portion||1)===p?'selected':'')+'>'+Math.round(p*100)+'%</option>').join('')}</select></label>
   ${goal.profile?'<p>Weight and nutrition goal are in Edit profile.</p>':`  <label>Weight in kg · optional<input type="number" name="weight" min="30" max="300" step="0.1" value="${goal.weight||''}"></label>
   <label class="check"><input type="checkbox" name="adult" ${goal.adult?'checked':''}> Show muscle protein reference for healthy exercising adults</label>
@@ -398,8 +358,7 @@ function foodSettings(goal){
   <p>Select cooked white rice for meals. For idli and dosa, select dry white rice and urad dal. For upma, select rava. Diet and exclusions still apply. Estimates use USDA records and labels for paneer and poha.</p>
   <label class="check"><input type="checkbox" name="onlyAvailable" ${goal.onlyAvailable?'checked':''}> Use only foods I select below</label>
   <p>Search by local name, English name or USDA ID. Foods to avoid stay excluded, including common variants. Check labels for allergens.</p>
-  `+['prefer','exclude'].map(field=>'<details><summary>'+(field==='exclude'?'Foods to avoid · exclude':'Foods I can buy · prefer')+'</summary><input aria-label="'+(field==='exclude'?'Search foods to avoid':'Search foods I can buy')+'" type="search" data-food-filter="'+field+'" placeholder="Try rajma, dahi or roti"><div class="choices">'+foodChoices(field,goal[field]||[])+'</div></details>').join('')
-
+  `+['prefer','exclude'].map(field=>'<details><summary>'+(field==='exclude'?'Foods to avoid · exclude':'Foods I can buy · prefer')+'</summary><input aria-label="'+(field==='exclude'?'Search foods to avoid':'Search foods I can buy')+'" type="search" data-food-filter="'+field+'" placeholder="Try rajma, dahi or roti"><div class="choices">'+foodChoices(field,goal[field]||[])+'</div></details>').join('')+(setup?'</details>':'')
 }
 function readFood(form){
   const data=new FormData(form)
@@ -742,7 +701,7 @@ function nutritionCard(goal,food){
     (past?quickLog(food)+'<button id="logMeal">Log ingredients or enter macros</button>':'<p>Future menu preview</p>')
   const preset='<p>'+(goal.onlyAvailable?'Selected foods only':'Indian staples enabled')+' · Edit in Food settings</p><p class="note">Approximate portions for one person. We use 150 g per katori of rice, dal or curd, 100 g for vegetables and 40 g per roti. Calories and macros use ingredient weights. Water adds no calories.</p>'
   const undo=undoFood?.before.date===foodDay?'<div class="mealNotice"><span>Diary changed</span><button id="undoFood">Undo</button></div>':''
-  return card('Daily menu',days+undo+mealControls+'<p class="note">'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p>'+diary+'<h3 class="remaining">Remaining suggestions</h3>'+(food.limited?'<p class="note">Some meals may repeat with this shopping list. Add more vegetables, fruit, sides or breakfast options for variety.</p>':'')+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
+  return card('Daily menu',days+undo+mealControls+'<div class="quickJump"><button class="soft" data-jump="remaining">See meals ↓</button>'+(past?'<button class="soft" data-jump="quickLog">Log food ↓</button>':'')+'</div><details><summary>Training and meal portions</summary><p>'+escapeText(food.work.description)+'<br>'+escapeText(food.work.reason)+'</p></details>'+diary+'<h3 class="remaining" id="remaining" tabindex="-1">Remaining suggestions</h3>'+(food.limited?'<p class="note">Some meals may repeat with this shopping list. Add more vegetables, fruit, sides or breakfast options for variety.</p>':'')+preset+(menu||'<p>No further meal suggestions.</p>')+'<button id="addFood">Browse food library</button>'+intake+'<p class="note">'+escapeText(food.note)+'</p>'+research(food.refs),action)
 }
 function foodHistory(goal){
   const days=[...new Set((goal.intake||[]).filter(r=>!r.planned).map(r=>r.date))].sort().reverse()
@@ -840,7 +799,9 @@ function combinedSchedule(){
     '<button aria-label="Return to this week" data-week="reset">'+range+'</button>'+
     '<button aria-label="Next week" data-week="1" '+(dates.at(-1)>end?'':'disabled')+'>→</button></div>':''
   const notes='<p class="muted">'+state.dailyLimit+' min per day · '+state.weekdays.length+' available days · '+(state.allowExtra?'Extra week allowed':'Fixed end dates')+'</p>'
-  return card(showWeek?'All goals':'Next 7 days',notes+conflicts(calendar)+nav+
+  const adjust=showWeek?conflicts(calendar):calendar.pending.length||calendar.over.length?
+    '<button class="foodWarning" data-page="Plan">Review schedule conflicts →</button>':''
+  return card(showWeek?'All goals':'Next 7 days',notes+adjust+nav+
     (body||'<p class="note">'+(pending.length?'Review the sessions that need dates.':'No sessions in the next seven days.')+'</p>')+
     (showWeek?'':'<button data-page="Plan">Full calendar →</button>'),'<button class="dark" id="scheduleSettings">Edit schedule</button>')
 }
@@ -849,110 +810,193 @@ function render(){
   calendar=SharedCoach.calendar(state,today())
   const goal=current(),plan=calendar.plans[state.active],upcoming=plan.find(s=>!s.done)
   const next=calendar.dates.map(d=>calendar.byDate.get(d).find(s=>!s.done)).find(Boolean)
-  const count=goal.logs.length
   const nextWeek=Math.floor((upcoming?.index??plan.length-1)/goal.days)
   if(page==='Today')week=0
-  $('tabs').innerHTML=['Today','Plan','Nutrition','Progress','Library'].map(label=>'<button data-page="'+label+'" class="'+(label===page?'current':'')+'">'+label+'</button>').join('')
-  $('context').textContent=(goal.demo?'Sample goal':goal.coverage==='foundation'||goal.areas[0]==='general'?'Foundation plan':'Your goal')+'  /  Week '+(nextWeek+1)+' of '+goal.weeks
-  $('title').textContent=goal.name
-  if(page==='Nutrition'||page==='Plan'||page==='Today'&&state.goals.length>1||goal.demo&&state.archived.length){
-    $('context').textContent=(goal.demo?(state.archived.length?'No active goals':'Sample'):state.goals.length+' active goal'+(state.goals.length===1?'':'s'))+' / '+state.dailyLimit+' min per day'
-    $('title').textContent=page==='Nutrition'?'Shared nutrition':page==='Plan'?'Training calendar':page==='Progress'?'Restore a goal to see progress':'Your training day'
-  }
+  $('tabs').innerHTML=Dashboard.nav(page)
+  const empty=goal.demo&&state.archived.length>0
+  const sample=goal.demo&&!empty
+  const date=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})
+  const scope=(sample?'Sample plan':GoalManager.count(state)+' active goal'+(GoalManager.count(state)===1?'':'s'))+' · '+state.dailyLimit+' min per day'
+  $('context').textContent=page==='Today'?date:page==='Progress'&&!empty?
+    (sample?'Sample · ':'')+'Week '+(nextWeek+1)+' of '+goal.weeks:page==='Library'?'Exercise, food & research':scope
+  $('title').textContent=({Today:'Your training day',Plan:'Training calendar',Progress:empty?'Your progress':goal.name,
+    Nutrition:'Shared nutrition',Library:'Library'})[page]
+  $('add').textContent=GoalManager.canAdd(state)?'+ New goal':'Manage goals'
   $('goals').innerHTML=state.goals.map((g,i)=>'<option value="'+i+'">'+escapeText(g.name)+'</option>').join('')
   $('manage').textContent=state.developer?'Dev · '+GoalManager.count(state):'Goals '+GoalManager.count(state)+'/3'
   $('goals').value=state.active
-  $('goals').hidden=state.goals.length===1
+  $('goals').hidden=state.goals.length===1||page==='Library'||page==='Nutrition'
   if(page==='Library'){
     renderLibrary()
     return
   }
-  const empty=goal.demo&&state.archived.length>0
-  const unresolved=calendar.pending.length
-  const hero='<section class="hero"><canvas id="art" aria-hidden="true"></canvas><small>'+
-    (next?'Up next / '+dateLabel(next.date):empty?'No active goals':unresolved?'Schedule conflict':'Plan complete')+'</small><h2>'+
-    (next?escapeText(next.title):empty?'Ready for a new goal?':unresolved?'Choose more training time':'All sessions done')+'</h2><p>'+
-    (next?escapeText(next.goalName)+' · '+next.minutes+' min · '+calendar.totals[next.date]+' / '+state.dailyLimit+' min that day':
-      empty?'Add a goal or restore one in Goals. Your food diary is still here.':unresolved?unresolved+' sessions need dates.':'Review your progress or start a new goal.')+'</p><button class="orange" '+
-    (next?sessionLink(next):empty?'data-create-goal="yes"':unresolved?'data-page="Plan"':'data-page="Progress"')+'>'+(next?'Open session':empty?'New goal':unresolved?'Review schedule':'Progress')+' →</button></section>'
-  const summary=empty?'':card('Goal progress','<h3>'+escapeText(goal.name)+'</h3><div class="stat">'+count+' <span>/ '+plan.length+' sessions</span></div><div class="meter"><i style="width:'+100*count/plan.length+'%"></i></div><p>'+goal.logs.reduce((sum,s)=>sum+s.minutes,0)+' min logged · '+goal.days+' requested per week</p>'+(upcoming?'<div class="note">'+(upcoming.date?dateLabel(upcoming.date):'Needs a date')+' · '+escapeText(upcoming.reason)+'</div>':''),'<button data-page="Progress">Details ↗</button>')
-  const schedule=page==='Today'||page==='Plan'?combinedSchedule():''
   if(page!=='Nutrition'||!foodDay)foodDay=today()
-  const food=menu(foodDay)
-  const nutrition=page==='Nutrition'?nutritionCard(shared(),food):''
-  const log=card('Training history',goal.logs.length?goal.logs.slice().reverse().map(s=>row(dateLabel(s.completed),s.title,s.minutes+' min · '+s.effort+(s.metric!==''?' · '+s.metric+' '+s.unit:''))).join('')+'<br><button id="undo">Undo last log</button>':'<p>Complete a session to see your time, effort and performance here.</p>')
+  if(page==='Today'){
+    const hero=Dashboard.hero(next,empty,calendar.pending.length)
+    const overview=next?Dashboard.overview(next,Routine.describe(next,calendar.plans[next.goalIndex],state.goals[next.goalIndex])):''
+    const summary=empty?'':Dashboard.completion(goal,plan,Progress.trend(goal,today()),true)
+    const welcome=sample?Dashboard.intro():''
+    const food=Dashboard.meals(menu(foodDay))
+    $('view').innerHTML='<div class="grid dashboard"><div class="stack">'+hero+overview+'<div class="schedule">'+combinedSchedule()+'</div></div>'+
+      '<div class="stack">'+welcome+(sample?food+summary:summary+food)+'</div></div>'
+    return
+  }
+  if(page==='Nutrition'){
+    const food=menu(foodDay)
+    $('view').innerHTML='<div class="grid"><div class="stack">'+nutritionCard(shared(),food)+'</div><div class="stack">'+foodSummary(food)+foodHistory(shared())+'</div></div>'
+    wireQuickLog()
+    return
+  }
+  if(page==='Progress'){
+    const history=card('Training history',goal.logs.length?goal.logs.slice().reverse().map(s=>
+      row(s.completed?dateLabel(s.completed):'—',s.title,s.minutes+' min · '+s.effort+(s.metric!=null&&s.metric!==''?' · '+s.metric+' '+s.unit:''))).join('')+
+      '<button id="undo">Undo last log</button>':'<p>Your actual minutes, effort and optional performance measure will appear after your first session.</p>')
+    $('view').innerHTML=empty?card('No active goals','<button data-create-goal="yes" class="dark">Start a plan</button><p>Restore an archived goal in Goals to see its history.</p>'):
+      Dashboard.progress(goal,plan,shared(),progressDays,history)
+    return
+  }
   const focus=empty?'':card('Training focus','<h3>'+escapeText(goal.name)+'</h3>'+goal.areas.map(a=>row('→',Stride.library[a][0],Stride.library[a][3]+' tracked')).join('')+
     (goal.areas.length?'<button class="dark" id="exercisePrefs">Exercise preferences</button>':'')+
     research([...new Set(plan.slice(nextWeek*goal.days,(nextWeek+1)*goal.days).flatMap(s=>s.refs||[]))])+'<p class="note">Foundation plan for healthy adults. Specialized skills and event readiness need a separate assessment. Adjust around other activities and rest as needed. Stop if a movement causes pain.</p>')
-  const overview=page==='Today'&&next?card('Routine overview',
-    categoryTiles(Routine.describe(next,calendar.plans[next.goalIndex],state.goals[next.goalIndex]),next.index,next.goalIndex),
-    '<button '+sessionLink(next)+'>View routine →</button>'):''
-  const left={Today:hero+overview+schedule,Plan:schedule,Progress:log,Nutrition:nutrition}
-  const right={Today:summary+card('Meal idea','<h3>'+escapeText(food.remaining?.find(d=>d.label==='Lunch')?.name||food.meals[0]||'Review your food log')+'</h3><p class="note">' +escapeText(food.note)+'</p>','<button data-page="Nutrition">All meals ↗</button>'),Plan:focus,Progress:summary,Nutrition:foodSummary(food)+foodHistory(shared())}
-  $('view').innerHTML='<div class="grid"><div class="stack">'+left[page]+'</div><div class="stack">'+right[page]+'</div></div>'
-  wireQuickLog()
-  art()
+  $('view').innerHTML='<div class="grid"><div class="stack">'+combinedSchedule()+'</div><div class="stack">'+focus+'</div></div>'
 }
 const hosted=location.protocol==='https:' || (location.protocol==='http:' && !['localhost','127.0.0.1'].includes(location.hostname))
 const generateLabel=hosted?'Generate with browser AI':'Generate with local AI'
 function newGoal(){
   if(!GoalManager.canAdd(state))return manageGoals()
   const first=current().demo&&!state.archived.length
-  const options=Object.keys(Stride.library).map(k=>'<option>'+k+'</option>').join('')
-  openModal('New goal',`<form id="create">
-    <label>What would you like to achieve?<input name="name" required maxlength="120" placeholder="Describe one goal in your own words"></label>
-
-    <p class="note" id="advice">Set your constraints and generate a routine, or choose the focus yourself. For healthy adults. Specialist goals receive a foundation plan.</p>
-    <div class="pair"><label>Primary focus<select name="primary">${options}</select></label><label>Supporting focus<select name="secondary"><option value="">None</option>${options}</select></label></div>
-    <div class="pair"><label>Start date<input type="date" name="start" required value="${today()}"></label><label>Weeks<input type="number" name="weeks" min="1" max="52" value="6" required></label></div>
-    <div class="pair"><label>Sessions per week<select name="days"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Experience<select name="level"><option>New</option><option>Regular</option><option>Advanced</option></select></label></div>
-    <div class="pair"><label>Comfortable minutes<input type="number" name="baseline" min="10" max="90" value="20" required></label><label>Session max (min)<input type="number" name="minutes" min="10" max="90" value="30" required></label></div>
-    ${dailyField()}
-    <p>This limit covers all sessions on the same day. Set available days and priority in Plan. Flexible plans can use one extra week by default.</p>
-    <label>Training preference<select name="priority"><option value="balanced">Balanced</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option></select></label>
-    <label id="baseDistance" hidden>Distance covered in your comfortable time (<span id="distanceUnit"></span>) · optional<input name="distance" type="number" min="0.01" max="100000" step="any"></label>
-    <label>Third focus<select name="third"><option value="">None</option>${options}</select></label>
-    <div class="pair"><label>Equipment<select name="equipment"><option value="home">Home basics</option><option value="dumbbells">Dumbbells</option><option value="bands">Resistance bands</option><option value="gym">Full gym</option></select></label>
-    <label>Terrain<select name="terrain"><option value="hill">Hills available</option><option value="flat">Flat only</option></select></label></div>
-    <label class="check"><input type="checkbox" name="event"> Trained runner or cyclist preparing for an event at the end of this plan</label>
-    ${first?foodSettings(shared()):'<p class="note">Your daily targets, Indian menu and food diary are shared. Edit them in Nutrition.</p>'}
-    <button type="button" id="suggest" class="dark">${generateLabel}</button>${hosted?'<p>First use downloads the AI model and runtime. Processing happens on this device.</p>':''}
-    <p id="result" aria-live="polite"></p>
-    <button type="submit" class="orange">Create my plan →</button></form>`)
+  const options=Object.keys(Stride.library).sort().map(k=>'<option value="'+k+'">'+k[0].toUpperCase()+k.slice(1)+'</option>').join('')
+  const examples=['Train for a trek','Run a 5K','Build broader shoulders']
+  const stages=['Goal','Schedule',...(first?['Meals']:[]),'Review']
+  openModal(first?'Set up my plan':'Add a goal',`<form id="create" novalidate>
+    <div class="steps">${stages.map((name,i)=>'<span>'+(i+1)+' · '+name+'</span>').join('')}</div>
+    <section data-step>
+      <h3>What are you training for?</h3>
+      <p>Start with one goal. You can add ${state.developer?'more goals':'up to three goals'} and share one daily schedule.</p>
+      <label>Your goal<input name="name" required maxlength="120" placeholder="Describe a goal in your own words"></label>
+      <div class="examples">${examples.map(text=>'<button type="button" data-example>'+text+'</button>').join('')}</div>
+      <div class="pair"><label>Experience<select name="level"><option>New</option><option>Regular</option><option>Advanced</option></select></label>
+      <label>Equipment<select name="equipment"><option value="home">Home basics</option><option value="dumbbells">Dumbbells</option><option value="bands">Resistance bands</option><option value="gym">Full gym</option></select></label></div>
+      <p class="reason" id="matchHint">We’ll suggest a training focus as you type. You can edit it before saving.</p>
+    </section>
+    <section data-step hidden>
+      <h3>How much time do you have?</h3>
+      ${dailyField()}
+      <p>This cap applies to all goals combined. Adjust days and priorities in Plan.</p>
+      <div class="pair"><label>Start date<input type="date" name="start" required value="${today()}"></label><label>Weeks<input type="number" name="weeks" min="1" max="52" value="6" required></label></div>
+      <div class="pair"><label>Sessions per week<select name="days"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <label>Comfortable minutes<input type="number" name="baseline" min="10" max="90" value="20" required></label></div>
+      <details><summary>Session limits, terrain & events</summary>
+        <div class="pair"><label>Session max (min)<input type="number" name="minutes" min="10" max="90" value="30" required></label>
+        <label>Terrain<select name="terrain"><option value="hill">Hills available</option><option value="flat">Flat only</option></select></label></div>
+        <label>Training preference<select name="priority"><option value="balanced">Balanced</option><option value="strength">Strength</option><option value="endurance">Muscular endurance</option></select></label>
+        <label class="check"><input type="checkbox" name="event"> Trained runner or cyclist preparing for an event at the end of this plan</label>
+      </details>
+    </section>
+    ${first?'<section data-step hidden><p>Optional · You can edit your preferences anytime in Nutrition.</p>'+foodSettings(shared(),true)+'</section>':''}
+    <section data-step hidden>
+      <div id="planReview" aria-live="polite"></div>
+      <button type="button" id="suggest" class="soft">${generateLabel}</button>
+      <p>${hosted?'Optional · First use downloads the model. Matching runs in this browser.':location.protocol==='file:'?'This copy uses offline matching.':'Optional · Requires a running local model.'}</p>
+      <p id="result" aria-live="polite"></p>
+      <label>Primary focus<select name="primary">${options}</select></label>
+      <details id="support"><summary>Supporting focus</summary>
+        <div class="pair"><label>Second focus<select name="secondary"><option value="">None</option>${options}</select></label>
+        <label>Third focus<select name="third"><option value="">None</option>${options}</select></label></div>
+      </details>
+      <label id="baseDistance" hidden>Distance in your comfortable time (<span id="distanceUnit"></span>) · optional<input name="distance" type="number" min="0.01" max="100000" step="any"></label>
+      <p>For healthy adults. ${first?'Creating a goal replaces the sample and its workouts.':'Your existing food diary and daily targets stay shared.'}</p>
+      <label class="check" id="foundation" hidden><input type="checkbox" name="confirmGeneral"> Use a foundation plan. Specialist technique and event readiness need separate assessment.</label>
+    </section>
+    <div class="stepActions"><button type="button" id="backStep">← Back</button>
+      <button type="submit" class="orange">Continue →</button></div>
+    </form>`)
   const form=$('create'),fields=form.elements
+  const modal=$('modal')
+  modal.classList.add('setup')
   if(first)showHabits(form)
   fields.primary.value='general'
+  const panels=[...form.querySelectorAll('[data-step]')]
+  const submit=form.querySelector('[type=submit]')
+  let step=0,draft={},request=0
   function distanceField(){
     const area=fields.primary.value
     $('baseDistance').hidden=!['walking','running','cycling','swimming','rowing'].includes(area)
+    fields.distance.disabled=$('baseDistance').hidden
     $('distanceUnit').textContent=Stride.library[area][3]
   }
-  let draft={}
-  let edited=false
-  fields.primary.onchange=fields.secondary.onchange=fields.third.onchange=event=>{
-    edited=true
-    if(event.target===fields.primary)fields.distance.value=''
+  function review(){
     distanceField()
-    form.querySelector('[name=confirmGeneral]')?.parentElement.remove()
+    const data=values()
+    const preview={...state,goals:state.goals.filter(g=>!g.demo).concat({...SharedCoach.training(data),uid:'preview',logs:[]}),dailyLimit:Number(data.dailyLimit)}
+    const cal=SharedCoach.calendar(preview,today())
+    const plan=cal.plans.at(-1),start=plan[0]
+    const info=first?fields.diet.value+' Indian menu':'Shared Indian menu'
+    $('planReview').innerHTML='<h3>'+escapeText(data.name)+'</h3><p>'+plan.length+' sessions over '+data.weeks+' weeks · '+info+'</p>'+
+      '<p class="reason">'+(start.date?'First session · '+dateLabel(start.date)+' · '+escapeText(start.title)+' · '+start.minutes+' min':'Your first session needs a date.')+'</p>'+
+      (cal.pending.length?'<p class="foodWarning">'+cal.pending.length+' sessions across your goals need dates. Go back to adjust time or edit the schedule in Plan.</p>':'')
+    const general=data.areas[0]==='general'||draft.coverage==='foundation'
+    $('foundation').hidden=!general
+    fields.confirmGeneral.required=general
+    $('support').querySelector('summary').textContent='Supporting focus · '+(data.areas.slice(1).join(', ')||'None')
+  }
+  function show(index){
+    step=index
+    request++
+    submit.disabled=false
+    $('suggest').disabled=false
+    $('suggest').textContent=generateLabel
+    $('suggest').hidden=location.protocol==='file:'
+    panels.forEach((panel,i)=>panel.hidden=i!==step)
+    form.querySelectorAll('.steps span').forEach((tag,i)=>{
+      tag.classList.toggle('past',i<step)
+      if(i===step)tag.setAttribute('aria-current','step')
+      else tag.removeAttribute('aria-current')
+    })
+    $('backStep').hidden=!step
+    const final=step===panels.length-1
+    submit.textContent=final?'Create my plan →':step===panels.length-2?'Review plan →':'Continue →'
+    if(final)review()
+    modal.scrollTop=0
+    const heading=panels[step].querySelector('h3')
+    heading.tabIndex=-1
+    heading.focus({preventScroll:true})
+  }
+  $('backStep').onclick=()=>show(step-1)
+  for(const button of form.querySelectorAll('[data-example]'))button.onclick=()=>{
+    fields.name.value=button.textContent
+    fields.name.dispatchEvent(new Event('input',{bubbles:true}))
+    fields.name.focus()
+  }
+  form.oninput=e=>{
+    if(e.target===fields.confirmGeneral||e.target===fields.distance)return
+    draft={}
+    fields.confirmGeneral.checked=false
+    $('result').textContent=''
+  }
+  fields.primary.onchange=fields.secondary.onchange=fields.third.onchange=event=>{
+    if(event.target===fields.primary)fields.distance.value=''
+    request++
+    submit.disabled=false
+    $('suggest').disabled=false
+    $('suggest').textContent=generateLabel
+    review()
   }
   fields.name.oninput=()=>{
-    draft={}
-    $('result').textContent=''
-    const confirmation=form.querySelector('[name=confirmGeneral]')
-    if(confirmation)confirmation.parentElement.remove()
-    if(edited)return
-    fields.third.value=''
-    const [a,b]=Stride.match(fields.name.value)
+    fields.name.setCustomValidity('')
+    const [a,b,c]=Stride.match(fields.name.value)
     if(a!==fields.primary.value)fields.distance.value=''
     fields.primary.value=a
-    distanceField()
     fields.secondary.value=b||''
-    fields.third.value=Stride.match(fields.name.value)[2]||''
+    fields.third.value=c||''
+    $('matchHint').textContent=a==='general'?'Choose a focus or try AI matching at review.':'Suggested focus · '+[a,b,c].filter(Boolean).join(' + ')+'. You can edit this at review.'
   }
+  show(0)
   $('suggest').onclick=async event=>{
     const goal=fields.name.value.trim()
     if(!goal)return fields.name.reportValidity()
-    const button=event.target
+    const id=++request
+    const button=event.currentTarget
     button.disabled=true
     form.querySelector('[type=submit]').disabled=true
     button.textContent=hosted?'Loading browser AI and matching your goal…':'Checking local coach…'
@@ -977,22 +1021,23 @@ function newGoal(){
       if(picks.length)advice+=' Suggested choices include '+picks.slice(0,6).join(' · ')+'.'
       advice+=' '+result.evidence.length+' research matches.'
     }catch{if(hosted)advice='Browser AI unavailable. Using offline matching. Check the focus before continuing.'}
-    if(form.isConnected && fields.name.value.trim()===goal){
+    if(!form.isConnected||!modal.open||id!==request)return
+    if(result.areas&&fields.name.value.trim()===goal){
       draft=result
       fields.third.value=areas[2]||''
       if(fields.primary.value!==areas[0])fields.distance.value=''
       fields.primary.value=areas[0]
       distanceField()
       fields.secondary.value=areas[1]||''
-      $('advice').textContent=advice
-      $('result').textContent=advice
+      fields.confirmGeneral.checked=false
+      review()
     }
+    $('result').textContent=advice
     button.textContent=generateLabel
     button.disabled=false
     form.querySelector('[type=submit]').disabled=false
   }
-  form.onsubmit=e=>{
-    e.preventDefault()
+  function values(){
     const data=Object.fromEntries(new FormData(form))
     if(!data.name.trim())return
     for(const key of ['days','weeks','minutes','baseline'])data[key]=Number(data[key])
@@ -1008,15 +1053,23 @@ function newGoal(){
     data.variant=draft.variant
     data.coverage=draft.coverage
 
-    if((data.areas[0]==='general'||draft.coverage==='foundation') && !form.querySelector('[name=confirmGeneral]')){
-      const confirm=document.createElement('label')
-      confirm.className='check'
-      confirm.innerHTML='<input name="confirmGeneral" type="checkbox" required> Use this foundation plan. Specialized technique and event readiness need a separate assessment.'
-      form.querySelector('[type=submit]').before(confirm)
-      confirm.scrollIntoView()
+    delete data.confirmGeneral
+    data.logs=[]
+    return data
+  }
+  form.onsubmit=e=>{
+    e.preventDefault()
+    if(submit.disabled)return
+    fields.name.setCustomValidity(fields.name.value.trim()?'':'Enter a goal to continue.')
+    for(const input of panels[step].querySelectorAll('input,select,textarea')){
+      if(input.checkValidity())continue
+      const detail=input.closest('details')
+      if(detail)detail.open=true
+      input.reportValidity()
       return
     }
-    data.logs=[]
+    if(step<panels.length-1)return show(step+1)
+    const data=values()
     const dailyLimit=Number(data.dailyLimit)
     delete data.dailyLimit
     if(!GoalManager.add(state,SharedCoach.training(data)))return
@@ -1025,7 +1078,10 @@ function newGoal(){
       aiFoods:data.aiFoods,grain:data.grain,aiBreakfast:data.aiBreakfast})
     page='Today'
     $('modal').close()
-    save()
+    if(save()){
+      $('title').focus({preventScroll:true})
+      window.scrollTo(0,0)
+    }
   }
 }
 function categoryTiles(routine,sessionIndex,owner){
@@ -1066,6 +1122,17 @@ function showSession(index,target,owner){
     <button class="orange" type="submit">Log completed session</button></form>`:'<p class="note">'+(s.done?'Logged '+dateLabel(s.completed)+' · '+s.effort:'Preview · Complete earlier sessions first.')+'</p>'))
   const modal=$('modal')
   modal.classList.add('routine')
+  if(canLog){
+    const jumpToLog=document.createElement('button')
+    jumpToLog.className='soft'
+    jumpToLog.id='jumpLog'
+    jumpToLog.textContent='Log workout ↓'
+    modal.querySelector('.sessionDate').after(jumpToLog)
+    jumpToLog.onclick=()=>{
+      $('log').elements.minutes.focus({preventScroll:true})
+      $('log').scrollIntoView({block:'center'})
+    }
+  }
   function jump(key){
     const section=$('stage-'+key)
     if(section){
@@ -1086,7 +1153,14 @@ function showSession(index,target,owner){
     state.active=owner
     goal.logs.push({...s,...data,minutes:Number(data.minutes),completed:data.completed})
     $('modal').close()
-    save()
+    if(save()){
+      const notice=document.createElement('div')
+      notice.className='success'
+      notice.setAttribute('role','status')
+      notice.innerHTML=Dashboard.icon('done')+'<b>'+escapeText(data.minutes)+' minutes logged · '+escapeText(s.title)+'</b><button data-page="Progress">View progress →</button>'
+      $('view').prepend(notice)
+      window.scrollTo(0,0)
+    }
   }
 }
 $('modal').addEventListener('close',()=>{
@@ -1102,10 +1176,38 @@ $('manage').onclick=manageGoals
 $('add').onclick=newGoal
 $('goals').onchange=e=>{state.active=Number(e.target.value);save()}
 document.addEventListener('click',e=>{
-  const action=e.target.closest('[data-session]')||e.target
+  const action=e.target.closest('button')||e.target
   const {page:target,session,week:offset}=action.dataset
   const {eat,adjust,instead,editMeal}=e.target.dataset
   if(action.dataset.createGoal)return newGoal()
+  if(action.hasAttribute('data-log-food')){
+    foodDay=today()
+    page='Nutrition'
+    render()
+    $('ateText')?.focus()
+    $('quickLog')?.scrollIntoView({block:'center'})
+    return
+  }
+  if(action.dataset.period){
+    progressDays=Number(action.dataset.period)
+    render()
+    document.querySelector('[data-period="'+progressDays+'"]').focus({preventScroll:true})
+    return
+  }
+  if(action.dataset.bucket!==undefined){
+    const bucket=Progress.trend(current(),today(),progressDays).buckets[Number(action.dataset.bucket)]
+    for(const button of document.querySelectorAll('[data-bucket]'))button.setAttribute('aria-pressed',String(button===action))
+    const items=current().logs.filter(s=>s.completed>=bucket.from&&s.completed<=bucket.to)
+    $('bucketDetail').textContent=dateLabel(bucket.from)+(bucket.from===bucket.to?'':' – '+dateLabel(bucket.to))+' · '+
+      (items.map(s=>s.title+' ('+s.minutes+' min, '+s.effort+')').join(' · ')||'No session logged')
+    return
+  }
+  if(action.dataset.jump){
+    const key=action.dataset.jump
+    $(key==='quickLog'?'ateText':key).focus({preventScroll:true})
+    $(key).scrollIntoView({block:'start'})
+    return
+  }
   if(action.id==='scheduleSettings')return calendarEditor()
   if(action.id==='undoFood'&&undoFood){
     const {before,index}=undoFood
@@ -1143,7 +1245,13 @@ document.addEventListener('click',e=>{
     save()
     return
   }
-  if(target){page=target;render()}
+  if(target){
+    page=target
+    render()
+    window.scrollTo(0,0)
+    $('title').focus({preventScroll:true})
+    return
+  }
   if(e.target.id==='addFood'){
     page='Library'
     render()
