@@ -1,0 +1,22 @@
+// Run after Pages has published this checkout. No browser data or credentials.
+import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+
+const root='https://nabeel2209-tech.github.io/stride-local-coach/'
+const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
+const home=readFileSync('index.html','utf8')
+const files=new Set(['index.html','evaluation/index.html','ridge.svg','vision-worker.js?v=day3',
+  'semantic-worker.js','photo-index.json?v=day3','food-vectors.json',
+  ...Array.from(home.matchAll(/(?:src|href)="([\w.-]+(?:\?v=[\w.-]+)?)"/g),m=>m[1])])
+async function verify(path){
+  const url=new URL(path,root)
+  url.searchParams.set('release',revision)
+  const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(60000)})
+  assert.equal(response.status,200,path)
+  const local=readFileSync(path.split('?')[0])
+  assert.ok(local.equals(Buffer.from(await response.arrayBuffer())),path+' differs from the checkout')
+}
+const list=Array.from(files)
+for(let i=0;i<list.length;i+=6)await Promise.all(list.slice(i,i+6).map(verify))
+console.log(files.size,'public files match',revision)
