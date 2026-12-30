@@ -111,7 +111,11 @@ async function run(dir,width,height,version){
     for(const [i,minutes] of [20,32,28,40].entries()){
       await click('.hero button')
       await check('routine')
-      if(i===0)await shot('routine')
+      if(i===0){
+        assert.equal(await page.locator('dialog .routineKit').count(),1)
+        assert.equal(await page.locator('dialog .guideKit').count(),await page.locator('dialog .technique').count())
+        await shot('routine')
+      }
       await click('#jumpLog')
       await fill('completed',dates[i])
       await fill('minutes',minutes)
@@ -139,6 +143,24 @@ async function run(dir,width,height,version){
     await check('machine')
     await shot('machine')
     assert.ok(await page.locator('#results [data-machine]').count()>0)
+    for(const [name,part] of [['Chair Lower Back Stretch','chair'],['Standing Biceps Stretch','clasp'],['Finger Curls','grip'],['Kneeling Forearm Stretch','palms'],['Goblet Squat','goblet']]){
+      await page.fill('#search',name)
+      const card=page.locator('#results details').filter({has:page.locator('[data-part="'+part+'"]')}).first()
+      await card.locator('summary').click()
+      const solid=card.locator('.solid')
+      const finish=await solid.innerHTML()
+      const start=card.locator('[data-pose=start]')
+      const end=card.locator('[data-pose=finish]')
+      await start.click()
+      assert.equal(await start.getAttribute('aria-pressed'),'true')
+      assert.notEqual(await solid.innerHTML(),finish)
+      await end.click()
+      assert.equal(await end.getAttribute('aria-pressed'),'true')
+      assert.equal(await solid.innerHTML(),finish)
+      assert.equal(await card.locator('.motionToggle').innerText(),'Play')
+      await check('guide-'+part)
+      if(width===390||width===1366)await card.screenshot({path:join(out,id+'-'+part+'.png')})
+    }
     await nav('Nutrition')
     await check('nutrition')
     await shot('nutrition')

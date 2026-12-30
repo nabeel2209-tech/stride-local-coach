@@ -1,6 +1,7 @@
 // Pose order: head, paired shoulders, elbows, wrists, hips, knees and ankles.
 const Motion=(()=>{
   const machines=typeof module==='undefined'?Machines:require('./machines')
+  const apparatus=typeof module==='undefined'?Apparatus:require('./apparatus')
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
   const mid=(p,i)=>mix(p[i],p[i+1],.5)
   const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
@@ -88,27 +89,32 @@ const Motion=(()=>{
     const tip=[polar(to,-8,tangent-.5),to,polar(to,-8,tangent+.5)]
     return '<path d="M'+round(from)+' Q'+round(ctrl)+' '+round(to)+' M'+tip.map(round).join(' L')+'" fill="none" stroke="#dc371f" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>'
   }
-  function diagram(name,input,photographed=false,variant='',machineId){
+  function diagram(name,input,photographed=false,variant='',machineId,setup={}){
     const scene=machines.get(machineId)
-    const frames=scene?.poses||fit(input,photographed)
-    const feet=variant==='squat'
+    const frames=scene?.poses||setup.poses||fit(input,photographed)
+    const feet=!setup.poses&&variant==='squat'
     const finish=scene?.finish??(variant==='gait' ? .25 : .5)
     const start=frames[0],end=poseAt(frames,finish)
-    const trace=scene?scene.trace:feet?'M82 67 Q69 82 76 98 M69 93 L76 98 L79 89':
-      variant==='overhead'?'M77 56 Q72 34 85 20 M78 22 L85 20 L86 28':''
+    const trace=setup.trace|| (scene?scene.trace:feet?'M82 67 Q69 82 76 98 M69 93 L76 98 L79 89':
+      variant==='overhead'?'M77 56 Q72 34 85 20 M78 22 L85 20 L86 28':'')
     const pointer=trace?'<path d="'+trace+'" fill="none" stroke="#dc371f" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>':arrow(start,end)
     const moving=!!pointer
-    const ground=scene?145:Math.max(...frames.flat().map(pt=>pt[1]))+5
-    const alt=(name+(scene?' · '+scene.label:'')+' · '+(moving?'movement from faded start to solid finish':'position reference')).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
-    const svg='<svg role="img" aria-label="'+alt+'" viewBox="0 0 240 158"'+(scene?' data-machine="'+scene.id+'"':'')+(moving?' data-finish="'+finish+'" data-frames="'+JSON.stringify(frames)+'"':'')+'>'+
+    const ground=scene||setup.poses?145:Math.max(...frames.flat().map(pt=>pt[1]))+5
+    const parts=setup.parts||[]
+    const gear=apparatus.context(parts,frames,ground)
+    const equipment=setup.items?.join(' · ')||scene?.label
+    const alt=(name+(equipment?' · '+equipment:'')+' · '+(moving?'movement from faded start to solid finish':'position reference')).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+    const svg='<svg role="img" aria-label="'+alt+'" viewBox="'+apparatus.bounds(gear,frames)+'"'+(parts.length?' data-floor="'+ground+'"':'')+(scene?' data-machine="'+scene.id+'"':'')+(moving?' data-finish="'+finish+'" data-frames="'+JSON.stringify(frames)+'"':'')+'>'+
       '<path d="M25 '+ground+' H215" stroke="#888e98" stroke-width="2.6" stroke-linecap="round"/>'+
       (scene?machines.background(scene)+machines.markup(scene,end,'back'):'')+
-      (moving?body(start,false,feet):'')+body(end,true,feet)+
+      apparatus.markup(gear,end,false)+(moving?body(start,false,feet):'')+body(end,true,feet)+apparatus.markup(gear,end,true)+
       (scene?machines.markup(scene,end,'front'):'')+pointer+'</svg>'
-    return {svg,moving,equipment:scene?.label}
+    return {svg,moving,equipment}
   }
   function paint(svg,p){
-    controls.get(svg).paintMachine?.(p)
+    const state=controls.get(svg)
+    state.paintMachine?.(p)
+    state.paintEquipment?.(p)
     const bones=paths(p)
     const group=svg.querySelector('.solid')
     for(const line of group.querySelectorAll('polyline'))line.setAttribute('points',bones[line.dataset.bone].join(' '))
@@ -136,21 +142,24 @@ const Motion=(()=>{
     const state=controls.get(svg)
     if(!state)return
     if(state.visible&&state.play){
+      svg.querySelector('.ghost')?.setAttribute('opacity','.23')
       active.set(svg,state)
       if(request==null)request=requestAnimationFrame(animate)
     }else{
       active.delete(svg)
       state.start=null
-      paint(svg,poseAt(state.frames,Number(svg.dataset.finish)))
+      const start=state.still==='start'
+      svg.querySelector('.ghost')?.setAttribute('opacity',start?'0':'.23')
+      paint(svg,poseAt(state.frames,start?0:Number(svg.dataset.finish)))
     }
+    for(const control of state.stills)control.setAttribute('aria-pressed',String(!state.play&&state.still===control.dataset.pose))
     if(state.button){
       state.button.textContent=state.play?'Pause':'Play'
       state.button.setAttribute('aria-label',state.button.textContent+' movement demo')
     }
   }
   function observe(root){
-    if(typeof IntersectionObserver==='undefined')return
-    observer??=new IntersectionObserver(entries=>{
+    if(typeof IntersectionObserver!=='undefined')observer??=new IntersectionObserver(entries=>{
       for(const entry of entries){
         const state=controls.get(entry.target)
         if(!state)continue
@@ -161,14 +170,22 @@ const Motion=(()=>{
     for(const svg of root.querySelectorAll('svg[data-frames]')){
       if(controls.has(svg))continue
       const button=svg.closest('.guide,.movementKey')?.querySelector('.motionToggle')
-      const state={frames:JSON.parse(svg.dataset.frames),paintMachine:machines.bind(svg),play:!matchMedia('(prefers-reduced-motion: reduce)').matches,visible:false,button}
+      const frames=JSON.parse(svg.dataset.frames)
+      const stills=svg.closest('.guide')?.querySelectorAll('[data-pose]')||[]
+      const state={frames,paintMachine:machines.bind(svg),paintEquipment:apparatus.bind(svg,frames),
+        play:!!observer&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,visible:!observer,button,stills,still:'finish'}
       controls.set(svg,state)
       if(button){
         button.hidden=false
-        button.onclick=()=>{state.play=!state.play;sync(svg)}
+        button.onclick=()=>{state.play=!state.play;state.still='finish';sync(svg)}
+      }
+      for(const control of stills)control.onclick=()=>{
+        state.play=false
+        state.still=control.dataset.pose
+        sync(svg)
       }
       sync(svg)
-      observer.observe(svg)
+      observer?.observe(svg)
     }
   }
   function release(root){

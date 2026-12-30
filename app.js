@@ -102,6 +102,7 @@ function renderLibrary(){
     <input type="search" id="search" aria-label="Search library" placeholder="Search by name, muscle or equipment">
     <label id="portionLabel" hidden>Grams<input type="number" id="grams" min="1" max="5000" value="100"></label></div>
     <p id="matches" aria-live="polite"></p><div id="results"></div><button id="more">Show more ↓</button>`)
+  const equipment=new Map(Catalog.exercises.map(e=>[e,Guides.equipmentFor(e.name,e).items.join(' · ')]))
   let limit=20
   function update(){
     const kind=$('kind').value
@@ -111,7 +112,7 @@ function renderLibrary(){
     const pool=kind==='research'?sources:kind==='foods'?Nutrition.indianIndex.map(e=>e.food):Catalog[kind]
     const matching=pool.filter(entry=>{
       const text=kind==='research'?[entry.title,entry.finding,entry.population,...entry.topics||[]].join(' '):
-        [entry.name,Nutrition.india.get(entry.fdc),entry.category,entry.level,entry.equipment,entry.primaryMuscles,entry.fdc].join(' ')
+        [entry.name,Nutrition.india.get(entry.fdc),entry.category,entry.level,entry.equipment,equipment.get(entry),entry.primaryMuscles,entry.fdc].join(' ')
       return terms.every(term=>text.toLowerCase().includes(term))
     })
     const valid=kind!=='foods'||(grams>=1&&grams<=5000)
@@ -129,7 +130,7 @@ function renderLibrary(){
         if(Nutrition.allowed(Nutrition.byId.get(entry.fdc),shared())&&(!shared().onlyAvailable||shared().prefer.includes(Nutrition.byId.get(entry.fdc).label)))content+='<p>Use your own weighed ingredient in place of the suggested snack. Check preparation and suitability.</p><button data-intake="'+entry.fdc+'" data-planned="yes">Plan my own snack</button>'
         if(foodDay<=today())content+='<p>For '+dateLabel(foodDay)+' · '+grams+' g</p><button data-intake="'+entry.fdc+'">Log as extra</button> <button data-intake="'+entry.fdc+'" data-snack="yes">Log instead of snack</button>'
       } else {
-        summary=escapeText(entry.name)+' · '+escapeText(entry.equipment)+' · '+escapeText(entry.level)
+        summary=escapeText(entry.name)+' · '+escapeText(equipment.get(entry)||'Body only')+' · '+escapeText(entry.level)
         content='<p>'+escapeText(entry.primaryMuscles.join(', '))+'</p>'+instructions(entry)
       }
       return '<details><summary>'+summary+'</summary>'+content+'</details>'
@@ -1096,10 +1097,12 @@ function categoryTiles(routine,sessionIndex,owner){
   ).join('')+'</div>'
 }
 function routineOverview(s,r){
+  const items=new Set(s.steps.flatMap(([name,,detail])=>Guides.equipmentFor(name,Training.byName.get(name),detail).items))
+  const kit='<div class="routineKit"><b>What you’ll need</b><span>'+escapeText([...items].join(' · ')||'No equipment')+'</span></div>'
   const legend='<div class="movementKey"><div class="keyDemo">'+Guides.example()+'<button type="button" class="motionToggle" hidden>Play</button></div>'+
     '<div><div><i></i>Faded figure shows the start</div><div><i></i>Solid figure shows the finish</div><div><i></i>Arrow shows the direction</div></div></div>'
   return '<div class="sessionDate">'+escapeText(s.goalName)+' · '+escapeText(s.title)+' · '+dateLabel(s.date)+'</div>'+
-    '<p class="brief">'+escapeText(r.summary)+'</p>'+categoryTiles(r)+legend+
+    '<p class="brief">'+escapeText(r.summary)+'</p>'+categoryTiles(r)+kit+legend+
     '<div class="cueCards">'+r.cards.map(([key,body])=>'<div><h3>'+escapeText(key)+'</h3><p>'+escapeText(body)+'</p></div>').join('')+'</div>'
 }
 function routineGroup(group){

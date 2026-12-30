@@ -58,6 +58,7 @@ const Guides=(()=>{
     [/walk|running|cool.down|heel.to.toe|toe tap|turn|stop/i,[stand,walking],'Use short controlled steps with a stable posture. Slow down gradually and keep your breathing easy.']
   ]
   const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  const equipmentFor=(typeof module==='undefined'?Equipment:require('./equipment')).resolve
   const motion=typeof module==='undefined'?Motion:require('./motion')
   // Authored side views keep the feet planted and make the direction visible.
   const upright=[[52,7],[51,22],[53,22],[51,40],[53,40],[51,56],[53,56],[51,54],[53,54],[51,77],[53,77],[51,100],[53,100]]
@@ -122,15 +123,25 @@ const Guides=(()=>{
       Iron_Cross:'Stand with light dumbbells at your sides. Bend into a squat while bringing your arms forward. Stand up as you open your arms to the sides. Lower with control.',
       Side_Jackknife:'Lie on one side with your knees slightly bent. Lift your upper body and legs toward one another. Lower gently, then repeat on the other side.'
     }
-    const steps=exercise?.instructions?.length?exercise.instructions:[extra[exercise?.id]||(/warm.up|cool.down/i.test(name)&&detail)||matched?.[2]||detail||'Use the written session instructions and ask a coach to demonstrate unfamiliar movements.']
+    const setup=equipmentFor(name,exercise,detail)
+    const steps=exercise?.instructions?.length?exercise.instructions:[(!exercise&&setup.cue)||extra[exercise?.id]||(/warm.up|cool.down/i.test(name)&&detail)||matched?.[2]||detail||'Use the written session instructions and ask a coach to demonstrate unfamiliar movements.']
     poses=poses||matched?.[1]||[stand]
-    const machineId=exercise?.id||(/rowing endurance/i.test(name)?'Rowing_Stationary':/warm.up/i.test(name)&&/pedal/i.test(detail)?'Bicycling_Stationary':null)
-    const {svg,moving,equipment}=motion.diagram(name,poses,photographed,poses===sideSquat?'squat':poses===gait?'gait':poses.at(-1)===overhead?'overhead':'',machineId)
-    const key=moving?'Faded start · Solid finish · Red arrow shows direction':'Single position'
-    const button=moving?'<button class="motionToggle" type="button" hidden>Play</button>':''
-    const diagram='<figure class="guide">'+svg+'<figcaption><span>'+key+'<br>'+(equipment?'Illustration · '+escape(equipment):(exact?'Estimated from photos':'Simplified guide')+' · Equipment omitted')+'</span>'+button+'</figcaption></figure>'
-    return diagram+'<ol class="guideSteps">'+steps.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol>'
+    const {machineId}=setup
+    const {svg,moving,equipment}=motion.diagram(name,poses,photographed,poses===sideSquat?'squat':poses===gait?'gait':poses.at(-1)===overhead?'overhead':'',machineId,setup)
+    const key=moving?'Faded start · Red arrow shows direction':'Single position'
+    const buttons=moving?'<div class="poseControls" role="group" aria-label="Movement controls"><button type="button" data-pose="start">Start</button><button type="button" data-pose="finish">Finish</button><button class="motionToggle" type="button" hidden>Play</button></div>':''
+    const source=setup.poses||svg.includes('data-machine=')?'Illustration':exact?'Estimated from photos':'Simplified guide'
+    const caption='<figcaption><span>'+key+'<br>'+source+'</span>'+buttons+'</figcaption>'
+    const tools='<div class="guideKit"><b>Equipment</b> '+escape(equipment||'None')+'</div>'
+    const cue=setup.cue&&exercise?'<p class="guideCue">'+escape(setup.cue)+'</p>':''
+    const diagram='<figure class="guide">'+tools+svg+caption+'</figure>'+cue
+    // Links only. No requests or external images during normal use. Three
+    // entries had photos but lacked usable landmarks in the pinned source.
+    const hasPhotos=exercise&&(frames[exercise.id]||['Ankle_Circles','Bodyweight_Mid_Row','Reverse_Band_Bench_Press'].includes(exercise.id))
+    const photos=hasPhotos?'<div class="guidePhotos">Reference photos on GitHub '+[0,1].map(i=>
+      '<a rel="noopener noreferrer" target="_blank" href="https://github.com/yuhonas/free-exercise-db/blob/40ffb4040e8a7cc3f54d9f2b112ee24ad2a150f0/exercises/'+encodeURIComponent(exercise.id)+'/'+i+'.jpg">Photo '+(i+1)+' ↗</a>').join('')+'</div>':''
+    return diagram+'<ol class="guideSteps">'+steps.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol>'+photos
   }
-  return {guide,example}
+  return {guide,example,equipmentFor}
 })()
 if(typeof module!=='undefined')module.exports=Guides
