@@ -1096,7 +1096,7 @@ function newGoal(){
       if(hosted){
         result=await BrowserCoach.generate(goal,profile,signal)
       }else{
-        const response=await fetch('/interpret',{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal,profile})})
+        const response=await fetch('/interpret',{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal,profile:SharedCoach.localProfile(profile)})})
         if(!response.ok)throw Error()
         result=await response.json()
       }

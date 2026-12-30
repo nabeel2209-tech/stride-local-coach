@@ -9,6 +9,18 @@ const SharedCoach=(()=>{
   const profile=['profile','weight','adult']
   const nutritionKeys=[...settings,...profile,'india','indianOnly','exclude','recipeSwaps','mealChoices','intake']
   const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>obj[k]!==undefined).map(k=>[k,obj[k]]))
+  // Shared by the local client and server. A diet profile, free-text meal
+  // diary or training log should never be serialized to the local LLM.
+  function localProfile(input){
+    const result={}
+    for(const key of ['level','days','baseline','minutes','weeks','equipment','terrain','priority','diet','cuisine','india','indianOnly','onlyAvailable']){
+      if(['string','boolean','number'].includes(typeof input?.[key]))result[key]=input[key]
+    }
+    for(const key of ['regularFoods','regularDishes','prefer','exclude']){
+      if(Array.isArray(input?.[key])&&input[key].every(value=>typeof value==='string'))result[key]=input[key]
+    }
+    return result
+  }
   const training=g=>Object.fromEntries(Object.entries(g).filter(([k])=>!nutritionKeys.includes(k)))
   const setIds=state=>{
     for(const entry of [...state.goals,...state.archived,...state.nutrition.intake]){
@@ -198,6 +210,6 @@ const SharedCoach=(()=>{
     const goal={...state.nutrition,india:true,indianOnly:true,areas:[...new Set(state.goals.flatMap(g=>g.demo&&state.archived.length?[]:g.areas))]}
     return food.day(goal,session,daysBetween(goal.start,date),date,cal.dates.filter(d=>d<date).length,slot)
   }
-  return {shift,daysBetween,calendar,menu,migrate,review,training,indian,setIds}
+  return {shift,daysBetween,calendar,menu,migrate,review,training,indian,setIds,localProfile}
 })()
 if(typeof module!=='undefined')module.exports=SharedCoach
