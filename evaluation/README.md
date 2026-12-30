@@ -1,5 +1,7 @@
 # How to reproduce the coaching evaluations
 
+The [bug register](../docs/BUGS.md) and [Day 3 CSV](day3/bug-register.csv) connect symptoms to causes, changes, commits and evidence. Run `node tools/meal-history.mjs` from a full clone to check H03–H06 against the original versions and the current checkout.
+
 Use Node 22 or newer in the repository root. The offline evaluation reads source files and synthetic fixtures. It never reads browser history or account data. Output goes to stdout so a new run leaves the committed results intact.
 
 ```sh

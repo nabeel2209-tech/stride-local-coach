@@ -131,10 +131,11 @@ ${rows(['Target','Median','p95','Within 10%'],[metric('kcal','Energy'),metric('p
 <article><h3>Local planning time</h3>${rows(['40 warm runs','Median','p95'],Object.entries(day.latency).map(([k,v])=>[k,v.medianMs+' ms',v.p95Ms+' ms']))}<p>Node CPU-side calls exclude browser rendering and inference.</p></article></div>
 <details><summary>Inspect all ${all.length} checks</summary>${rows(['Check','Initial','Replay'],gateRows)}<p>The first and second columns here already include the machine update. The earlier guide comparison uses d852e6f.</p></details></section>
 <section id="issues"><small>04 / Issue tracker</small><h2>What needs to change next</h2>
+<p>The <a href="${repo}docs/BUGS.md">bug register</a> traces S01–S09 and seven earlier findings to their causes, commits and tests. <a href="day3/bug-register.csv" download>Download the CSV</a></p>
 <div class="row"><label>Show <select id="filter"><option value="all">All issues</option><option>Open</option><option>Verified</option><option value="P0">P0 issues</option></select></label><span role="status" id="total"></span></div>
 ${[...issues].sort((a,b)=>a.state.localeCompare(b.state)).map(t=>`<details class="ticket" id="${t.id}" data-state="${t.state}" data-priority="${t.priority}"><summary><span class="pill ${t.state==='Open'?'open':''}">${t.state} · ${t.priority}</span> ${t.id} · ${esc(t.title)}</summary>
 <p><b>Day ${t.day} · ${t.req}</b> · ${esc(t.evidence)}</p><p><b>Reproduce</b> · ${esc(t.repro)}</p><p><b>Acceptance</b> · ${esc(t.accept)}</p><a href="${sourceLink(t.link)}">Inspect evidence ↗</a></details>`).join('')}</section>
-<footer><p>Day 1 snapshot · ${day.commit.slice(0,7)} · ${day.node} · ${day.platform} ${day.arch}. All fixtures are synthetic. This evaluation cannot establish medical suitability or training outcomes.</p>
+<footer><p>Day 1 snapshot · ${day.commit.slice(0,7)} · ${day.node} · ${day.platform} ${day.arch}. Plans and diary examples are fictional. The photo evaluation uses public images. This evaluation cannot establish medical suitability or training outcomes.</p>
 <a href="${repo}evaluation/README.md">Run it yourself</a> · <a href="baseline/initial.json">Initial JSON</a> · <a href="baseline/verified.json">Replay JSON</a> · <a href="baseline/minilm-verified.json">MiniLM results</a> · <a href="${repo}EVIDENCE.md">Codex evidence</a></footer></main>
 <script>
 const misses=document.getElementById('misses'),correct=${JSON.stringify(model.rows.map(r=>!trouble.includes(r)))}

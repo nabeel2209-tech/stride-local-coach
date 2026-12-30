@@ -1,5 +1,11 @@
 # Codex Evidence Pack · Day 3
 
+[Bug register](docs/BUGS.md) · [CSV for review](evaluation/day3/bug-register.csv) · [Historical meal replay](tools/meal-history.mjs)
+
+OpenAI Codex (GPT-6) reviewed Git diffs and compared reported symptoms with the tests and saved results. No reasoning-effort setting was exposed. Run `node tools/meal-history.mjs` in a full clone to replay four earlier menu failures against six historical revisions and the checkout. Two separate causes of repeated menus were an index that skipped every other ingredient and a date calculation that treated all earlier dates as day one.
+
+The audit also replayed the 23 held-out cases using cached CLIP features. The predictions matched the published results. For B21, the full frame favoured samosa, while the nearest reference favoured vada. With reference support removed for diagnosis, the same scores produced samosa. This single example explains a regression. The production ranking and test split are unchanged. See the [register](docs/BUGS.md#reproduce-the-checks) for verification commands and limits.
+
 [Interactive results](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day3) · [Methods and limitations](docs/DAY3.md) · [Reproduction](evaluation/README.md#day-3-replay)
 
 | Stage | Decision and evidence |
