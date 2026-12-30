@@ -1,0 +1,8 @@
+{
+  "S10": {
+    "state": "Verified",
+    "title": "Complete the first-run journey on phone and desktop layouts",
+    "evidence": "Five Chrome viewport journeys passed, including 320 px and short landscape. The first step has three controls instead of 24. Each layout passed 23 page or dialog width checks. Keyboard checks covered validation, Escape and the reduced-motion machine control. Physical phone and assistive technology testing remain open.",
+    "link": "../docs/DAY4.md"
+  }
+}

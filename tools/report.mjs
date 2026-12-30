@@ -5,7 +5,8 @@ import {resolve} from 'node:path'
 const file=name=>new URL('../evaluation/'+name,import.meta.url)
 const load=name=>JSON.parse(readFileSync(file(name+'.json'),'utf8'))
 const first=load('baseline/initial'),day=load('baseline/verified'),model=load('baseline/minilm-verified')
-const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions')}
+const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions'),...load('day4/resolutions')}
+const browser=load('day4/browser'),journeys=browser.runs.filter(r=>r.version==='after')
 const prior=load('day3/before'),current=load('day3/after'),photos=load('day3/photo-test'),sources=load('day3/photos')
 const day3model=load('day3/minilm'),hold0=load('day3/hold-before'),hold1=load('day3/hold-after')
 const pct=x=>(x*100).toFixed(1)+'%'
@@ -55,12 +56,27 @@ button[aria-pressed=true],.pill{background:#164b38;color:white}.pill{border-radi
 footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #f37538;outline-offset:3px}
 @media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr;gap:0}.lane{display:flex;flex-direction:column;gap:16px;flex:1;min-width:0}.flows{display:flex;gap:6px}.lane span+span:before{content:'↓';top:-17px;left:45%}.lane span{font-size:12px;padding:8px;overflow-wrap:anywhere;flex:1}.lane span:first-child{flex:none}article,details,aside{padding:14px}nav .row{gap:10px}td,th{font-size:12px}progress{display:none}.grid span{font-size:12px}}
 @media print{header{background:white;color:#142d24}header p,header small,.grid span{color:inherit}.ticket,article{break-inside:avoid}button,nav{display:none}}
-</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#system">Architecture</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
-<main><header><small>Days 1–3 • Engineering report</small>
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px auto 0;max-width:900px}
+.gallery figure{margin:0}.gallery img{border-radius:12px;border:1px solid #dbe0d8}.gallery figcaption{font-weight:600;font-size:14px}
+@media(max-width:630px){.gallery{grid-template-columns:1fr;max-width:330px}}
+</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
+<main><header><small>Days 1–4 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
 <p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Two equipment bugs surfaced. Both fixes passed the same checks on replay.</p>
 <div class="grid">${cards.map(([v,l,s])=>'<div><b>'+v+'</b>'+l+'<span>'+s+'</span></div>').join('')}</div></header>
 <aside><p><b>Day 3 · The meal still needs a second look.</b> The photo model found more dishes. All 12 mixed meals needed a correction.</p><a href="#day3">See the data ↓</a></aside>
+<section id="day4"><small>Day 4 / Product experience</small><h2>From a first goal to a logged week</h2>
+<p>The old setup presented training and diet together. The new first step asks for a goal, experience and equipment. Users can review the schedule before saving and choose how to match a goal.</p>
+${rows(['Chrome viewport','Initial fields','Navigation targets ≥ 44 × 44 px','Screens without horizontal overflow','Full journey'],journeys.map(r=>{
+  const before=browser.runs.find(b=>b.version==='before'&&b.width===r.width)
+  const overflow=Object.values(r.screens)
+  return [r.width+' × '+r.height,before.setup.fields+' → '+r.setup.fields,before.home.targets+'/5 → '+r.home.targets+'/5',overflow.filter(n=>n===0).length+'/'+overflow.length,esc(r.journey)]
+}))}
+<p>These measurements cover open controls, five navigation buttons and the width of the page or active dialog. Tests ran in desktop Chrome with simulated viewports. A usability study and physical device checks remain open.</p>
+<details open><summary>Compare setup and inspect logged progress</summary>
+<div class="gallery">${[['before-390-setup','Before · long form'],['after-390-setup','After · guided setup'],['after-390-training','After · selected day']].map(([id,label])=>`<figure><figcaption>${label}</figcaption><a href="../evidence/day4/${id}.png"><img loading="lazy" width="390" height="844" src="../evidence/day4/${id}.png" alt="${label} on a phone layout"></a></figure>`).join('')}</div></details>
+<p>Four example workouts added up to 120 minutes. A second goal showed zero. Switching back restored 120 and undoing the most recent 40-minute entry left 80. Both goals used the same food diary.</p>
+<a href="${repo}docs/DAY4.md">Read the walkthrough ↗</a> · <a href="day4/browser.json">Browser measurements</a> · <a href="${repo}tools/experience.mjs">Replay script ↗</a></section>
 <section id="day3"><small>Day 3 / Recognition and recommendations</small><h2>What changed on real meal photos?</h2>
 <p>We reserved 19 meal photos and four non-food controls for testing. A separate set of 20 photos provided reference examples. We counted named dishes and grouped similar variants such as dosa and masala dosa.</p>
 ${rows(['Held-out photos','Before','After'],[

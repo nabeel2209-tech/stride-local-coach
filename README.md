@@ -2,13 +2,15 @@
 
 A local-first personal trainer prototype. Describe one goal at a time, confirm the suggested training focus, and choose a time budget, experience level, schedule and meal preference. Train for multiple goals with one daily time limit, one Indian menu and one food diary. Each goal keeps its own progress.
 
-[Bug register](docs/BUGS.md) · [Day 3 results](docs/DAY3.md) · [Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
+[Day 4 experience](docs/DAY4.md) · [Bug register](docs/BUGS.md) · [Day 3 results](docs/DAY3.md) · [Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
 
-![Stride dashboard](evidence/desktop.png)
+![Stride dashboard](evidence/day4/after-1366-today.png)
 
 ## [Open the live app](https://nabeel2209-tech.github.io/stride-local-coach/)
 
-Choose **New goal → Generate with browser AI**. GitHub Pages serves the static app from main. No laptop server, API key or paid AI endpoint is required. The browser downloads Transformers.js 2.17.2, WebAssembly and the quantized [MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) on demand. A browser worker compares your goal with training areas and ranks eligible exercises, ingredients and findings. The planner builds the routine and menu on your device. Unrecognized goals require confirmation. If model loading fails, the app labels the offline fallback.
+Choose **Set up my plan** in the sample dashboard or **New goal**. Enter one goal, choose your experience and equipment, then set a schedule. The first plan includes an optional Indian meal step. On **Review**, check the proposed first workout, adjust the focus or choose **Generate with browser AI**. Confirm with **Create my plan**.
+
+GitHub Pages serves the static app from main. No laptop server, API key or paid AI endpoint is required. The browser downloads Transformers.js 2.17.2, WebAssembly and the quantized [MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) on demand. A browser worker compares your goal with training areas and ranks eligible exercises, ingredients and findings. The planner builds the routine and menu on your device. Unrecognized goals require confirmation. If model loading fails, the app labels the offline fallback.
 
 The model file is about 23 MB plus the runtime. Caching depends on browser settings. Hosting and model providers receive normal file requests. The app keeps your goal text, plans and tracking data in the browser. History from localhost, the downloaded version and other devices remains separate.
 
@@ -23,7 +25,7 @@ ollama pull qwen2.5:7b
 node server.mjs
 ```
 
-Open http://127.0.0.1:4173 and choose **New goal → Generate with local AI**. The local model receives your goal, experience, schedule, time limits, available equipment, terrain, meal preference, preferred foods and exclusions alongside retrieved exercise IDs, food IDs and published findings. Weight and workout logs stay in the browser. If unavailable, the form labels its keyword fallback. Choose up to three focus areas and confirm them before creating a plan. Use OLLAMA_PORT for a nondefault local Ollama port. The server binds to loopback only.
+Open http://127.0.0.1:4173 and choose **New goal → Review → Generate with local AI**. The local model receives your goal, experience, schedule, time limits, available equipment, terrain, meal preference, preferred foods and exclusions alongside retrieved exercise IDs, food IDs and published findings. Weight and workout logs stay in the browser. If unavailable, the form labels its keyword fallback. Choose up to three focus areas and confirm them before creating a plan. Use OLLAMA_PORT for a nondefault local Ollama port. The server binds to loopback only.
 
 ## Verify the release
 
@@ -50,6 +52,12 @@ Replace the arguments with a source identifier and a permitted plain-text excerp
 
 Set the primary focus and any supporting work independently for each goal. For a new activity, start with a comfortable baseline. The Plan tab shows upcoming sessions. Open a session for timed blocks, exercise cues and a **Why this plan?** panel linking to relevant findings. Log actual time and effort to adjust later sessions. An event taper is available for trained runners and cyclists on blocks of at least four weeks.
 
+### Track progress
+
+In a routine, use **Log workout** to jump to actual minutes, date, effort and an optional performance measure. Open **Progress** to choose a rolling seven-day or four-week view. Select a bar for its entries. **Compare goals** switches the training detail while the food diary stays shared. Before logging, **Preview an example week** shows a fictional chart without saving it.
+
+[See phone and desktop layouts](docs/DAY4.md) · [Replay the browser journey](evaluation/README.md#day-4-browser-journey)
+
 ### One schedule across goals
 
 Open **Plan → Edit schedule** to set your daily limit (10–180 minutes), available weekdays and priority. The default on upgrade is the smallest active session limit. Your session maximum still limits each workout. The calendar protects completed work, avoids overlapping training and explains moved or shorter sessions. Flexible goals can use up to one extra week by default. Turn this off for a firm end date. Event plans keep their deadlines. Any sessions that still need dates appear above the calendar. [See the scheduling rules and limitations](docs/DAY2.md).
@@ -58,7 +66,7 @@ Open **Plan → Edit schedule** to set your daily limit (10–180 minutes), avai
 
 Create up to three active goals. Open **Goals** to switch, archive or restore plans. The goal selector changes training details. It keeps the same schedule, targets and food diary. **Developer mode** removes the cap in this browser. Anyone using the app can turn it on. Switching it off retains the current goal and up to two others, with additional goals archived. Earlier users with more than three goals can restore extras from the archive.
 
-Open **Today → View routine** or choose a session in **Plan**. The day number counts calendar days from the start of this goal. The summary shows the planned time for each category, coaching cues and the next scheduled session. Tap a colour tile to go to the first movement in that category. The exercise order stays the same, even when a category occurs more than once. In a logged session, the recorded duration appears separately from the planned breakdown.
+Open **Today → Full routine** or choose a session in **Plan**. The day number counts calendar days from the start of this goal. The summary shows the planned time for each category, coaching cues and the next scheduled session. Tap a colour tile to go to the first movement in that category. The exercise order stays the same, even when a category occurs more than once. In a logged session, the recorded duration appears separately from the planned breakdown.
 
 ![Squat, wall slide and bridge movement previews](evidence/routine.gif)
 

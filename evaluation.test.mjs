@@ -105,3 +105,26 @@ test('Day 3 paired results retain missed cases, independent image splits and nul
     assert.ok(read('index.html').includes('id="'+id+'" data-state="'+update.state+'"'))
   }
 })
+
+test('Day 4 pairs five Chrome layouts with the prior form and preserves the S10 evidence',()=>{
+  const results=load('day4/browser')
+  assert.deepEqual(results.errors,[])
+  const after=results.runs.filter(row=>row.version==='after')
+  assert.deepEqual(after.map(row=>row.width),[320,390,768,844,1366])
+  for(const row of after){
+    const initial=results.runs.find(r=>r.version==='before'&&r.width===row.width&&r.height===row.height)
+    assert.equal(initial.setup.fields,24)
+    assert.equal(row.setup.fields,3)
+    assert.equal(row.home.targets,5)
+    assert.equal(row.home.navOverflow,0)
+    assert.equal(row.setupVisible,true)
+    assert.equal(row.journey,'pass')
+    assert.ok(Object.keys(row.screens).length>=23)
+    assert.ok(Object.values(row.screens).every(n=>n===0))
+  }
+  assert.equal(load('issues').find(i=>i.id==='S10').state,'Open')
+  const item=load('day4/resolutions').S10
+  assert.ok(existsSync(file(item.link)))
+  assert.ok(read('index.html').includes('id="S10" data-state="'+item.state+'"'))
+  for(const [,path] of read('index.html').matchAll(/src="(\.\.\/evidence\/day4\/[^"]+)"/g))assert.ok(existsSync(file(path)))
+})

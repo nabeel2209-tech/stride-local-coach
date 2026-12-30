@@ -1,3 +1,17 @@
+# Codex Evidence Pack · Day 4
+
+[Walkthrough and measurement limits](docs/DAY4.md) · [Before and after](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day4) · [Chrome run](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52715888592)
+
+| Stage | Evidence |
+|---|---|
+| Baseline | Compared the [old goal form](evidence/day4/before-390-setup.png) with the [new first step](evidence/day4/after-390-setup.png). Retained the earlier Git revision and counted open controls in the same browser. |
+| Design and build | Added a non-blocking sample dashboard, an original SVG landscape, staged onboarding and an editable preview that runs the shared calendar on a draft. Progress uses actual completion dates and one shared food ledger. [Implementation](https://github.com/nabeel2209-tech/stride-local-coach/commit/5dce51f) |
+| Inspect and revise | Local browser launches failed under macOS sandbox restrictions. An isolated GitHub-hosted Chrome run exposed a small-screen visibility issue. Added a compact setup action, a goal comparison and a separate sample chart. Corrected a desktop false positive with [input hit testing](https://github.com/nabeel2209-tech/stride-local-coach/commit/0cd3d71). |
+| Verify | Five viewport journeys, 115 width checks, [raw results](evaluation/day4/browser.json), [progress tests](progress.test.cjs) and [reproduction commands](evaluation/README.md#day-4-browser-journey). Separate simulated DOM checks covered legacy diary review, rollback, three goals and swaps. |
+| Boundaries | The full Chrome journey uses local files and fictional inputs. Physical phones, screen readers, user studies and independent review remain open. |
+
+OpenAI Codex (GPT-6) handled source inspection, interface code, test design, visual review and documentation. The session exposed no configurable reasoning-effort value or controlled coding-model comparison. The app uses the existing optional MiniLM matcher. A separate jsdom check with a Node worker bridge ran the pinned model for a fictional gym shoulder goal. The confirmed plan retained ranked exercise, Indian food and evidence IDs. The Chrome journey requires no model download. Calendar previews and chart arithmetic are deterministic and have no new inference cost. No user history was exported.
+
 # Codex Evidence Pack · Day 3
 
 [Bug register](docs/BUGS.md) · [CSV for review](evaluation/day3/bug-register.csv) · [Historical meal replay](tools/meal-history.mjs)

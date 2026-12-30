@@ -79,3 +79,16 @@ node tools/photo-evaluate.mjs "$cache" --held > /tmp/stride-photo-test.json
 The downloader checks source digests and stops on changed images or rate limits. Keep the cache and rerun after the indicated delay. A changed source requires a reviewed fixture update. The CLI uses nearest-neighbour sampling of the same ten crop rectangles as the browser canvas. Differences in JPEG decoding, EXIF orientation or resampling can affect predictions. The comparison runs both policies on identical decoded pixels. The [manifest](day3/photos.json) and [method notes](../docs/DAY3.md) explain labels and licensing. Each prompt in [prompts.json](day3/prompts.json) was encoded with the pinned CLIP text model using the template “a photo of {description} served on a plate”. The current worker uses the saved reference index.
 
 The interactive report combines immutable Day 1 and Day 2 recordings with [Day 3 status](day3/resolutions.json). Run `node tools/report.mjs` after updating published results.
+
+## Day 4 browser journey
+
+Run from a full Git clone with Node 22+, Chrome and the optional test driver. The app and its unit tests still have no installation step. The [workflow](../.github/workflows/experience.yml) can also run manually on GitHub.
+
+```sh
+npm install --no-save --ignore-scripts --no-package-lock playwright-core@1.55.1
+node tools/experience.mjs
+```
+
+The [driver](../tools/experience.mjs) opens fresh Chrome contexts on local files, with reduced motion enabled. It loads the earlier scripts and styles from Git revision `09939ab` into a temporary folder. Only the revised app runs the new multi-step journey. See [measurements](day4/browser.json) and [definitions](../docs/DAY4.md). New results and fictional screenshots go to the ignored `browser-results/` directory. No user profiles, model service or credentials are needed.
+
+The issue tracker preserves the original S10 and applies [Day 4 verification](day4/resolutions.json) after the previous updates. Run `node tools/report.mjs` to refresh the static report.

@@ -6,7 +6,7 @@
 
 **Release boundary.** The hosted path should work without a paid key or a running laptop. Offline use means a local copy with deterministic matching. Machine demonstrations are illustrations. Clinical suitability, event readiness and exact nutrition from a photo are outside the tested scope.
 
-| ID | Acceptance criterion | Evidence or next check | Status through Day 3 |
+| ID | Acceptance criterion | Evidence or next check | Status through Day 4 |
 |---|---|---|---|
 | R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | 24/24 original cases and 15/18 separate cases |
 | R02 | Respect equipment, experience and exclusions even when an AI preference conflicts. Ordinary runs stay on land. | [Regression tests](../expansion.test.cjs), S02–03 | Verified on 2,160 sessions |
@@ -18,7 +18,7 @@
 | R08 | Let a person review, correct or discard a photo estimate. Quantify label and portion errors separately. | [Photo pipeline](../photo.js), S09 | 23 held-out photos. Dish family recall 40.4%. Weighed portions still needed |
 | R09 | Coordinate up to three active goals with a shared time limit and visible conflict resolution. Preserve independent history and developer mode. | [Coordinator tests](../coach.test.cjs), S04 | Verified · 9 sessions, 270 min, 0 dates over cap |
 | R10 | Count completed sessions and the day's food once across goals. Migrate legacy entries without silent data loss. | [Day 2 probes](../tools/day2-probes.mjs), S05 | Verified · one 475 kcal entry visible across all three views |
-| R11 | Complete onboarding, logging, swapping and review using phone and desktop layouts, keyboard and reduced motion. | S10 | Partial · real-device run pending |
+| R11 | Complete onboarding, logging, swapping and review using phone and desktop layouts, keyboard and reduced motion. | [S10](DAY4.md) | Verified in five Chrome layouts · physical device pending |
 | R12 | Keep sensitive data on device in hosted mode, verify download boundaries and run regression checks on every proposed release. | [Boundaries](ARCHITECTURE.md), S11 | Partial · CI, network audit and independent review pending |
 | R13 | Record model versions, available effort settings, controlled comparisons and failures. | [Evidence pack](../EVIDENCE.md), S12 | Runtime comparison complete. Coding-effort experiment pending |
 | R14 | Publish a reproducible free release with a working demo, evidence, limitations and source history. | [README](../README.md), S13 | Live prototype. Final release pending |
@@ -35,3 +35,11 @@ The tracker lives in [issues.json](../evaluation/issues.json) alongside the code
 * **Migration.** Given two identical-looking rows with different legacy owners, preserve both until reviewed. Verify a second migration has no further effect and that rollback restores both original histories.
 
 See the [replay and migration walkthrough](DAY2.md), [tests](../coach.test.cjs) and [Day 2 tracker updates](../evaluation/day2/resolutions.json). [Day 3 results](DAY3.md) include recognition failures and remaining nutrition gaps.
+
+### Day 4 acceptance scenarios
+
+* **First use**. Keep the sample available while a new plan is being drafted. Validate the current step and retain entries on Back. Verify that cancelling a foundation plan does not save it.
+* **Small screens**. Keep the setup button reachable above the phone navigation. Check the page or active dialog at each stage, including a long goal name. Operate the machine illustration using the keyboard with reduced motion enabled.
+* **Progress**. Count actual dates and durations. Keep goal metrics separate when switching or undoing. Preserve the shared diary after a meal swap, log and reload. Keep the example chart out of saved data.
+
+See the [Day 4 walkthrough](DAY4.md), [browser results](../evaluation/day4/browser.json) and [S10 resolution](../evaluation/day4/resolutions.json).
