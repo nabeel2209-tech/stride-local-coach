@@ -301,7 +301,7 @@ function manageGoals(){
     finish()
   })
 }
-const cuisineLabels={auto:'Detect from meals',south:'South Indian',north:'North Indian',indian:'Mixed Indian'}
+const cuisineLabels={auto:'Auto-detect',south:'South Indian',north:'North Indian',indian:'Mixed Indian'}
 function regularDiet(form){
   const usual=form.elements.usual.value.trim()
   const parsed=FoodText.regular(usual)
@@ -821,7 +821,8 @@ function render(){
     (sample?'Sample · ':'')+'Week '+(nextWeek+1)+' of '+goal.weeks:page==='Library'?'Exercise, food & research':scope
   $('title').textContent=({Today:'Your training day',Plan:'Training calendar',Progress:empty?'Your progress':goal.name,
     Nutrition:'Shared nutrition',Library:'Library'})[page]
-  $('add').textContent=GoalManager.canAdd(state)?'+ New goal':'Manage goals'
+  $('add').hidden=!GoalManager.canAdd(state)
+  $('manage').setAttribute('aria-label','Manage goals, '+GoalManager.count(state)+' active')
   $('goals').innerHTML=state.goals.map((g,i)=>'<option value="'+i+'">'+escapeText(g.name)+'</option>').join('')
   $('manage').textContent=state.developer?'Dev · '+GoalManager.count(state):'Goals '+GoalManager.count(state)+'/3'
   $('goals').value=state.active

@@ -39,9 +39,8 @@ async function run(dir,width,height,version){
     row.setupVisible=await page.evaluate(()=>{
       const c=document.querySelector('.intro button')
       if(!c)return null
-      const {bottom}=c.getBoundingClientRect()
-      const nav=document.getElementById('tabs').getBoundingClientRect()
-      return bottom<=Math.min(innerHeight,nav.top>0?nav.top:innerHeight)
+      const {top,bottom,left,right}=c.getBoundingClientRect()
+      return top>=0&&bottom<=innerHeight&&[top+2,bottom-2].every(y=>c.contains(document.elementFromPoint((left+right)/2,y)))
     })
     await shot('today')
     await click('#add')
@@ -63,7 +62,7 @@ async function run(dir,width,height,version){
     const fill=(name,value)=>page.locator('dialog [name="'+name+'"]').fill(String(value))
     const next=()=>click('#create [type=submit]')
     const esc=()=>page.keyboard.press('Escape')
-    if(height>=640)assert.equal(row.setupVisible,true)
+    assert.equal(row.setupVisible,true)
     assert.equal(row.home.targets,5)
     assert.equal(row.home.navOverflow,0)
     assert.equal(row.setup.fields,3)
