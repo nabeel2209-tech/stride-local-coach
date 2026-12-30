@@ -131,6 +131,16 @@ Each verification applies to the named case. Results on synthetic plans and labe
 - **Verification** — Apparatus coverage rose from 0/149 to 149/149. The tests check hand contact and weight-stack movement for both curls.
 - **Scope** — The tests check drawing geometry. They do not validate exercise technique.
 
+#### S01 follow-up · Missing supports and unreadable hand positions
+
+**Day 4 follow-up** · [Playback checks](../equipment.test.cjs) · [Animation preview](../evidence/equipment.gif)
+
+- **Reproduce** — Open Chair Lower Back Stretch, Standing Biceps Stretch, Finger Curls and Kneeling Forearm Stretch. Compare the illustrations with the written setup.
+- **Root cause** — Machine scenes covered selected IDs. The remaining renderer had only 13 body landmarks, ending at the wrists and ankles. A single equipment tag could omit the seat, mat or second implement. Independent elbow interpolation could separate clasped hands.
+- **Fix** — Share one equipment resolver across the overview, routine and library. Use fixed supports and joint-driven props. Author distinct views and grip details for the reported movements. Constrain common wrist coordinates through interpolation.
+- **Verification** — Check the four reported guides at 65 points in the loop. Exercise the Start and Finish buttons and pause the grip close-up. See the [evidence pack](../EVIDENCE.md#workout-equipment-and-motion-guides).
+- **Scope** — The historical Day 1 count above measures machines and cables only. This follow-up is outside the Day 3 totals.
+
 ### S02 · Cool-downs required unavailable equipment
 
 **Verified** · P1 · R02 · Day 1 · [Evidence](../expansion.test.cjs) · [3f5b627](https://github.com/nabeel2209-tech/stride-local-coach/commit/3f5b6278c671ff9dfdc0b7c4826082f76fd1705d)

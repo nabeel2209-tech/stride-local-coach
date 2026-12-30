@@ -1,3 +1,20 @@
+## Workout equipment and motion guides
+
+[Animated examples](evidence/equipment.gif) · [Reported cases](docs/BUGS.md#s01-follow-up--missing-supports-and-unreadable-hand-positions) · [Tests](equipment.test.cjs) · [Chrome verification](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52799578602)
+
+| Stage | Evidence |
+|---|---|
+| Diagnose | The previous guide identified 161 machine scenes but omitted equipment on other movements. Full-body estimates ended at the wrists. The four reported examples exposed missing supports, hand orientation and grip. |
+| Implement | [Equipment mapping](equipment.js) combines catalogue details and explicit accessory choices. [Selected views](demonstrations.js) provide dedicated poses for 96 catalogue exercises and additional routine drills. [SVG parts](apparatus.js) use the same joint positions as the moving person. The setup is shared across Library search, routine summaries and individual exercises. |
+| Review | Rendered start, intermediate and finish frames locally with jsdom and resvg. The checks exposed a small separation between clasped hands, inconsistent bar heights and a false chair requirement for Sit Squats. Added regression tests for all three. [Fixes and follow-up](https://github.com/nabeel2209-tech/stride-local-coach/compare/f7884a5...bb50d75). |
+| Coverage | All 887 records have a diagram and steps. 885 animate and two show static holds. 830 specify equipment, a support, an environment or a partner. The other 57 require none. 873 records offer links to two upstream reference images. Link paths were checked against the pinned archive. The app does not redistribute those photos. |
+| Verify | Node v26.15.1 passed 126 tests. The equipment tests sample 33 points for animated prop paths and 65 points for contact checks on the reported guides. The benchmark passed 12,191 assertions across 21 groups. The [browser replay](evidence/equipment/browser.json) covers five viewport sizes, per-exercise Start and Finish, reduced motion and a paused grip detail. |
+| Limits | The poses are illustrative. Catalogue-wide tests check drawing geometry, content and controls. Visual inspection covered selected movements. Individual variants, equipment configurations and technique have not been independently reviewed by a trainer. The planner still uses the original equipment eligibility rules. |
+
+The mobile views show [the chair](evidence/equipment/chair.png), [joined hands](evidence/equipment/clasp.png), [the barbell grip](evidence/equipment/grip.png) and [palms on the mat](evidence/equipment/palms.png).
+
+OpenAI Codex (GPT-6) inspected the catalogue, authored the SVG geometry, compared renders, wrote tests and prepared the release. A reasoning-effort setting was unavailable. No inference service was added. Run `node --test`, then `node tools/benchmark.mjs --compare > /tmp/stride-replay.json` and `node tools/day2-probes.mjs /tmp/stride-replay.json`. The isolated Chrome workflow runs `node tools/experience.mjs` with synthetic entries.
+
 # Codex Evidence Pack · Day 4
 
 [Walkthrough and measurement limits](docs/DAY4.md) · [Before and after](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day4) · [Chrome run](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52715888592)

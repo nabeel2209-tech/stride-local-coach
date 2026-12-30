@@ -1,0 +1,403 @@
+{
+  "base": "09939abc5ac50a3a7887718eecb5c2a9b3ed93da",
+  "commit": "bb50d75fe57bcf9cc3fb33857adf4b27b786d868",
+  "browser": "159.0.8154.58",
+  "runs": [
+    {
+      "version": "before",
+      "width": 320,
+      "height": 640,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 0
+      },
+      "setupVisible": null,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 24
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 320,
+      "height": 640,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "setupVisible": true,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 3
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "screens": {
+        "emptyProgress": 0,
+        "example": 0,
+        "home": 0,
+        "setup": 0,
+        "schedule": 0,
+        "meals": 0,
+        "pantry": 0,
+        "review": 0,
+        "personal": 0,
+        "routine": 0,
+        "loggedProgress": 0,
+        "machine": 0,
+        "guide-chair": 0,
+        "guide-clasp": 0,
+        "guide-grip": 0,
+        "guide-palms": 0,
+        "guide-goblet": 0,
+        "nutrition": 0,
+        "targets": 0,
+        "swap": 0,
+        "portion": 0,
+        "plan": 0,
+        "calendarEditor": 0,
+        "reload": 0,
+        "comparison": 0,
+        "longGoal": 0,
+        "longProgress": 0,
+        "threeGoals": 0
+      },
+      "journey": "pass"
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "height": 844,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 0
+      },
+      "setupVisible": null,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 24
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "height": 844,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "setupVisible": true,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 3
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "screens": {
+        "emptyProgress": 0,
+        "example": 0,
+        "home": 0,
+        "setup": 0,
+        "schedule": 0,
+        "meals": 0,
+        "pantry": 0,
+        "review": 0,
+        "personal": 0,
+        "routine": 0,
+        "loggedProgress": 0,
+        "machine": 0,
+        "guide-chair": 0,
+        "guide-clasp": 0,
+        "guide-grip": 0,
+        "guide-palms": 0,
+        "guide-goblet": 0,
+        "nutrition": 0,
+        "targets": 0,
+        "swap": 0,
+        "portion": 0,
+        "plan": 0,
+        "calendarEditor": 0,
+        "reload": 0,
+        "comparison": 0,
+        "longGoal": 0,
+        "longProgress": 0,
+        "threeGoals": 0
+      },
+      "journey": "pass"
+    },
+    {
+      "version": "before",
+      "width": 768,
+      "height": 1024,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 0
+      },
+      "setupVisible": null,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 24
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 0,
+        "fields": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 768,
+      "height": 1024,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "setupVisible": true,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 3
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "screens": {
+        "emptyProgress": 0,
+        "example": 0,
+        "home": 0,
+        "setup": 0,
+        "schedule": 0,
+        "meals": 0,
+        "pantry": 0,
+        "review": 0,
+        "personal": 0,
+        "routine": 0,
+        "loggedProgress": 0,
+        "machine": 0,
+        "guide-chair": 0,
+        "guide-clasp": 0,
+        "guide-grip": 0,
+        "guide-palms": 0,
+        "guide-goblet": 0,
+        "nutrition": 0,
+        "targets": 0,
+        "swap": 0,
+        "portion": 0,
+        "plan": 0,
+        "calendarEditor": 0,
+        "reload": 0,
+        "comparison": 0,
+        "longGoal": 0,
+        "longProgress": 0,
+        "threeGoals": 0
+      },
+      "journey": "pass"
+    },
+    {
+      "version": "before",
+      "width": 844,
+      "height": 390,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "setupVisible": null,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 24
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 844,
+      "height": 390,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "setupVisible": true,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 3
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "screens": {
+        "emptyProgress": 0,
+        "example": 0,
+        "home": 0,
+        "setup": 0,
+        "schedule": 0,
+        "meals": 0,
+        "pantry": 0,
+        "review": 0,
+        "personal": 0,
+        "routine": 0,
+        "loggedProgress": 0,
+        "machine": 0,
+        "guide-chair": 0,
+        "guide-clasp": 0,
+        "guide-grip": 0,
+        "guide-palms": 0,
+        "guide-goblet": 0,
+        "nutrition": 0,
+        "targets": 0,
+        "swap": 0,
+        "portion": 0,
+        "plan": 0,
+        "calendarEditor": 0,
+        "reload": 0,
+        "comparison": 0,
+        "longGoal": 0,
+        "longProgress": 0,
+        "threeGoals": 0
+      },
+      "journey": "pass"
+    },
+    {
+      "version": "before",
+      "width": 1366,
+      "height": 900,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "setupVisible": null,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 24
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 1366,
+      "height": 900,
+      "home": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "setupVisible": true,
+      "setup": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 3
+      },
+      "progress": {
+        "overflow": 0,
+        "navOverflow": 0,
+        "targets": 5,
+        "fields": 0
+      },
+      "screens": {
+        "emptyProgress": 0,
+        "example": 0,
+        "home": 0,
+        "setup": 0,
+        "schedule": 0,
+        "meals": 0,
+        "pantry": 0,
+        "review": 0,
+        "personal": 0,
+        "routine": 0,
+        "loggedProgress": 0,
+        "machine": 0,
+        "guide-chair": 0,
+        "guide-clasp": 0,
+        "guide-grip": 0,
+        "guide-palms": 0,
+        "guide-goblet": 0,
+        "nutrition": 0,
+        "targets": 0,
+        "swap": 0,
+        "portion": 0,
+        "plan": 0,
+        "calendarEditor": 0,
+        "reload": 0,
+        "comparison": 0,
+        "longGoal": 0,
+        "longProgress": 0,
+        "threeGoals": 0
+      },
+      "journey": "pass"
+    }
+  ],
+  "errors": []
+}

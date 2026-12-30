@@ -70,9 +70,15 @@ Open **Today → Full routine** or choose a session in **Plan**. The day number 
 
 ![Squat, wall slide and bridge movement previews](evidence/routine.gif)
 
-The faded figure marks the starting position. The solid figure moves along the direction of the red arrow. Use **Pause** to show the finish or **Play** to restart. The 2.6-second loop illustrates a movement. Follow the written timing for reps, holds and rest. Reduced-motion settings start with a still view.
+Check **What you’ll need** in a routine for the combined setup. Each guide lists its equipment above the figure. Try searching the **Library** for “chair”, “exercise mat”, “kettlebell” or “resistance band”. The search includes supports and accessories even when the original catalogue has a broad equipment tag.
 
-Sessions and the Library show stick figures and written instructions for all 887 exercises, including 123 stretches. The app animates 871 exercises and keeps 16 static when a second distinct pose is unavailable. All 68 machine and 81 cable entries show the apparatus. Twelve additional exercises show equipment mentioned in their setup. Green pads and gold contacts distinguish the machine from the moving figure. Geometry, travel and stack height are illustrative. Actual machines vary and the illustration does not prescribe a load. Other guides can omit equipment. Some references use one pose, a related movement or a simplified drawing. Read the steps before trying a movement. Seek qualified instruction for unfamiliar techniques.
+The faded figure shows the starting position. The solid figure moves along the red arrow. Select **Start** or **Finish** to inspect a pose, **Pause** to freeze the current frame and **Play** to continue. The 2.6-second loop illustrates movement. Follow the written timing for reps, holds and rest. Reduced-motion settings start with a still view.
+
+![Chair stretch, standing biceps stretch, finger curl close-up, kneeling forearm stretch, kettlebell swing, resistance band raise, supported dumbbell row, goblet squat and push-up](evidence/equipment.gif)
+
+Routines and the Library share illustrated instructions for all 887 exercises, including 123 stretches. There are 885 animated guides and two stationary holds, Plank and Brachialis-SMR. The equipment layer covers free weights, bands, seats, floor mats, sport equipment and other supports. All 68 machine and 81 cable entries retain their apparatus. Green pads and gold contact points help distinguish equipment from the figure.
+
+The illustrations simplify depth, joint angles and grip. Some use estimated poses or a related movement. Read the steps before trying an exercise. Seek qualified instruction for unfamiliar techniques. The figures and instructions work offline. For 873 exercises, optional links below the steps open two [Free Exercise DB reference photos](https://github.com/yuhonas/free-exercise-db/tree/40ffb4040e8a7cc3f54d9f2b112ee24ad2a150f0/exercises) on GitHub. No photos are requested until you select a link.
 
 ![Machine curl, cable rope curl and leg extension](evidence/machines.gif)
 
