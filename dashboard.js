@@ -24,7 +24,7 @@ const Dashboard=(()=>{
     '<button data-page="'+label+'" '+(label===page?'class="current" aria-current="page"':'')+'>'+icon(label)+label+'</button>').join('')
   function intro(){
     return `<section class="card intro"><small>${icon('target')} Sample plan</small><h2>Make it yours</h2>
-      <p>Tell Stride what you’re training for. Get a routine that fits your day and Indian meals that fit your tastes.</p>
+      <p>Build a routine around your goals, your schedule and the Indian meals you already eat.</p>
       <button data-create-goal="yes" class="dark">Set up my plan ${arrow}</button>
       <p class="privacy">No account needed · Saved in this browser</p></section>`
   }
@@ -70,7 +70,7 @@ const Dashboard=(()=>{
       <h3>${escapeText(dish.name)}</h3><p>${dish.kcal} kcal · ${dish.protein} g protein</p></div>`:'<p>Check today’s diary and food settings.</p>')+
       '<button class="soft" data-log-food>Log a meal '+arrow+'</button>','<button data-page="Nutrition">Menu '+arrow+'</button>')
   }
-  function plot(data,days){
+  function plot(data,days,example=false){
     const max=Math.max(1,...data.buckets.map(b=>b.minutes))
     const bars=data.buckets.map((b,i)=>{
       const text=b.from===b.to?dayName(b.from):dateLabel(b.from)
@@ -81,12 +81,12 @@ const Dashboard=(()=>{
     const previous=data.previous===null?'No entries in the previous '+days+' days':
       data.minutes===data.previous?'Same time as the previous '+days+' days':Math.abs(data.minutes-data.previous)+' min '+(data.minutes>data.previous?'more':'less')+' than the previous '+days+' days'
     const range=[7,28].map(n=>'<button data-period="'+n+'" aria-pressed="'+(n===days)+'">'+(n===7?'7 days':'4 weeks')+'</button>').join('')
-    return card('Training time',`<p>${dateLabel(data.start)} – ${dateLabel(data.end)} · Selected goal</p>
+    return card(example?'Example week':'Training time',`<p>${dateLabel(data.start)} – ${dateLabel(data.end)} · ${example?'Fictional sessions · Nothing saved':'Selected goal'}</p>
       <div class="metrics"><div><b>${data.minutes}</b>Minutes</div><div><b>${data.sessions}</b>Sessions</div><div><b>${data.activeDays}</b>Active days</div></div>
       <p>${previous}</p>
-      ${data.sessions?'<div class="bars" role="group" aria-label="Logged minutes by '+(days===7?'day':'week')+'">'+bars+'</div><p class="reason" id="bucketDetail" aria-live="polite">Select a bar to inspect the logged sessions.</p>':
-        '<p class="reason">No sessions logged in this period. Completed workouts appear here on their actual dates.</p><button class="soft" data-page="Plan">View calendar '+arrow+'</button>'}`,
-      '<div class="period" role="group" aria-label="Time range">'+range+'</div>')
+      ${data.sessions?'<div class="bars" role="group" aria-label="Logged minutes by '+(days===7?'day':'week')+'">'+bars+'</div><p class="bucketDetail reason" aria-live="polite">Select a bar to inspect the logged sessions.</p>':
+        '<p class="reason">Log a workout to see your time by day or week. Select a bar to review the session.</p><button class="soft" data-page="Plan">View calendar '+arrow+'</button>'}`,
+      example?'':'<div class="period" role="group" aria-label="Time range">'+range+'</div>')
   }
   function effort(data){
     if(!data.sessions)return ''
@@ -104,14 +104,36 @@ const Dashboard=(()=>{
         ${values.length>1?'<div class="spark" aria-hidden="true">'+values.map(x=>'<i style="height:'+Math.max(3,x.value/top*100)+'%"></i>').join('')+'</div>':''}</div>`
     }).join(''))
   }
-  function progress(goal,plan,shared,days,history){
+  function compare(goals,active,days){
+    if(goals.length<2)return ''
+    const rows=goals.map((goal,index)=>{
+      const stats=Progress.trend(goal,today(),days)
+      const pct=Math.min(100,Math.round(100*stats.completed/stats.planned))
+      return `<button class="compare" data-compare="${index}" aria-pressed="${index===active}">
+        <strong>${escapeText(goal.name)}</strong><span>${stats.minutes} min</span>
+        <div class="meter"><i style="width:${pct}%"></i></div><span>${pct}%</span>
+      </button>`
+    }).join('')
+    return card('Compare goals','<p>Time logged in the last '+days+' days and overall session completion. Select a goal for details.</p>'+rows)
+  }
+  function exampleWeek(){
+    // A separate display-only preview. Never write example sessions to a goal.
+    return {logs:[20,30,15,25].map((minutes,i)=>({
+      completed:SharedCoach.shift(today(),2*i-6),minutes,title:['Easy run','Strength','Mobility','Easy run'][i],
+      effort:['Easy','Moderate','Easy','Moderate'][i]
+    })),days:4,weeks:1}
+  }
+  function progress(goal,plan,shared,days,history,goals,active){
+
     const data=Progress.trend(goal,today(),days)
     const food=Progress.diary(shared,data.start,data.end)
     const diet=card('Shared food diary',food.average?
       '<p>Average per logged day · '+food.days+' of '+days+' days</p><div class="actuals"><b>'+food.average.kcal+' kcal</b>'+meters(food.average)+'</div><p>Includes partial entries across all goals. Days without logs are excluded.</p>':
       '<p>No meals logged for these dates. Shared totals will appear here.</p>','<button data-page="Nutrition">Diary '+arrow+'</button>')
-    return '<div class="grid"><div class="stack">'+plot(data,days)+performance(data)+history+
-      '</div><div class="stack">'+completion(goal,plan,data,false)+effort(data)+diet+'</div></div>'
+    const example=!data.completed?'<details class="example"><summary>Preview an example week</summary>'+plot(Progress.trend(exampleWeek(),today()),7,true)+'</details>':''
+    const historyBlock=data.completed?'<div class="history">'+history+'</div>':''
+    return '<div class="grid progressGrid"><div class="stack">'+plot(data,days)+example+performance(data)+historyBlock+
+      '</div><div class="stack">'+completion(goal,plan,data,false)+compare(goals,active,days)+effort(data)+diet+'</div></div>'
   }
-  return {icon,nav,intro,hero,overview,completion,meals,progress}
+  return {icon,nav,intro,hero,overview,completion,meals,progress,exampleWeek}
 })()

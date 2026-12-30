@@ -798,7 +798,7 @@ function combinedSchedule(){
     '<button aria-label="Previous week" data-week="-1" '+(dates[0]<start?'':'disabled')+'>←</button>'+
     '<button aria-label="Return to this week" data-week="reset">'+range+'</button>'+
     '<button aria-label="Next week" data-week="1" '+(dates.at(-1)>end?'':'disabled')+'>→</button></div>':''
-  const notes='<p class="muted">'+state.dailyLimit+' min per day · '+state.weekdays.length+' available days · '+(state.allowExtra?'Extra week allowed':'Fixed end dates')+'</p>'
+  const notes='<p class="muted">'+state.dailyLimit+' min per day · '+state.weekdays.length+' available days'+(showWeek?(state.allowExtra?' · Extra week allowed':' · Fixed end dates'):'')+'</p>'
   const adjust=showWeek?conflicts(calendar):calendar.pending.length||calendar.over.length?
     '<button class="foodWarning" data-page="Plan">Review schedule conflicts →</button>':''
   return card(showWeek?'All goals':'Next 7 days',notes+adjust+nav+
@@ -852,7 +852,7 @@ function render(){
       row(s.completed?dateLabel(s.completed):'—',s.title,s.minutes+' min · '+s.effort+(s.metric!=null&&s.metric!==''?' · '+s.metric+' '+s.unit:''))).join('')+
       '<button id="undo">Undo last log</button>':'<p>Your actual minutes, effort and optional performance measure will appear after your first session.</p>')
     $('view').innerHTML=empty?card('No active goals','<button data-create-goal="yes" class="dark">Start a plan</button><p>Restore an archived goal in Goals to see its history.</p>'):
-      Dashboard.progress(goal,plan,shared(),progressDays,history)
+      Dashboard.progress(goal,plan,shared(),progressDays,history,state.goals,state.active)
     return
   }
   const focus=empty?'':card('Training focus','<h3>'+escapeText(goal.name)+'</h3>'+goal.areas.map(a=>row('→',Stride.library[a][0],Stride.library[a][3]+' tracked')).join('')+
@@ -932,7 +932,7 @@ function newGoal(){
     const cal=SharedCoach.calendar(preview,today())
     const plan=cal.plans.at(-1),start=plan[0]
     const info=first?fields.diet.value+' Indian menu':'Shared Indian menu'
-    $('planReview').innerHTML='<h3>'+escapeText(data.name)+'</h3><p>'+plan.length+' sessions over '+data.weeks+' weeks · '+info+'</p>'+
+    $('planReview').innerHTML='<h3>'+escapeText(data.name)+'</h3><p>'+plan.length+(plan.length===1?' session':' sessions')+' over '+data.weeks+(data.weeks===1?' week':' weeks')+' · '+info+'</p>'+
       '<p class="reason">'+(start.date?'First session · '+dateLabel(start.date)+' · '+escapeText(start.title)+' · '+start.minutes+' min':'Your first session needs a date.')+'</p>'+
       (cal.pending.length?'<p class="foodWarning">'+cal.pending.length+' sessions across your goals need dates. Go back to adjust time or edit the schedule in Plan.</p>':'')
     const general=data.areas[0]==='general'||draft.coverage==='foundation'
@@ -1020,7 +1020,10 @@ function newGoal(){
       const picks=[...result.exercises.map(id=>Training.byId.get(id)?.name),...result.foods.map(id=>Nutrition.byId.get(id)?.label)].filter(Boolean)
       if(picks.length)advice+=' Suggested choices include '+picks.slice(0,6).join(' · ')+'.'
       advice+=' '+result.evidence.length+' research matches.'
-    }catch{if(hosted)advice='Browser AI unavailable. Using offline matching. Check the focus before continuing.'}
+    }catch{
+      result={}
+      advice=(hosted?'Browser AI':'Local model')+' unavailable. Your current focus is still selected. Review it before continuing.'
+    }
     if(!form.isConnected||!modal.open||id!==request)return
     if(result.areas&&fields.name.value.trim()===goal){
       draft=result
@@ -1039,7 +1042,7 @@ function newGoal(){
   }
   function values(){
     const data=Object.fromEntries(new FormData(form))
-    if(!data.name.trim())return
+    data.name=data.name.trim()
     for(const key of ['days','weeks','minutes','baseline'])data[key]=Number(data[key])
     data.event=fields.event.checked
     data.areas=[...new Set([data.primary,data.secondary,data.third].filter(Boolean))]
@@ -1122,6 +1125,11 @@ function showSession(index,target,owner){
     <button class="orange" type="submit">Log completed session</button></form>`:'<p class="note">'+(s.done?'Logged '+dateLabel(s.completed)+' · '+s.effort:'Preview · Complete earlier sessions first.')+'</p>'))
   const modal=$('modal')
   modal.classList.add('routine')
+  if(goal.demo){
+    const notice=document.createElement('p')
+    notice.textContent='Sample workout · Your first goal will replace this workout and its logs.'
+    modal.querySelector('.sessionDate').before(notice)
+  }
   if(canLog){
     const jumpToLog=document.createElement('button')
     jumpToLog.className='soft'
@@ -1194,18 +1202,24 @@ document.addEventListener('click',e=>{
     document.querySelector('[data-period="'+progressDays+'"]').focus({preventScroll:true})
     return
   }
-  if(action.dataset.bucket!==undefined){
-    const bucket=Progress.trend(current(),today(),progressDays).buckets[Number(action.dataset.bucket)]
-    for(const button of document.querySelectorAll('[data-bucket]'))button.setAttribute('aria-pressed',String(button===action))
-    const items=current().logs.filter(s=>s.completed>=bucket.from&&s.completed<=bucket.to)
-    $('bucketDetail').textContent=dateLabel(bucket.from)+(bucket.from===bucket.to?'':' – '+dateLabel(bucket.to))+' · '+
-      (items.map(s=>s.title+' ('+s.minutes+' min, '+s.effort+')').join(' · ')||'No session logged')
+  if(action.dataset.compare!==undefined){
+    state.active=Number(action.dataset.compare)
+    save()
+    $('title').focus({preventScroll:true})
+    window.scrollTo(0,0)
     return
   }
-  if(action.dataset.jump){
-    const key=action.dataset.jump
-    $(key==='quickLog'?'ateText':key).focus({preventScroll:true})
-    $(key).scrollIntoView({block:'start'})
+  if(action.dataset.bucket!==undefined){
+    const example=action.closest('.example')
+    const goal=example?Dashboard.exampleWeek():current()
+    const bucket=Progress.trend(goal,today(),example?7:progressDays).buckets[Number(action.dataset.bucket)]
+    const panel=action.closest('.card')
+    for(const button of panel.querySelectorAll('[data-bucket]'))button.setAttribute('aria-pressed',String(button===action))
+    const items=goal.logs.filter(s=>s.completed>=bucket.from&&s.completed<=bucket.to)
+    const details=panel.querySelector('.bucketDetail')
+    details.textContent=dateLabel(bucket.from)+(bucket.from===bucket.to?'':' – '+dateLabel(bucket.to))+' · '+
+      (items.map(s=>s.title+' ('+s.minutes+' min, '+s.effort+')').join(' · ')||'No session logged')
+    details.scrollIntoView({block:'nearest'})
     return
   }
   if(action.id==='scheduleSettings')return calendarEditor()
