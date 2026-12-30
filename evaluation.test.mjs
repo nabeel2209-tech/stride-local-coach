@@ -128,3 +128,50 @@ test('Day 4 pairs five Chrome layouts with the prior form and preserves the S10 
   assert.ok(read('index.html').includes('id="S10" data-state="'+item.state+'"'))
   for(const [,path] of read('index.html').matchAll(/src="(\.\.\/evidence\/day4\/[^"]+)"/g))assert.ok(existsSync(file(path)))
 })
+
+test('Day 5 evidence pairs the same cases and ties each result to the recorded CI build',()=>{
+  const ci=load('day5/ci'),base=load('day5/baseline'),fixed=load('day5/privacy')
+  assert.equal(ci.jobs.length,5)
+  assert.ok(ci.jobs.every(j=>j.conclusion==='success'))
+  assert.equal(ci.jobs.filter(j=>j.passed===135).length,2)
+  assert.equal(ci.jobs.find(j=>j.name.includes('audit')).npmFindings,0)
+  assert.equal(base.browser,fixed.browser)
+  assert.equal(base.commit,load('day5/initial-review').commit)
+  assert.notEqual(base.commit,ci.commit)
+  assert.deepEqual(fixed.runs.map(r=>r.test),base.runs.map(r=>r.test))
+  assert.equal(new Set(fixed.runs.map(r=>r.test)).size,11)
+  assert.equal(base.runs.filter(r=>r.passed).length,2)
+  assert.equal(fixed.runs.find(r=>r.test==='hosted-private-flow').blocked,3)
+  assert.equal(fixed.runs.find(r=>r.test==='worker-completion').simulated,3)
+  for(const r of fixed.runs){
+    assert.ok(r.passed&&r.gets>0&&r.marked===0&&r.unexpected===0&&r.errors===0,r.test)
+  }
+  assert.ok(!read('index.html').includes('<td>undefined</td>'))
+  for(const name of ['privacy','browser','review','offline-22','offline-24']){
+    assert.equal(load('day5/'+name).commit,ci.commit,name)
+  }
+  for(const version of [22,24]){
+    const run=load('day5/offline-'+version)
+    assert.equal(Number(run.node.split('.')[0].slice(1)),version)
+    assert.equal(Object.keys(run.gates).length,21)
+    assert.equal(Object.values(run.gates).reduce((n,g)=>n+g.total,0),12191)
+    assert.ok(Object.values(run.gates).every(g=>g.total===g.passed))
+  }
+  const journey=load('day5/browser')
+  assert.deepEqual(journey.errors,[])
+  const layouts=journey.runs.filter(r=>r.version==='after')
+  assert.deepEqual(layouts.map(r=>r.width),[320,390,768,844,1366])
+  for(const r of layouts){
+    assert.equal(r.journey,'pass')
+    assert.equal(Object.keys(r.screens).length,28)
+    assert.ok(Object.values(r.screens).every(n=>n===0))
+  }
+  const scans=['initial-review','review','follow-up'].map(name=>load('day5/'+name))
+  assert.deepEqual(scans.map(s=>s.findings.filter(f=>f.severity===2).length),[1,0,0])
+  assert.deepEqual(scans.map(s=>s.findings.filter(f=>f.severity===1).length),[22,23,22])
+  const update=load('day5/resolutions').S11
+  assert.equal(load('issues').find(t=>t.id==='S11').state,'Open')
+  assert.equal(update.state,'Verified')
+  assert.ok(existsSync(file(update.link)))
+  assert.ok(read('index.html').includes('id="S11" data-state="Verified"'))
+})

@@ -1,0 +1,162 @@
+{
+  "commit": "6b8db37f0f9659da747a2302c5e5a66b10d4cbcb",
+  "files": 57,
+  "rules": [
+    "no-identical-expressions",
+    "no-identical-conditions",
+    "no-duplicated-branches",
+    "no-ignored-return",
+    "no-all-duplicated-branches",
+    "no-duplicate-in-composite",
+    "no-async-constructor",
+    "no-redundant-assignments",
+    "no-use-of-empty-return-value",
+    "operation-returning-nan",
+    "no-invariant-returns",
+    "array-callback-without-return",
+    "no-duplicate-test-title",
+    "for-loop-increment-sign",
+    "misplaced-loop-counter",
+    "no-undefined-assignment"
+  ],
+  "findings": [
+    {
+      "file": "app.js",
+      "line": 809,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "app.js",
+      "line": 1190,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "apparatus.js",
+      "line": 56,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "coach.js",
+      "line": 104,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "engine.js",
+      "line": 115,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "equipment.js",
+      "line": 141,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "food-text.js",
+      "line": 103,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "food-text.js",
+      "line": 172,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "guides.js",
+      "line": 96,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "machines.js",
+      "line": 237,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "machines.js",
+      "line": 360,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "meal-rotation.js",
+      "line": 87,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "nutrition.js",
+      "line": 63,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "nutrition.js",
+      "line": 127,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "nutrition.js",
+      "line": 297,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "nutrition.js",
+      "line": 333,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "photo.js",
+      "line": 38,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "recipes.js",
+      "line": 89,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "recipes.js",
+      "line": 152,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "targets.js",
+      "line": 44,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "targets.js",
+      "line": 58,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "training.js",
+      "line": 29,
+      "ruleId": "sonarjs/cognitive-complexity",
+      "severity": 1
+    },
+    {
+      "file": "tools/build-food-index.mjs",
+      "line": 8,
+      "ruleId": "sonarjs/no-undefined-assignment",
+      "severity": 2
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "commit": "479a70dcccb7cf9323e8ee2b4f26fdf67a64718d",
+  "id": 52810760533,
+  "run": "https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52810760533",
+  "jobs": [
+    {
+      "id": 163471618805,
+      "name": "Chrome / journey",
+      "conclusion": "success"
+    },
+    {
+      "id": 163471619222,
+      "name": "Chrome / privacy",
+      "conclusion": "success"
+    },
+    {
+      "id": 163471619226,
+      "name": "Static review and dependency audit",
+      "conclusion": "success",
+      "npmFindings": 0
+    },
+    {
+      "id": 163471619240,
+      "name": "Offline coaching / Node 24",
+      "conclusion": "success",
+      "passed": 135
+    },
+    {
+      "id": 163471619366,
+      "name": "Offline coaching / Node 22",
+      "conclusion": "success",
+      "passed": 135
+    }
+  ]
+}

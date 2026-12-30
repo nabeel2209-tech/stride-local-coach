@@ -85,10 +85,34 @@ The interactive report combines immutable Day 1 and Day 2 recordings with [Day 3
 Run from a full Git clone with Node 22+, Chrome and the optional test driver. The app and its unit tests still have no installation step. The [workflow](../.github/workflows/experience.yml) can also run manually on GitHub.
 
 ```sh
-npm install --no-save --ignore-scripts --no-package-lock playwright-core@1.55.1
+npm ci --ignore-scripts --no-audit --no-fund
 node tools/experience.mjs
 ```
 
 The [driver](../tools/experience.mjs) opens fresh Chrome contexts on local files, with reduced motion enabled. It loads the earlier scripts and styles from Git revision `09939ab` into a temporary folder. Only the revised app runs the new multi-step journey. See [measurements](day4/browser.json) and [definitions](../docs/DAY4.md). New results and fictional screenshots go to the ignored `browser-results/` directory. No user profiles, model service or credentials are needed.
 
 The issue tracker preserves the original S10 and applies [Day 4 verification](day4/resolutions.json) after the previous updates. Run `node tools/report.mjs` to refresh the static report.
+
+## Day 5 engineering checks
+
+Use a full Git clone, Node 24, npm and installed Google Chrome. The browser driver is a development dependency. The core tests run on Node 22 or 24 without installing packages. The server tests open an ephemeral loopback port and use a substitute interpreter. No model credentials or real profiles are needed.
+
+```sh
+node --test
+node tools/benchmark.mjs > /tmp/stride-evaluation.json
+node tools/day2-probes.mjs /tmp/stride-evaluation.json
+node tools/report.mjs
+git diff --exit-code -- evaluation/index.html
+npm ci --ignore-scripts --no-audit --no-fund
+npm run lint
+node tools/review.mjs
+npm audit --audit-level=high
+node tools/privacy.mjs --baseline
+npm run test:browser
+```
+
+The [privacy driver](../tools/privacy.mjs) reads the earlier app with Git at revision `6b8db37` for the optional baseline. That comparison records expected failures. The current suite exits unsuccessfully if any scenario fails. The [workflow](../.github/workflows/experience.yml) can also run the comparison from **Run workflow**. The intercepted HTTPS origin never needs a DNS entry. Results use isolated browser contexts and do not read your existing diary. View `browser-results/baseline.json`, `privacy.json` and `results.json` in the ignored output directory.
+
+[Recorded run](day5/ci.json) contains the run and job IDs with the test and audit counts from the logs. The [Node 22](day5/offline-22.json), [Node 24](day5/offline-24.json), [journey](day5/browser.json), [baseline](day5/baseline.json), [privacy](day5/privacy.json) and [review](day5/review.json) JSON files are the selected CI outputs. The [initial static scan](day5/initial-review.json) used `node tools/review.mjs PATH_TO_6b8db37_CHECKOUT`. The [follow-up scan](day5/follow-up.json) was checked against the later CI output. Earlier snapshots and issue definitions are kept unchanged. The report applies [S11](day5/resolutions.json) after the previous resolutions.
+
+After publishing a clean checkout, run `node tools/verify-release.mjs`. This separate network check compares public Pages responses with the local app, workers, model indexes and evaluation report. It sends only asset requests with the checkout revision. A mismatch fails the check. It does not run model inference.

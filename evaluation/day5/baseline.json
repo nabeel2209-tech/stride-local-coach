@@ -1,0 +1,116 @@
+{
+  "commit": "6b8db37f0f9659da747a2302c5e5a66b10d4cbcb",
+  "browser": "159.0.8154.58",
+  "network": "intercepted",
+  "runs": [
+    {
+      "test": "hosted-private-flow",
+      "gets": 59,
+      "blocked": 3,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 0,
+      "passed": true
+    },
+    {
+      "test": "worker-completion",
+      "gets": 33,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 0,
+      "passed": true,
+      "simulated": 3
+    },
+    {
+      "test": "malformed-nested-record",
+      "gets": 55,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 1,
+      "passed": false,
+      "failedAt": "unreadable entry"
+    },
+    {
+      "test": "blocked-storage",
+      "gets": 27,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 1,
+      "passed": false,
+      "failedAt": "temporary plan"
+    },
+    {
+      "test": "unreadable-storage",
+      "gets": 27,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 1,
+      "passed": false,
+      "failedAt": "protected existing records"
+    },
+    {
+      "test": "quota-retry",
+      "gets": 28,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 0,
+      "passed": false,
+      "failedAt": "write fails"
+    },
+    {
+      "test": "meal-quota-retry",
+      "gets": 28,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 0,
+      "passed": false,
+      "failedAt": "meal write fails"
+    },
+    {
+      "test": "legacy-isolation",
+      "gets": 55,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 1,
+      "passed": false,
+      "failedAt": "bad original and backup"
+    },
+    {
+      "test": "newer-diary-wins",
+      "gets": 56,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 0,
+      "passed": false,
+      "failedAt": "stale edit"
+    },
+    {
+      "test": "abandoned-work",
+      "gets": 28,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 0,
+      "passed": false,
+      "failedAt": "discard onboarding"
+    },
+    {
+      "test": "erase-and-stale-tab",
+      "gets": 56,
+      "blocked": 0,
+      "unexpected": 0,
+      "marked": 0,
+      "errors": 0,
+      "passed": false,
+      "failedAt": "erase cancelled"
+    }
+  ]
+}

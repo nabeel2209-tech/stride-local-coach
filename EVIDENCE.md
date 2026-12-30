@@ -1,3 +1,18 @@
+# Codex Evidence Pack · Day 5
+
+[Judging guide](docs/DAY5.md) · [Paired CI run](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52810760533) · [Independent code review](docs/REVIEW.md) · [Privacy audit](docs/PRIVACY.md) · [Reproduce](evaluation/README.md#day-5-engineering-checks)
+
+| Stage | Work and evidence |
+|---|---|
+| Inspect | Traced startup, local storage writes, import snapshots, worker lifecycles, HTTP requests and the former branch-only browser workflow. Retained the original revision and the [initial failing CI run](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52809184104). |
+| Design and build | [db9b991](https://github.com/nabeel2209-tech/stride-local-coach/commit/db9b991) added automatic CI, exact development dependencies, Chrome request interception, lint and static checks. App startup and the core tests remain independent of npm installation. |
+| Independent review | With user approval, a separate read-only Codex agent reproduced five defects using fictional Node and jsdom data. It verified the first repairs and found an additional malformed-record case. [Findings and dispositions](docs/REVIEW.md) |
+| Fix and retest | [c7a0f98](https://github.com/nabeel2209-tech/stride-local-coach/commit/c7a0f98) protected the diary and released abandoned drafts. [e256df2](https://github.com/nabeel2209-tech/stride-local-coach/commit/e256df2) validated nested data, narrowed a fixture to HTTPS and exercised worker completion with controlled scores. [479a70d](https://github.com/nabeel2209-tech/stride-local-coach/commit/479a70d) reduced local AI inputs and added disconnect checks. |
+| Evaluate | The same [11 cases](evaluation/day5/privacy.json) improved from [2 passes](evaluation/day5/baseline.json) to 11. The [five CI jobs](evaluation/day5/ci.json) passed. [Follow-up](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52811228365) removed a new complexity warning and added [public byte verification](tools/verify-release.mjs). |
+| Preserve | Added a consistency test for the recorded evidence, published the failure counts and resolved [S11](evaluation/day5/resolutions.json) without editing the original issue list. [Commands and artifacts](evaluation/README.md#day-5-engineering-checks) |
+
+**Models and tools.** The implementing and independent read-only agents were both OpenAI Codex GPT-6. No explicit effort setting was available. The reviewer ran separately and did not author the fixes. No coding-model comparison or human sign-off is claimed. Deterministic Node, Playwright, ESLint and SonarJS checks handled repeatable assertions. A local Chrome launch was blocked by the macOS sandbox. Real browser runs used GitHub-hosted Chrome. Node and jsdom were also used locally. The app's MiniLM, CLIP and optional Qwen selections were unchanged. Tests blocked model downloads, substituted a deterministic module for worker completion and used a substitute local interpreter. They do not measure recognition accuracy or live provider behavior. See [Day 3](docs/DAY3.md) for the actual recognition evaluation.
+
 ## Workout equipment and motion guides
 
 [Animated examples](evidence/equipment.gif) · [Reported cases](docs/BUGS.md#s01-follow-up--missing-supports-and-unreadable-hand-positions) · [Tests](equipment.test.cjs) · [Chrome verification](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52799578602)

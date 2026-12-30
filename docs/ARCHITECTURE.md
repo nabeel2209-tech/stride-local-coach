@@ -18,7 +18,8 @@ flowchart TB
     Store[("localStorage • stride-v2")]
     UI -->|goal text or image crops| W
     W -->|scores| UI
-    UI <-->|goal state, logs and settings| Store
+    UI <-->|goal state, logs and settings| Storage["storage.js • snapshot and recovery"]
+    Storage <--> Store
     UI -->|confirmed inputs| Local
     Data --> Local
     Local -->|dated sessions and meals| UI
@@ -34,11 +35,11 @@ flowchart TB
 
 | Boundary | Data crossing it | Control and remaining risk |
 |---|---|---|
-| Page and model hosts | Static requests for code, data, WASM and weights | The hosted app performs inference locally. Providers receive normal requests. Downloaded JavaScript executes with browser privileges. A network trace and dependency review remain open. |
+| Page and model hosts | Static requests for code, data, WASM and weights | The hosted app performs inference locally. Providers receive normal requests. Downloaded JavaScript executes with browser privileges. The [privacy replay](PRIVACY.md) intercepts requests and substitutes or blocks the import. Live dependencies remain a trust boundary. |
 | [Semantic worker](../semantic-worker.js) | Query and candidate strings in memory | Normalized MiniLM embeddings become cosine scores. A worker failure falls back to offline matching. File mode can run the planner without model downloads. |
 | [Photo worker](../vision-worker.js) | A decoded frame, nine crops, prompt vectors and 20 credited public reference vectors | [Photo review](../photo.js) ranks items, rejects some non-food scenes and offers local crop matches. Serving sizes start from editable defaults. Mixed plates still need review. [Replay](DAY3.md) |
-| [Browser state](../app.js) | One JSON object per browser origin, with active and archived goals | Browser storage includes food, profile and workout entries in readable form. There is no account sync. Clearing site data loses history. The benchmark does not access this storage. |
-| [Local Qwen route](../server.mjs) | Goal text, training settings, food preferences and exclusions | Loopback HTTP to the optional local service. [The shortlist](../model.mjs) constrains returned IDs. A person could put identifying information in free text. This route is separate from GitHub Pages. |
+| [Browser state](../app.js) | One current snapshot, a possible legacy original and one undo backup | Browser storage includes food, profile and workout entries in readable form. There is no account sync. A confirmed erase removes all three keys. [Storage](../storage.js) checks for stale reads and protects damaged records. The benchmark does not access this storage. |
+| [Local Qwen route](../server.mjs) | Goal text, training settings, food preferences and exclusions | Loopback HTTP with field selection, origin checks and [cancellation tests](../server.test.mjs). [The shortlist](../model.mjs) constrains returned IDs. A person could put identifying information in free text. This route is separate from GitHub Pages. |
 
 ## 2. What makes a suggestion eligible
 

@@ -5,7 +5,23 @@ import {resolve} from 'node:path'
 const file=name=>new URL('../evaluation/'+name,import.meta.url)
 const load=name=>JSON.parse(readFileSync(file(name+'.json'),'utf8'))
 const first=load('baseline/initial'),day=load('baseline/verified'),model=load('baseline/minilm-verified')
-const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions'),...load('day4/resolutions')}
+const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions'),...load('day4/resolutions'),...load('day5/resolutions')}
+const ci=load('day5/ci'),audit=load('day5/privacy'),baselineAudit=load('day5/baseline')
+const regression=load('day5/browser').runs.filter(r=>r.version==='after')
+const passed=run=>run.runs.filter(r=>r.passed).length
+const scenarios={
+  'hosted-private-flow':'Blocked AI downloads and manual fallback',
+  'worker-completion':'Workers with simulated model output',
+  'malformed-nested-record':'Malformed food record',
+  'blocked-storage':'Storage permission denied',
+  'unreadable-storage':'Unreadable JSON',
+  'quota-retry':'Plan save fails',
+  'meal-quota-retry':'Meal save fails',
+  'legacy-isolation':'Damaged legacy copy',
+  'newer-diary-wins':'Concurrent diary edits',
+  'abandoned-work':'Discarded goal, meal and photo',
+  'erase-and-stale-tab':'Erasure across tabs'
+}
 const browser=load('day4/browser'),journeys=browser.runs.filter(r=>r.version==='after')
 const prior=load('day3/before'),current=load('day3/after'),photos=load('day3/photo-test'),sources=load('day3/photos')
 const day3model=load('day3/minilm'),hold0=load('day3/hold-before'),hold1=load('day3/hold-after')
@@ -59,12 +75,29 @@ footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px auto 0;max-width:900px}
 .gallery figure{margin:0}.gallery img{border-radius:12px;border:1px solid #dbe0d8}.gallery figcaption{font-weight:600;font-size:14px}
 @media(max-width:630px){.gallery{grid-template-columns:1fr;max-width:330px}}
-</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
-<main><header><small>Days 1–4 • Engineering report</small>
+</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
+<main><header><small>Days 1–5 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
 <p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Two equipment bugs surfaced. Both fixes passed the same checks on replay.</p>
 <div class="grid">${cards.map(([v,l,s])=>'<div><b>'+v+'</b>'+l+'<span>'+s+'</span></div>').join('')}</div></header>
 <aside><p><b>Day 3 · The meal still needs a second look.</b> The photo model found more dishes. All 12 mixed meals needed a correction.</p><a href="#day3">See the data ↓</a></aside>
+<section id="day5"><small>Day 5 / Engineering quality</small><h2>Can the diary survive a failed save?</h2>
+<p>A failed meal save could leave the same form ready to submit again. A second attempt could count breakfast twice. Stride now keeps the entry in memory and lets you retry the save once without re-entering it.</p>
+<div class="duo"><article><h3>Chrome privacy and recovery tests</h3>
+<p>Previous release · ${baselineAudit.commit.slice(0,7)}<br>${bar(passed(baselineAudit),baselineAudit.runs.length)}</p>
+<p>After fixes · ${audit.commit.slice(0,7)}<br>${bar(passed(audit),audit.runs.length)}</p>
+<a href="day5/baseline.json">Previous results</a> · <a href="day5/privacy.json">Replay results</a></article>
+<article><h3>Release checks</h3>
+<p><b>${ci.jobs.filter(j=>j.conclusion==='success').length} CI jobs passed</b> across Node 22 and 24, static review, dependency audit and two browser suites.</p>
+<p>The full journey covered ${regression.length} layouts and ${regression.reduce((sum,r)=>sum+Object.keys(r.screens).length,0)} page and dialog width checks.</p>
+<a href="${ci.run}">Inspect the recorded run ↗</a> · <a href="day5/browser.json">Browser measurements</a></article></div>
+<details><summary>Inspect the same ${audit.runs.length} scenarios on both releases</summary>
+${rows(['Scenario','Previous','Replay','Unexpected requests on replay'],audit.runs.map(r=>{
+  const before=baselineAudit.runs.find(b=>b.test===r.test)
+  return [esc(scenarios[r.test]),before.passed?'Pass':'Fail',r.passed?'Pass':'Fail',r.unexpected]
+}))}</details>
+<p>The browser intercepted requests, blocked three runtime downloads and tested worker completion with simulated output. The controlled replay checks what Stride requests. It cannot establish how live third-party code handles data.</p>
+<a href="${repo}docs/REVIEW.md">Independent AI review ↗</a> · <a href="${repo}docs/PRIVACY.md">Privacy audit ↗</a> · <a href="${repo}docs/DAY5.md">Verification guide ↗</a></section>
 <section id="day4"><small>Day 4 / Product experience</small><h2>From a first goal to a logged week</h2>
 <p>The old setup presented training and diet together. The new first step asks for a goal, experience and equipment. Users can review the schedule before saving and choose how to match a goal.</p>
 ${rows(['Chrome viewport','Initial fields','Navigation targets ≥ 44 × 44 px','Screens without horizontal overflow','Full journey'],journeys.map(r=>{

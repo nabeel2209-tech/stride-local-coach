@@ -2,7 +2,7 @@
 
 A local-first personal trainer prototype. Describe one goal at a time, confirm the suggested training focus, and choose a time budget, experience level, schedule and meal preference. Train for multiple goals with one daily time limit, one Indian menu and one food diary. Each goal keeps its own progress.
 
-[Day 4 experience](docs/DAY4.md) · [Bug register](docs/BUGS.md) · [Day 3 results](docs/DAY3.md) · [Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
+[Day 5 quality](docs/DAY5.md) · [Privacy audit](docs/PRIVACY.md) · [Independent review](docs/REVIEW.md) · [Day 4 experience](docs/DAY4.md) · [Bug register](docs/BUGS.md) · [Day 3 results](docs/DAY3.md) · [Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
 
 ![Stride dashboard](evidence/day4/after-1366-today.png)
 
@@ -13,6 +13,12 @@ Choose **Set up my plan** in the sample dashboard or **New goal**. Enter one goa
 GitHub Pages serves the static app from main. No laptop server, API key or paid AI endpoint is required. The browser downloads Transformers.js 2.17.2, WebAssembly and the quantized [MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) on demand. A browser worker compares your goal with training areas and ranks eligible exercises, ingredients and findings. The planner builds the routine and menu on your device. Unrecognized goals require confirmation. If model loading fails, the app labels the offline fallback.
 
 The model file is about 23 MB plus the runtime. Caching depends on browser settings. Hosting and model providers receive normal file requests. The app keeps your goal text, plans and tracking data in the browser. History from localhost, the downloaded version and other devices remains separate.
+
+## Privacy and recovery
+
+Open **Privacy & data** in the app footer to inspect what stays in this browser and erase Stride data with confirmation. Anyone with access to this browser profile can read the diary. If browser storage is full, use **Retry save** after making space. A stale tab offers **Reload latest**, which discards its unsaved edits. A temporary session loses changes when closed.
+
+See the [privacy audit](docs/PRIVACY.md) for the local model path, storage keys, third-party downloads, tested scenarios and limits.
 
 ## Run locally
 
@@ -35,6 +41,8 @@ Use Node 22 or newer. The default tests and benchmarks require no paid services.
 node --test
 node tools/benchmark.mjs > /tmp/stride-evaluation.json
 ```
+
+[Stride CI](https://github.com/nabeel2209-tech/stride-local-coach/actions/workflows/experience.yml) runs Node 22 and 24, static review and two Chrome suites. The [Day 5 report](docs/DAY5.md) includes the original failures, corrective changes and independent AI review. [Replay the release checks](evaluation/README.md#day-5-engineering-checks) with locked development packages and Chrome.
 
 See [evaluation methods](evaluation/README.md) to replay the earlier guide comparison, run the optional real MiniLM experiment, replay the two multi-goal checks or rebuild the report. The [Day 1 guide](docs/DAY1.md) separates release checks from quality measurements.
 

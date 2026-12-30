@@ -6,7 +6,7 @@
 
 **Release boundary.** The hosted path should work without a paid key or a running laptop. Offline use means a local copy with deterministic matching. Machine demonstrations are illustrations. Clinical suitability, event readiness and exact nutrition from a photo are outside the tested scope.
 
-| ID | Acceptance criterion | Evidence or next check | Status through Day 4 |
+| ID | Acceptance criterion | Evidence or next check | Status through Day 5 |
 |---|---|---|---|
 | R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | 24/24 original cases and 15/18 separate cases |
 | R02 | Respect equipment, experience and exclusions even when an AI preference conflicts. Ordinary runs stay on land. | [Regression tests](../expansion.test.cjs), S02–03 | Verified on 2,160 sessions |
@@ -19,7 +19,7 @@
 | R09 | Coordinate up to three active goals with a shared time limit and visible conflict resolution. Preserve independent history and developer mode. | [Coordinator tests](../coach.test.cjs), S04 | Verified · 9 sessions, 270 min, 0 dates over cap |
 | R10 | Count completed sessions and the day's food once across goals. Migrate legacy entries without silent data loss. | [Day 2 probes](../tools/day2-probes.mjs), S05 | Verified · one 475 kcal entry visible across all three views |
 | R11 | Complete onboarding, logging, swapping and review using phone and desktop layouts, keyboard and reduced motion. | [S10](DAY4.md) | Verified in five Chrome layouts · physical device pending |
-| R12 | Keep sensitive data on device in hosted mode, verify download boundaries and run regression checks on every proposed release. | [Boundaries](ARCHITECTURE.md), S11 | Partial · CI, network audit and independent review pending |
+| R12 | Keep sensitive data on device in hosted mode, verify download boundaries and run regression checks on every proposed release. | [Audit](PRIVACY.md), [S11](DAY5.md) | Verified in controlled replay · five jobs and 11 scenarios passed. Live provider behavior untested |
 | R13 | Record model versions, available effort settings, controlled comparisons and failures. | [Evidence pack](../EVIDENCE.md), S12 | Runtime comparison complete. Coding-effort experiment pending |
 | R14 | Publish a reproducible free release with a working demo, evidence, limitations and source history. | [README](../README.md), S13 | Live prototype. Final release pending |
 
@@ -43,3 +43,10 @@ See the [replay and migration walkthrough](DAY2.md), [tests](../coach.test.cjs) 
 * **Progress**. Count actual dates and durations. Keep goal metrics separate when switching or undoing. Preserve the shared diary after a meal swap, log and reload. Keep the example chart out of saved data.
 
 See the [Day 4 walkthrough](DAY4.md), [browser results](../evaluation/day4/browser.json) and [S10 resolution](../evaluation/day4/resolutions.json).
+
+### Day 5 acceptance scenarios
+
+* **Saving a meal**. After a quota failure, retry and reload once. Exactly one breakfast should remain. When another tab saves a newer meal, a stale tab cannot replace it.
+* **Recovery and control**. Protect unreadable bytes, render a temporary session and keep unrelated keys on confirmed erasure. Ensure valid current records remain usable alongside malformed original data.
+* **AI requests**. Intercept hosted traffic, force each optional model import to fail and check the fallback. Discard a pending draft and release its worker. Verify the loopback service with a substitute interpreter.
+* **Release**. Run [CI](../.github/workflows/experience.yml) on pushes and pull requests. Keep the [independent review](REVIEW.md) and [paired evidence](DAY5.md) together with the reproduced failures.
