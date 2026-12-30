@@ -95,3 +95,21 @@ test('erase is scoped and reports partial failure without replacing the current 
   assert.ok(store.erase())
   assert.deepEqual(Object.fromEntries(rows),{other:'keep'})
 })
+
+test('unsupported focus IDs and malformed nested food records preserve the original bytes',()=>{
+  for(const invalidate of [
+    d=>d.goals[0].areas=['unsupported'],
+    d=>d.nutrition.intake[0].items=[null],
+    d=>d.nutrition.exclude={},
+    d=>d.nutrition.mealPrefs={Breakfast:'text'}
+  ]){
+    const state=data()
+    invalidate(state)
+    const raw=JSON.stringify(state)
+    const {rows,tab}=setup({[main]:raw})
+    const store=tab()
+    assert.equal(store.status,'unreadable')
+    assert.equal(store.save(data()),false)
+    assert.equal(rows.get(main),raw)
+  }
+})

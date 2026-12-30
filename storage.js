@@ -5,11 +5,23 @@ const StrideStorage=(()=>{
   const keys=[original,backup,main]
   const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)
   const rows=value=>Array.isArray(value)&&value.every(object)
+  const library=typeof module==='undefined'?Stride.library:require('./engine').library
+  const items=value=>Array.isArray(value)&&value.every(pair=>Array.isArray(pair)&&typeof pair[0]==='string'&&Number.isFinite(Number(pair[1])))
+  function food(data){
+    for(const name of ['exclude','prefer','regularFoods','regularDishes']){
+      const list=data[name]
+      if(list!=null&&(!Array.isArray(list)||!list.every(item=>typeof item==='string')))return false
+    }
+    if(data.usual!=null&&typeof data.usual!=='string')return false
+    if(data.intake!==undefined&&(!rows(data.intake)||!data.intake.every(row=>row.items==null||items(row.items))))return false
+    const prefs=data.mealPrefs
+    return prefs==null||object(prefs)&&Object.values(prefs).every(parts=>rows(parts)&&parts.every(part=>items(part.items)))
+  }
   function goal(g){
     return object(g)&&typeof g.name==='string'&&rows(g.logs)&&
-      Array.isArray(g.areas)&&g.areas.length>0&&g.areas.every(a=>typeof a==='string')&&
+      Array.isArray(g.areas)&&g.areas.length>0&&g.areas.every(a=>typeof a==='string'&&Object.hasOwn(library,a))&&
       Number.isFinite(Date.parse(g.start))&&[g.weeks,g.days,g.minutes].every(n=>Number(n)>0&&Number.isFinite(Number(n)))&&
-      (g.intake===undefined||rows(g.intake))
+      food(g)
   }
   function decode(raw,legacy=false){
     if(raw===null)return null
@@ -21,7 +33,7 @@ const StrideStorage=(()=>{
       if(legacy)return data.schema===undefined||data.schema===1?data:null
       if(data.schema!==2||!Number.isInteger(data.active)||!Number.isInteger(data.seq)||
         !Array.isArray(data.archived)||!Array.isArray(data.weekdays)||!Number.isFinite(data.dailyLimit)||
-        !object(data.nutrition)||!rows(data.nutrition.intake))return null
+        !object(data.nutrition)||!Array.isArray(data.nutrition.intake)||!food(data.nutrition))return null
       return data
     }catch{return null}
   }

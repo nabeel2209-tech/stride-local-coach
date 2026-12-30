@@ -11,10 +11,20 @@ const commit=git('rev-parse',baseline?'6b8db37':'HEAD').toString().trim()
 const site='https://stride.test/coach/'
 const runtime='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js'
 const load=file=>baseline?git('show',commit+':'+file):readFileSync(file)
+// Let real workers finish with a synthetic runtime, without downloading
+// weights or sending the test fixture to a provider.
+const runtimeFixture=`
+  export const env={backends:{onnx:{wasm:{}}}}
+  export const pipeline=async()=>async batch=>({tolist:()=>batch.map(()=>[1,0])})
+  export class Tensor {}
+  export const CLIPVisionModelWithProjection={from_pretrained:async()=>async()=>({
+    image_embeds:{data:Array(512).fill(0.01)}
+  })}
+`
 const home=load('index.html').toString()
-const assets=new Map(['index.html','ridge.svg','semantic-worker.js','vision-worker.js?v=day3',
+const assets=new Map(['index.html','ridge.svg','food-vectors.json','photo-index.json?v=day3','semantic-worker.js','vision-worker.js?v=day3',
   ...Array.from(home.matchAll(/(?:src|href)="([\w.-]+(?:\?v=[\w.-]+)?)"/g),m=>m[1])].map(name=>[site+name,load(name.split('?')[0])]))
-const content={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.html':'text/html'}
+const content={'.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.html':'text/html'}
 const driver=await chromium.launch({channel:'chrome'})
 const results={commit,browser:driver.version(),network:'intercepted',runs:[]}
 const output='browser-results/'+(baseline?'baseline':'privacy')+'.json'
@@ -31,7 +41,7 @@ async function run(test,scenario,init){
   let stage='startup'
   const at=name=>{stage=name}
   function observe(page){
-    page.on('pageerror',()=>row.errors++)
+    page.on('pageerror',error=>{row.errors++;console.error(test,stage,error.name)})
     page.on('websocket',()=>row.unexpected++)
     page.on('dialog',dialog=>dialog.dismiss())
   }
@@ -44,6 +54,10 @@ async function run(test,scenario,init){
       if(assets.has(url)){
         row.gets++
         return route.fulfill({contentType:content[extname(new URL(url).pathname)],body:assets.get(url)})
+      }
+      if(url===runtime&&stage==='fixture runtime'){
+        row.simulated=(row.simulated||0)+1
+        return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:runtimeFixture})
       }
       if(url===runtime&&['goal AI','food AI','photo AI','photo cleanup'].includes(stage)){
         blocked.push(stage)
@@ -125,6 +139,38 @@ try{
     check(final.nutrition.intake.length===1&&final.goals.length===1,'manual fallback lost')
     check(!JSON.stringify(final).includes(marker+'.png'),'filename stored')
   })
+  await run('worker-completion',async(page,at)=>{
+    await plan(page)
+    at('fixture runtime')
+    await page.click('#suggest')
+    await page.waitForFunction(()=>document.querySelector('#result')?.textContent.includes('MiniLM'))
+    await create(page)
+    await nutrition(page)
+    const before=JSON.stringify(await stored(page))
+    await page.fill('#ateText',marker)
+    await page.locator('[data-match-food]').first().click()
+    await page.waitForSelector('[data-use-food]')
+    await page.fill('#ateText','')
+    await photo(page)
+    await page.waitForSelector('#photoStatus .photoReview')
+    check(before===JSON.stringify(await stored(page)),'unconfirmed matches saved')
+    check(results.runs.at(-1).simulated===3,'worker imports missing')
+  })
+  await run('malformed-nested-record',async(page,at)=>{
+    await plan(page)
+    await create(page)
+    at('unreadable entry')
+    const raw=await page.evaluate(()=>{
+      const record=JSON.parse(localStorage.getItem('stride-v2'))
+      record.nutrition.exclude={}
+      localStorage.setItem('stride-v2',JSON.stringify(record))
+      return JSON.stringify(record)
+    })
+    await page.reload()
+    await page.waitForSelector('#storageNotice')
+    await nutrition(page)
+    check(raw===JSON.stringify(await stored(page)),'invalid data overwritten')
+  })
   await run('blocked-storage',async(page,at)=>{
     at('temporary plan')
     await plan(page)
@@ -138,7 +184,7 @@ try{
     await create(page)
     check(await page.isVisible('#storageNotice'),'warning missing')
     check(await page.evaluate(()=>localStorage.getItem('stride-v2')==='{broken'),'unreadable record overwritten')
-  },()=>localStorage.setItem('stride-v2','{broken'))
+  },()=>{if(location.protocol==='https:')localStorage.setItem('stride-v2','{broken')})
   await run('quota-retry',async(page,at)=>{
     at('write fails')
     await plan(page)
