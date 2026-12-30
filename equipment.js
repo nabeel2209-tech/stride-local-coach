@@ -43,7 +43,7 @@ const Equipment=(()=>{
   assign('mat','Barbell_Ab_Rollout Glute_Kickback Kettlebell_Seated_Press')
   assign('plate','Car_Drivers')
   assign('chains','Hanging_Bar_Good_Morning')
-  assign('ankleBrace','3_4_Sit-Up Floor_Glute-Ham_Raise Natural_Glute_Ham_Raise Janda_Sit-Up Russian_Twist Sit-Up Otis-Up')
+  assign('ankleBrace','3_4_Sit-Up Floor_Glute-Ham_Raise Natural_Glute_Ham_Raise Russian_Twist Sit-Up Otis-Up')
   assign('partner',`Adductor_Groin Behind_Head_Chest_Stretch Lying_Bent_Leg_Groin Lying_Crossover Lying_Glute Lying_Hamstring Lying_Prone_Quadriceps Overhead_Lat Overhead_Triceps Prone_Manual_Hamstring
     Seated_Biceps Seated_Front_Deltoid Seated_Glute Seated_Hamstring Standing_Towel_Triceps_Extension Hyperextensions_With_No_Hyperextension_Bench Catch_and_Overhead_Throw Medicine_Ball_Full_Twist Return_Push_from_Stance
     Supine_Chest_Throw Supine_One-Arm_Overhead_Throw Supine_Two-Arm_Overhead_Throw`)

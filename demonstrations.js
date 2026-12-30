@@ -36,7 +36,9 @@ const Demonstrations=(()=>{
 
   const lower=side([115,21],[111,39],[111,63],[112,87],[111,82],[113,110],[111,139])
   const sit=side([132,53],[117,65],[139,65],[163,65],[94,105],[127,108],[111,139])
-  add('chairSquat Sit_Squats','squatChair sideFeet',[lower,sit],
+  add('Sit_Squats','sideFeet',[lower,set(sit,{0:[133,39],1:[118,52],2:[123,51],3:[140,52],4:[145,51],5:[162,52],6:[167,51],7:[98,91],8:[103,90]})],
+    'Sit your hips back into a partial squat and return to standing before your thighs reach parallel.')
+  add('chairSquat','squatChair sideFeet',[lower,sit],
     'Stand just in front of the seat. Reach forward as you lower your hips back to the chair, then stand up.',
     'M92 67 Q72 78 75 97 M70 90 L75 97 L81 90')
   add('Chair_Leg_Extended_Stretch','chair',[seated,set(seated,{10:[151,97],12:[184,93]})],
@@ -92,6 +94,14 @@ const Demonstrations=(()=>{
     const entry=entries.get(id)
     entries.set(id,{...entry,parts:[...entry.parts,extra]})
   }
+  const closeGrip={5:[110,24],6:[130,24]}
+  const chin=entries.get('Chin-Up')
+  entries.set('Chin-Up',{...chin,poses:[set(hang,{...closeGrip,3:[107,52],4:[133,52]}),set(pull,{...closeGrip,3:[98,52],4:[142,52]})],
+    cue:'Grip the bar with palms facing you and hands closer than shoulder width. Pull yourself up and lower under control.'})
+  const declinePush=side([57,79],[75,86],[75,113],[75,139],[124,93],[163,100],[196,106])
+  add('Decline_Push-Up Push-Ups_With_Feet_Elevated','mat heelBench',[declinePush,set(declinePush,{
+    0:[55,123],1:[75,121],2:[80,120],3:[99,131],4:[104,130],7:[124,114],8:[129,113],9:[163,110],10:[168,109]})],
+    'Rest your feet on the bench and keep both palms on the mat. Lower and press your body as one unit.')
   const floorPress=[[57,132],[73,135],[80,132],[96,137],[99,133],[96,110],[104,106],[128,138],[133,136],[158,103],[165,101],[183,139],[194,137]]
   add('Dumbbell_Floor_Press floorPress','mat dbs',[floorPress,set(floorPress,{3:[73,109],4:[85,106],5:[71,82],6:[89,79]})],
     'Lie on the mat with knees bent. Press the weights up over your chest, then lower your upper arms to the mat.')
@@ -333,6 +343,7 @@ const Demonstrations=(()=>{
     'Sit on the mat with your legs apart in a V. Walk your hands forward between your legs as you lean from the hips.')
   function get(name,exercise){
     if(exercise)return entries.get(exercise.id)
+    if(/^sit squats$/i.test(name))return entries.get('Sit_Squats')
     for(const [pattern,key] of [
       [/glute bridge/i,'homeBridge'],[/dead bug/i,'homeBug'],
       [/split squat/i,'split'],[/toe raises/i,'toe'],[/heel slide/i,'heelSlide'],[/pelvic tilt/i,'tilt'],[/finger (spread|extension)/i,'spread'],

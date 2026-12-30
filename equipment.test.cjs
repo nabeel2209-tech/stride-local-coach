@@ -127,3 +127,13 @@ test('two-handed bars stay level, one-handed presses keep a single grip and hold
   assert.deepEqual(holds,['Brachialis-SMR','Plank'])
   for(const id of ['One_Arm_Floor_Press','One-Arm_Side_Deadlift'])assert.ok(byId(id).setup.parts.includes('oneBar'))
 })
+
+test('similar names keep distinct setups and no extra kit leaks into bodyweight drills',()=>{
+  assert.deepEqual(byId('Sit_Squats').setup.items,[])
+  assert.deepEqual(byId('Janda_Sit-Up').setup.items,['Exercise mat'])
+  assert.deepEqual(equipmentFor('Chair squats').items,['Chair'])
+  assert.deepEqual(equipmentFor('Chair sit-to-stands').items,['Chair'])
+  assert.deepEqual(byId('Decline_Push-Up').setup.items,['Exercise mat','Bench'])
+  const hands=name=>Math.abs(byId(name).frames[0][5][0]-byId(name).frames[0][6][0])
+  assert.ok(hands('Chin-Up')<hands('Pullups'))
+})

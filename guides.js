@@ -63,9 +63,6 @@ const Guides=(()=>{
   // Authored side views keep the feet planted and make the direction visible.
   const upright=[[52,7],[51,22],[53,22],[51,40],[53,40],[51,56],[53,56],[51,54],[53,54],[51,77],[53,77],[51,100],[53,100]]
   const down=[[55,33],[46,46],[48,46],[64,45],[66,45],[80,44],[82,44],[31,74],[33,74],[54,78],[56,78],[51,100],[53,100]]
-  const bridge=change(floor,{9:[74,24],10:[76,26],11:[89,48],12:[91,50]})
-  const bug=change(arms([[26,29],[27,31],[26,12],[27,14]],floor),{9:[56,23],10:[58,26],11:[79,23],12:[81,26]})
-  const hamstring=change(floor,{9:[56,23],11:[79,23],3:[40,38],5:[55,31]})
   const stride=[[55,9],[52,23],[55,23],[38,39],[65,40],[44,54],[81,40],[49,55],[52,55],[62,75],[39,75],[73,96],[26,93]]
   const passing=[[55,7],[52,21],[55,21],[50,40],[56,40],[62,51],[68,51],[49,53],[52,53],[50,76],[63,73],[51,99],[42,86]]
   const flip=p=>p.map((_,i)=>i===0?p[0]:p[i%2?i+1:i-1])
@@ -89,12 +86,9 @@ const Guides=(()=>{
   })
   const sideSquat=[upright,down]
   const illustrated={
-    Bodyweight_Squat:sideSquat,Sit_Squats:sideSquat,
+    Bodyweight_Squat:sideSquat,
     Trail_Running_Walking:gait,Walking_Treadmill:gait,Jogging_Treadmill:gait,Running_Treadmill:gait,
-    Bicycling:cycling,Bicycling_Stationary:cycling,Arm_Circles:circles,
-    Butt_Lift_Bridge:[bridge,change(bridge,{7:[54,34],8:[56,36],9:[74,24],10:[76,26]})],
-    Dead_Bug:[bug,change(bug,{3:[10,42],5:[-6,39],10:[80,44],12:[102,41]})],
-    '90_90_Hamstring':[hamstring,change(hamstring,{11:[56,0]})]
+    Bicycling:cycling,Bicycling_Stationary:cycling,Arm_Circles:circles
   }
   function example(){
     return motion.diagram('Squat example',sideSquat,false,'squat').svg
@@ -107,8 +101,6 @@ const Guides=(()=>{
       else if(/^(chair squats|sit.to.stands|sit squats)$/i.test(name))poses=sideSquat
       else if(/march|knee lifts/i.test(name))poses=march
       else if(/arm circles/i.test(name))poses=circles
-      else if(/glute bridge/i.test(name))poses=illustrated.Butt_Lift_Bridge
-      else if(/dead bug/i.test(name))poses=illustrated.Dead_Bug
     }
     const illustratedPose=!!poses
     poses=poses||(exercise&&frames[exercise.id])
