@@ -1,0 +1,14 @@
+{
+  "S13": {
+    "state": "Verified",
+    "title": "Package the walkthrough, offline app and versioned release",
+    "evidence": "The release guide links to the offline archive, demo, screenshots, CI history, public byte checks and limitations. Use the tag to identify the exact source.",
+    "link": "../docs/DAY7.md"
+  },
+  "S14": {
+    "state": "Open",
+    "title": "Clarify ambiguous goals · independent validation pending",
+    "evidence": "Fixed U61–U63 and preserved correct sport matches. The 24 new author-written prompts passed. The remaining independent evaluation has not been performed.",
+    "link": "../docs/DAY7.md"
+  }
+}

@@ -6,7 +6,7 @@ import {studyReport} from './study-report.mjs'
 const file=name=>new URL('../evaluation/'+name,import.meta.url)
 const load=name=>JSON.parse(readFileSync(file(name+'.json'),'utf8'))
 const first=load('baseline/initial'),day=load('baseline/verified'),model=load('baseline/minilm-verified')
-const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions'),...load('day4/resolutions'),...load('day5/resolutions'),...load('day6/resolutions')}
+const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions'),...load('day4/resolutions'),...load('day5/resolutions'),...load('day6/resolutions'),...load('day7/resolutions')}
 const ci=load('day5/ci'),audit=load('day5/privacy'),baselineAudit=load('day5/baseline')
 const regression=load('day5/browser').runs.filter(r=>r.version==='after')
 const passed=run=>run.runs.filter(r=>r.passed).length
@@ -35,11 +35,12 @@ const count=v=>v.passed+'/'+v.total
 const labels={guide:'Illustrated guides',apparatus:'Machine coverage',source:'Source fields',schedule:'Schedule dates',time:'Session minutes',evidence:'Reference IDs',exercise:'Level and exclusions',gear:'Equipment',adapt:'Hard effort response',landRun:'Land running',review:'Unknown food review',slots:'Daily meal slots',unique:'Distinct options',swap:'Swap and reload',pantry:'Diet and pantry',diary:'Diary arithmetic'}
 const all=Object.keys(labels)
 const score=s=>s+'/'+model.rows.length
-const attempts=load('day6/coding').runs,studyResults=load('day6/summary')
+const attempts=load('day6/coding').runs
 const qualified=attempts.filter(r=>!r.compare.misses.length&&!r.schedule.misses.length)
+const previous=load('day7/before').summary,release=load('day7/after').summary
 const cards=[
   [qualified.length+'/'+attempts.length,'Codex submissions','Passed all 224 frozen checks'],
-  [studyResults.minilm.correct+'/'+studyResults.minilm.total,'Browser goal matches','Compared with '+studyResults.offline.correct+' offline'],
+  [release.all.hybrid+'/'+release.all.n,'Goal decisions','Compared with '+release.all.offline+' offline'],
   [count(current.text.indian.positive),'Indian text cases','Exact dishes and portion defaults'],
   [count(day.gates.apparatus),'Machine guides','Cable and machine catalog entries']
 ]
@@ -93,12 +94,20 @@ footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary
   #day6 td[data-label]:not(:first-child):before{content:attr(data-label);text-align:left;color:#44594e;font-size:13px;font-weight:400}
   #day6 select{max-width:100%}
 }
-</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
-<main><header><small>Days 1–6 • Engineering report</small>
+</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day7">Release</a><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
+<main><header><small>Days 1–7 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
 <p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Explore four Codex trials, compare goal predictions and inspect the failures that shaped the release.</p>
 <div class="grid">${cards.map(([v,l,s])=>'<div><b>'+v+'</b>'+l+'<span>'+s+'</span></div>').join('')}</div></header>
 <aside><p><b>Day 3 · The meal still needs a second look.</b> The photo model found more dishes. All 12 mixed meals needed a correction.</p><a href="#day3">See the data ↓</a></aside>
+<section id="day7"><small>Day 7 / Release</small><h2>Should “run a book club” start a workout?</h2>
+<p>The old matcher read “run” and picked a sport. Stride now checks for non-training contexts before matching. It asks you to reword the goal or choose a physical focus. <a href="../demo/index.html">Watch the walkthrough ↗</a></p>
+<div class="duo"><article><h3>Same 54 prompts, same MiniLM worker</h3>
+<p>Before · ${bar(previous.all.hybrid,previous.all.n)}</p><p>After · ${bar(release.all.hybrid,release.all.n)}</p>
+<p>The offline path went from ${previous.all.offline} to ${release.all.offline} correct. Both paths avoided a sport assignment on all ${release.U.n} unrelated prompts. The app intercepted 15 before inference.</p></article>
+<article><h3>What still goes wrong?</h3><p>Five training prompts still miss their intended focus. Rowing, grip and cycling fell back to general. Mobility became legs and hiking became strength.</p>
+<p>We added 24 author-written examples to the previous 30. These are regression checks. Independent validation remains open.</p>
+<a href="day7/before.json">Before</a> · <a href="day7/after.json">After</a> · <a href="day7/goals.json">New prompts</a> · <a href="${repo}docs/DAY7.md">Release guide ↗</a></article></div></section>
 ${studyReport({rows,repo,esc})}
 <section id="day5"><small>Day 5 / Engineering quality</small><h2>Can the diary survive a failed save?</h2>
 <p>A failed meal save could leave the same form ready to submit again. A second attempt could count breakfast twice. Stride now keeps the entry in memory and lets you retry the save once without re-entering it.</p>

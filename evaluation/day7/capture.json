@@ -1,0 +1,85 @@
+{
+  "commit": "35559f625645b9d0ff3054876007f7c70448c571",
+  "chrome": "159.0.8154.58",
+  "shots": {
+    "sample": [
+      279,
+      459
+    ],
+    "goal": [
+      195,
+      685
+    ],
+    "budget": [
+      242,
+      662
+    ],
+    "usual": [
+      242,
+      729
+    ],
+    "review": [
+      242,
+      630
+    ],
+    "home": [
+      329,
+      33
+    ],
+    "second": [
+      195,
+      685
+    ],
+    "secondReview": [
+      242,
+      640
+    ],
+    "schedule": null,
+    "week": null,
+    "today": [
+      116,
+      407
+    ],
+    "routine": [
+      81,
+      127
+    ],
+    "log": [
+      195,
+      736
+    ],
+    "menu": null,
+    "emptyFood": [
+      195,
+      200
+    ],
+    "breakfast": null,
+    "confirmMeal": [
+      295,
+      537
+    ],
+    "eaten": null,
+    "macros": null,
+    "lunch": [
+      82,
+      342
+    ],
+    "swap": [
+      195,
+      579
+    ],
+    "changed": null,
+    "progress": null,
+    "desktop-Progress": null,
+    "desktop-Plan": null,
+    "desktop-Nutrition": null,
+    "desktop-Today": null,
+    "clarify": null,
+    "machine": [
+      296,
+      444
+    ]
+  },
+  "errors": [],
+  "uniquePoses": 40
+}

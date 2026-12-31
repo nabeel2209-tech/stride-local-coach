@@ -1,12 +1,14 @@
 // Run after Pages has published this checkout. No browser data or credentials.
 import {execFileSync} from 'node:child_process'
-import {readFileSync} from 'node:fs'
+import {readdirSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const root='https://nabeel2209-tech.github.io/stride-local-coach/'
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 const home=readFileSync('index.html','utf8')
 const files=new Set(['index.html','evaluation/index.html',
+  'demo/index.html','demo/poster.jpg','demo/stride.mp4',
+  ...['evidence/day7','evaluation/day7'].flatMap(dir=>readdirSync(dir).filter(f=>/\.(png|json)$/.test(f)).map(f=>dir+'/'+f)),
   ...['coding','summary','effort','boundary','goals','minilm','qwen-default','qwen-cpu','issues','resolutions'].map(name=>'evaluation/day6/'+name+'.json'),
   'ridge.svg','vision-worker.js?v=day3',
   'semantic-worker.js','photo-index.json?v=day3','food-vectors.json',

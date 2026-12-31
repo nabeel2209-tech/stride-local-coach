@@ -265,11 +265,23 @@ async function checkEvidence(width){
     await page.selectOption('#filter','Open')
     assert.equal(await page.isVisible('#S12'),false)
     assert.equal(await page.isVisible('#S14'),true)
+    assert.equal(await page.isVisible('#S13'),false)
     await page.selectOption('#filter','Verified')
     assert.equal(await page.isVisible('#S12'),true)
     assert.equal(await page.isVisible('#S14'),false)
+    assert.equal(await page.isVisible('#S13'),true)
     await page.locator('#goal-cases summary').click()
     await page.locator('#day6').screenshot({path:join(out,'trials-'+width+'.png')})
+    await page.goto(pathToFileURL(resolve('demo/index.html')).href)
+    await page.waitForFunction(()=>document.querySelector('video').readyState>=1,null,{timeout:8000})
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+    const media=await page.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration])
+    assert.deepEqual(media,[1600,900,71.5])
+    await page.click('[data-at="25"]')
+    await page.waitForFunction(()=>{
+      const video=document.querySelector('video')
+      return !video.paused&&video.currentTime>25.1&&video.readyState>=2
+    },null,{timeout:8000})
     results.evidenceWidths??=[]
     results.evidenceWidths.push(width)
   }finally{await page.close()}
