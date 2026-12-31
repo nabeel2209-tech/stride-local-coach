@@ -4,7 +4,21 @@
 
 Stride helps someone preparing for a trek and building stronger shoulders fit both goals into one day, with one Indian food diary. The project uses models for recognition and ranking. Deterministic logic protects the time budget, food exclusions and logged measurements.
 
-## Day 6 · What to inspect first
+## Day 7 · Release evidence
+
+[Walkthrough](https://nabeel2209-tech.github.io/stride-local-coach/demo/) · [Judging guide](docs/DAY7.md#where-to-look) · [Screenshots](evidence/day7/) · [Release](https://github.com/nabeel2209-tech/stride-local-coach/releases/tag/v1.0.0) · [Reproduction](evaluation/README.md#day-7-release)
+
+| Stage | Tool and decision | Evidence |
+| --- | --- | --- |
+| Reproduce | Codex authored 12 sport and 12 non-training prompts and committed them before the change. A fresh reviewer was declined. | [Prompts](evaluation/day7/goals.json) · [54-case baseline](evaluation/day7/before.json) |
+| Implement | Codex traced both keyword matching and model reconciliation. A context check now blocks ambiguous assignments before inference. The UI accepts a new description or an explicit focus. | [Code and checks](https://github.com/nabeel2209-tech/stride-local-coach/commit/3bf7e0e) · [Chrome privacy scenarios](tools/privacy.mjs) |
+| Measure | Node 26.15.1 ran the real MiniLM worker with the same settings and prompts. The hybrid improved from 34 to 49 correct. All 15 gains were non-training controls. The five remaining fitness misses are disclosed. | [After](evaluation/day7/after.json) · [Assertions](day7.test.mjs) · [Limitations](docs/DAY7.md) |
+| Demonstrate | Playwright captured synthetic offline sessions in Chrome. Canvas and FFmpeg composed a 71.5-second silent film. Video Understanding sampled 11 frames across the export. | [Capture manifest](evaluation/day7/capture.json) · [Renderer](tools/film.cjs) · [Video](demo/stride.mp4) |
+| Verify | Node tests, coaching probes, lint, dependency audit, Chrome interaction and privacy suites, local server smoke check and static byte comparison. | [Candidate CI](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/53023934856) · [Benchmark](evaluation/day7/benchmark.json) · [Public verifier](tools/verify-release.mjs) |
+
+OpenAI Codex GPT-6 handled Day 7. The specific variant, reasoning effort, token use and price were unavailable. No additional coding agents were dispatched. The new prompts were visible during iteration and one running-club regression changed the rule. They measure regression behavior. Independent validation remains open under S14. The historical comparison below uses the recorded Day 6 offline outputs so later matcher changes cannot rewrite those results.
+
+## Day 6 · Model comparison
 
 | Question | Evidence and decision |
 |---|---|

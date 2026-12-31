@@ -1,5 +1,12 @@
 # Stride bug register
 
+## Day 7 · S14 ambiguous goals
+
+| Reproduction | Root cause | Change | Verification and remaining work |
+| --- | --- | --- | --- |
+| Enter “I want to run a book club”, “Finish a marathon of films this weekend” or “Get better at my tennis video game”. | Sport keywords and subsequent model ranking could assign a training goal without checking context. | Check context before matching or inference, ask for a physical activity and clear stale overrides after edits. | All three now pause. False assignments on the expanded controls fell from 15/20 to 0/20. Independent evaluation remains open. [Paired results](DAY7.md) |
+| During development, enter “I want to join the running club for a 10K”. | The first context rule interpreted club membership as managing a club. | Distinguish the noun phrase from the verb and preserve distance cues. | D73 and all 11 other new training cases passed. [Regression tests](../intent.test.mjs) |
+
 **Day 6 update** · [S14](../evaluation/day6/issues.json) records false fitness matches for unrelated prompts, with [case-level results](DAY6.md#failure-analysis).
 
 **Day 5 update** · [Five independent review findings, causes, changes and retests](REVIEW.md) · [Paired browser replay](DAY5.md). The counts below preserve the earlier snapshot.

@@ -6,9 +6,9 @@
 
 **Release boundary.** The hosted path should work without a paid key or a running laptop. Offline use means a local copy with deterministic matching. Machine demonstrations are illustrations. Clinical suitability, event readiness and exact nutrition from a photo are outside the tested scope.
 
-| ID | Acceptance criterion | Evidence or next check | Status through Day 6 |
+| ID | Acceptance criterion | Evidence or next check | Status through Day 7 |
 |---|---|---|---|
-| R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | 24/24 original and 15/18 separate cases. [S14](../evaluation/day6/issues.json) tracks ambiguous wording. |
+| R01 | Propose an editable primary focus. Expose uncertainty on unfamiliar activities. Preserve explicit intent when suggestions conflict. | [Goal cases](../evaluation/goals.json), S06 | [49/54 hybrid decisions](DAY7.md) including 20/20 controls. S14 remains open for independent testing. |
 | R02 | Respect equipment, experience and exclusions even when an AI preference conflicts. Ordinary runs stay on land. | [Regression tests](../expansion.test.cjs), S02–03 | Verified on 2,160 sessions |
 | R03 | Schedule only the requested days within the time limit. Reflect recorded effort without marking missing workouts complete. | [Schedule and effort checks](../tools/benchmark.mjs) | Verified on 360 plans |
 | R04 | Include setup and steps in both routine and library. Show machines and moving attachments with a pause or static view. | [Motion tests](../machines.test.cjs), S01 | 149/149 machine and cable entries |
@@ -19,9 +19,9 @@
 | R09 | Coordinate up to three active goals with a shared time limit and visible conflict resolution. Preserve independent history and developer mode. | [Coordinator tests](../coach.test.cjs), S04 | Verified · 9 sessions, 270 min, 0 dates over cap |
 | R10 | Count completed sessions and the day's food once across goals. Migrate legacy entries without silent data loss. | [Day 2 probes](../tools/day2-probes.mjs), S05 | Verified · one 475 kcal entry visible across all three views |
 | R11 | Complete onboarding, logging, swapping and review using phone and desktop layouts, keyboard and reduced motion. | [S10](DAY4.md) | Verified in five Chrome layouts · physical device pending |
-| R12 | Keep sensitive data on device in hosted mode, verify download boundaries and run regression checks on every proposed release. | [Audit](PRIVACY.md), [S11](DAY5.md) | Verified in controlled replay · five jobs and 11 scenarios passed. Live provider behavior untested |
+| R12 | Keep sensitive data on device in hosted mode, verify download boundaries and run regression checks on every proposed release. | [Audit](PRIVACY.md), [S11](DAY5.md) | Verified in controlled replay · five jobs and 12 scenarios passed. Live provider behavior untested |
 | R13 | Record model versions, available effort settings, controlled comparisons and failures. | [Evidence pack](../EVIDENCE.md), S12 | [Four matched trials](DAY6.md) and runtime replay verified. Cost and token records unavailable. |
-| R14 | Publish a reproducible free release with a working demo, evidence, limitations and source history. | [README](../README.md), S13 | Live prototype. Final release pending |
+| R14 | Publish a reproducible free release with a working demo, evidence, limitations and source history. | [README](../README.md), S13 | [Version 1.0.0, walkthrough and verification](DAY7.md) |
 
 ## How to close an issue
 

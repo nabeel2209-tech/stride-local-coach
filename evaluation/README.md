@@ -154,3 +154,47 @@ OLLAMA_PORT=12576 node tools/day6-local.mjs > /tmp/stride-cpu.json
 ```
 
 The original local and MiniLM runs recorded HEAD at completion. The CPU replay spanned the commit adding coding answers. The [app revision](day6/effort.json) was unchanged across all three. Compare fresh outputs separately by case ID. Keep the recorded snapshots immutable. Provider availability, hardware and caching can affect timings and predictions.
+
+## Day 7 release
+
+Run from a full checkout. Node 22+ runs the offline tests. Chrome and the locked development packages are needed for browser checks. The online replay downloads the pinned Transformers.js runtime and MiniLM model and uses only checked-in prompts.
+
+```sh
+node --test
+node tools/benchmark.mjs > /tmp/stride-evaluation.json
+node tools/day2-probes.mjs /tmp/stride-evaluation.json
+node tools/report.mjs
+git diff --exit-code -- evaluation/index.html
+npm ci --ignore-scripts --no-audit --no-fund
+npm run lint
+node tools/review.mjs
+npm audit --audit-level=high
+npm run test:browser
+node tools/goal-benchmark.mjs --day7 > /tmp/stride-after.json
+```
+
+To compare with the previous application, use the new harness and prompts on the old code. Keep the original Day 6 predictions frozen. Timings vary by machine.
+
+```sh
+base=$(mktemp -d)
+git worktree add --detach "$base" 15f1872
+mkdir -p "$base/evaluation/day7"
+cp evaluation/day7/goals.json "$base/evaluation/day7/"
+cp tools/goal-benchmark.mjs "$base/tools/"
+(cd "$base" && node tools/goal-benchmark.mjs --day7) > /tmp/stride-before.json
+git -C "$base" restore tools/goal-benchmark.mjs
+rm "$base/evaluation/day7/goals.json"
+git worktree remove "$base"
+```
+
+To regenerate the walkthrough, run the manual **Capture demo** workflow or use Chrome locally. Optional export uses FFmpeg with libx264, Avenir Next, Helvetica Neue and Menlo on macOS. Other fonts may change layout. Check the resulting MP4 visually. The following commands replace the local demo media.
+
+```sh
+node tools/capture-demo.mjs
+renderer=$(mktemp -d)
+npm install --prefix "$renderer" --no-audit --no-fund @napi-rs/canvas@1.2.1
+NODE_PATH="$renderer/node_modules" node tools/film.cjs
+ffprobe -v error -show_streams demo/stride.mp4
+```
+
+After Pages publishes this revision, run `node tools/verify-release.mjs` from the matching checkout. A later update to main can change the hosted bytes. The [release guide](../docs/DAY7.md) explains the metrics and remaining errors.
