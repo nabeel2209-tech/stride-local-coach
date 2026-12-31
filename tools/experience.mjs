@@ -260,6 +260,8 @@ async function checkEvidence(width){
       assert.equal(await page.textContent('#case-total'),count+' prompts')
     }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false)
+    const widths=await page.locator('#day6 .scroll').evaluateAll(elements=>elements.map(el=>el.scrollWidth-el.clientWidth))
+    assert.deepEqual(widths,[0,0,0],'Day 6 table overflow at '+width)
     await page.selectOption('#filter','Open')
     assert.equal(await page.isVisible('#S12'),false)
     assert.equal(await page.isVisible('#S14'),true)

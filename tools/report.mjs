@@ -43,7 +43,7 @@ const cards=[
   [count(current.text.indian.positive),'Indian text cases','Exact dishes and portion defaults'],
   [count(day.gates.apparatus),'Machine guides','Cable and machine catalog entries']
 ]
-const rows=(head,body)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const rows=(head,body,compact=false)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map((v,i)=>'<td'+(compact?' data-label="'+esc(head[i])+'"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const bar=(n,total)=>'<progress max="'+total+'" value="'+n+'">'+n+'/'+total+'</progress> <b>'+n+'/'+total+'</b>'
 const lanes=[
   ['Goal','Explicit or semantic match','Eligible catalog IDs','User confirms focus','Dated sessions'],
@@ -79,8 +79,20 @@ footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary
 .gallery figure{margin:0}.gallery img{border-radius:12px;border:1px solid #dbe0d8}.gallery figcaption{font-weight:600;font-size:14px}
 @media(max-width:630px){.gallery{grid-template-columns:1fr;max-width:330px}}
 #goal-cases table{min-width:810px}#goal-cases td:first-child{min-width:200px}#goal-cases .hit{color:#135d42;font-weight:650}#goal-cases .miss{color:#993815}
-#goal-cases .row{margin-top:18px}#day6 article{overflow-wrap:anywhere}#day6 article table{min-width:390px;margin-bottom:16px}
+#goal-cases .row{margin-top:18px}#day6 article{overflow-wrap:break-word}#day6 article table{min-width:390px;margin-bottom:16px}
 #day6 h3{margin-top:12px}#day6 .scroll{border-radius:10px}#day6>.scroll{background:white;padding:0 10px}
+@media(max-width:1150px){#day6 .duo{grid-template-columns:1fr;gap:0}}
+@media(max-width:740px){
+  #day6 article,#day6 details{padding:16px}
+  #day6 table,#day6 article table,#day6 tbody{display:block;min-width:0}
+  #day6 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #day6 tr:not([hidden]){display:block;padding:10px 0;border-bottom:1px solid #dbe0d8}
+  #day6 tr:last-child{border:0}
+  #day6 td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:right;padding:3px 0;border:0;line-height:1.4}
+  #day6 td:first-child{display:block;text-align:left;font-weight:750;font-size:16px;margin-bottom:4px}
+  #day6 td[data-label]:not(:first-child):before{content:attr(data-label);text-align:left;color:#44594e;font-size:13px;font-weight:400}
+  #day6 select{max-width:100%}
+}
 </style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
 <main><header><small>Days 1–6 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>

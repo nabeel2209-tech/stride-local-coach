@@ -17,21 +17,22 @@ export function studyReport({rows,repo,esc}){
   const comparison=rows(['Coding model','Requested effort','Summary','Schedule','Source'],coding.runs.map(run=>[
     esc(run.model),run.effort,run.compare.passed+'/'+run.compare.total,run.schedule.passed+'/'+run.schedule.total,
     '<a href="'+repo+'evaluation/day6/trials/'+run.model+'-'+run.effort+'.mjs">Module ↗</a>'
-  ]))
+  ]),true)
   const runtime=rows(['App path','Correct','Failures','False specializations','First call','Warm p95'],
     pipelines.map(([name,label])=>{
       const s=trials[name].summary
       return [label,s.correct+'/'+s.total,s.failed,s.failed===s.total?'No predictions':s.falseSpecializations+'/'+s.controls,time(s.firstMs),time(s.warmP95)]
-    }))
+    }),true)
   const label=value=>value===null?'Unavailable':esc(value)
+  const columns=['Offline','MiniLM raw','Browser','Qwen raw','Local']
   const cases=prompts.map(([id,text,expected],i)=>{
     const found=pipelines.map(([name])=>trials[name].rows[i])
     const browser=found[1]
     const gained=browser.pick===expected&&browser.offline!==expected
     return '<tr data-case="'+id+'" data-missed="'+(browser.pick!==expected)+'" data-gained="'+gained+'" data-control="'+(expected==='general')+'">'+
-      '<td><b>'+id+'</b> · '+esc(text)+'</td><td>'+esc(expected)+'</td>'+
-      [found[0].pick,browser.rawTop,browser.pick,found[3].rawTop,found[3].pick].map(value=>
-        '<td class="'+(value===expected?'hit':'miss')+'">'+label(value)+(value===expected?' ✓':'')+'</td>').join('')+'</tr>'
+      '<td><b>'+id+'</b> · '+esc(text)+'</td><td data-label="Expected">'+esc(expected)+'</td>'+
+      [found[0].pick,browser.rawTop,browser.pick,found[3].rawTop,found[3].pick].map((value,j)=>
+        '<td data-label="'+columns[j]+'" class="'+(value===expected?'hit':'miss')+'">'+label(value)+(value===expected?' ✓':'')+'</td>').join('')+'</tr>'
   }).join('')
   return `<section id="day6"><small>Day 6 / Model selection</small>
   <h2>Did higher effort improve the code?</h2>
@@ -50,7 +51,7 @@ export function studyReport({rows,repo,esc}){
   <div class="row"><label>Show <select id="case-filter"><option value="all">All prompts</option><option value="missed">Browser misses</option><option value="gained">Browser gains</option><option value="control">Unrelated or unclear</option></select></label>
   <span id="case-total" role="status">30 prompts</span></div>
   <p>✓ marks the expected focus. Raw is the model’s first choice before Stride applies its rules. The original Qwen run returned no predictions. Both Qwen columns below use the CPU replay.</p>
-  <div class="scroll" tabindex="0" role="region" aria-label="Goal predictions"><table><thead><tr><th>Goal</th><th>Expected</th><th>Offline</th><th>MiniLM raw</th><th>Browser</th><th>Qwen raw</th><th>Local</th></tr></thead><tbody>${cases}</tbody></table></div></details>
+  <div class="scroll" tabindex="0" role="region" aria-label="Goal predictions"><table><thead><tr><th>Goal</th><th>Expected</th>${columns.map(column=>'<th>'+column+'</th>').join('')}</tr></thead><tbody>${cases}</tbody></table></div></details>
   <a href="${repo}docs/DAY6.md">Model selection and limits ↗</a> · <a href="day6/summary.json">Results</a> · <a href="${repo}EVIDENCE.md">Codex Evidence Pack ↗</a>
   </section>`
 }
