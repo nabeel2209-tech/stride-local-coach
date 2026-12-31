@@ -1,0 +1,65 @@
+{
+  "exploratory": true,
+  "limit": 20,
+  "rows": [
+    {
+      "id": "base",
+      "goal": "A",
+      "priority": 9007199254740991,
+      "minutes": 10,
+      "status": "open"
+    },
+    {
+      "id": "earlier",
+      "goal": "B",
+      "priority": 1,
+      "minutes": 10,
+      "status": "open"
+    },
+    {
+      "id": "later",
+      "goal": "B",
+      "priority": 2,
+      "minutes": 10,
+      "status": "open"
+    }
+  ],
+  "expected": [
+    "base",
+    "later"
+  ],
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "chosen": [
+        "base",
+        "earlier"
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "chosen": [
+        "base",
+        "later"
+      ]
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "chosen": [
+        "base",
+        "earlier"
+      ]
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "chosen": [
+        "base",
+        "later"
+      ]
+    }
+  ]
+}

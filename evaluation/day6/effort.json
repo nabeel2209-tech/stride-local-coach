@@ -1,0 +1,31 @@
+{
+  "protocolRevision": "faba05c5453904aef74f376b1512321cfc6ac9a9",
+  "appRevision": "3d83227d3eb7722663c74ff56e4a457b074345bf",
+  "interface": "Codex spawn_agent",
+  "evidence": "Requested model and effort arguments, observed completion, reviewed and transcribed module text. No independent provider attestation.",
+  "shared": {
+    "fork_turns": "none",
+    "attempts": 1,
+    "feedback": false,
+    "allowedInput": "evaluation/day6/task.md",
+    "testsAvailableByInstruction": false,
+    "quotaUnits": null,
+    "tokenCounts": null,
+    "price": null,
+    "timing": null
+  },
+  "dispatchOrder": [
+    {"name":"trial_sol_low","model":"gpt-6.2-sol","reasoning_effort":"low","status":"completed"},
+    {"name":"trial_astra_high","model":"gpt-6.2-astra","reasoning_effort":"high","status":"completed"},
+    {"name":"trial_astra_low","model":"gpt-6.2-astra","reasoning_effort":"low","status":"completed"},
+    {"name":"trial_sol_high","model":"gpt-6.2-sol","reasoning_effort":"high","status":"completed"}
+  ],
+  "hostAgent": {"family":"OpenAI Codex GPT-6","exactVariant":null,"reasoning_effort":null},
+  "runtime": {
+    "offline":"engine.js and training.js",
+    "browser":"Xenova/all-MiniLM-L6-v2",
+    "local":"qwen2.5:7b",
+    "localInference":{"temperature":0,"num_predict":600,"requestsPerCompletedGoal":2},
+    "reasoning_effort":null
+  }
+}

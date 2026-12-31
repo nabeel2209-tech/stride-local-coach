@@ -1,0 +1,67 @@
+{
+  "prompt": "cccfdfbbf27cd088829679900a0d837c760b2c30d6ef6e6758e6da2759105d2a",
+  "grader": "409142dd2f19db8c589b2976dee14fc51b757dbf6cf8e88572b94007b7601919",
+  "seed": 60311,
+  "runs": [
+    {
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "sha256": "ba2ccf15cda556a51c31c4c9191934b8211c51121304ca381308e63fd8aa9be6",
+      "compare": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      },
+      "schedule": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "sha256": "6a344194f6db7d7c20e1a0ec8bfbbd5ee1ad528a1377f8fd87dbc2c2d19c341b",
+      "compare": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      },
+      "schedule": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      }
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "sha256": "30c705ff2402c43cef1e3135d21fa895695375cf49fa21669d475003e8cb315f",
+      "compare": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      },
+      "schedule": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      }
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "sha256": "35c3852345f334e7c37a1701523e6a13ce1b5a6935d1e6cd1b2cfa7dfc080606",
+      "compare": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      },
+      "schedule": {
+        "total": 112,
+        "passed": 112,
+        "misses": []
+      }
+    }
+  ]
+}
