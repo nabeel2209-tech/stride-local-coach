@@ -63,6 +63,7 @@ export function shortlist(goal,profile,selected){
   return {exercises:[...exercises.keys()],foods,evidence:[...evidence]}
 }
 export async function interpret(goal,profile={},signal){
+  if(Stride.needsClarification(goal))return Stride.clarification()
   const intake=await infer(
     'Identify the minimum relevant training areas for this fitness goal, primary first. Use general for unknown goals. Mark specialist or unclear goals as foundation. Ask one short baseline question without giving advice. Areas: '+JSON.stringify(areas),
     JSON.stringify({goal,profile}),{

@@ -101,6 +101,27 @@ const photo=async page=>{
   await page.setInputFiles('#choosePhoto',{name:marker+'.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')})
 }
 try{
+  if(!baseline)await run('clarify-before-training',async(page,at)=>{
+    at('no automatic workout')
+    await page.click('#add')
+    const input='#create [name=name]',next='#create [type=submit]'
+    await page.fill(input,'Run a book club')
+    await page.click(next)
+    check(await page.isVisible('#clarify')&&await stored(page)===null,'did not pause')
+    await page.selectOption('#clarify select','cycling')
+    await page.fill(input,'Win a tennis video game')
+    check(await page.inputValue('#clarify select')==='','stale selection')
+    await page.fill(input,'Play tennis twice a week')
+    check(!await page.isVisible('#clarify')&&await page.inputValue('[name=primary]')==='tennis','rewording failed')
+    at('explicit override')
+    await page.fill(input,'A marathon of films')
+    await page.selectOption('#clarify select','walking')
+    for(let i=0;i<3;i++)await page.click(next)
+    check(!await page.isVisible('#suggest')&&await page.inputValue('[name=primary]')==='walking','manual focus replaced')
+    await page.click(next)
+    const record=await stored(page)
+    check(record.goals[0].areas.join()==='walking'&&!('clarifyFocus' in record.goals[0]),'wrong plan')
+  })
   await run('hosted-private-flow',async(page,at,blocked)=>{
     at('private draft')
     await plan(page)

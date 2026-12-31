@@ -958,7 +958,10 @@ function newGoal(){
       <div class="examples">${examples.map(text=>'<button type="button" data-example>'+text+'</button>').join('')}</div>
       <div class="pair"><label>Experience<select name="level"><option>New</option><option>Regular</option><option>Advanced</option></select></label>
       <label>Equipment<select name="equipment"><option value="home">Home basics</option><option value="dumbbells">Dumbbells</option><option value="bands">Resistance bands</option><option value="gym">Full gym</option></select></label></div>
-      <p class="reason" id="matchHint">We’ll suggest a training focus as you type. You can edit it before saving.</p>
+      <p class="reason" id="matchHint" aria-live="polite">We’ll suggest a training focus as you type. You can edit it before saving.</p>
+      <label id="clarify" hidden>Which physical activity do you mean?
+        <select name="clarifyFocus" disabled aria-describedby="matchHint"><option value="">Choose a training focus</option>${options}</select>
+      </label>
     </section>
     <section data-step hidden>
       <h3>How much time do you have?</h3>
@@ -1028,7 +1031,8 @@ function newGoal(){
     submit.disabled=false
     $('suggest').disabled=false
     $('suggest').textContent=generateLabel
-    $('suggest').hidden=location.protocol==='file:'
+    $('suggest').hidden=location.protocol==='file:'||!fields.clarifyFocus.disabled
+    $('suggest').nextElementSibling.hidden=!fields.clarifyFocus.disabled
     panels.forEach((panel,i)=>panel.hidden=i!==step)
     form.querySelectorAll('.steps span').forEach((tag,i)=>{
       tag.classList.toggle('past',i<step)
@@ -1065,14 +1069,24 @@ function newGoal(){
     $('suggest').textContent=generateLabel
     review()
   }
+  fields.clarifyFocus.onchange=()=>{
+    fields.primary.value=fields.clarifyFocus.value||'general'
+    fields.secondary.value=fields.third.value=fields.distance.value=''
+  }
   fields.name.oninput=()=>{
     fields.name.setCustomValidity('')
+    const clarify=Stride.needsClarification(fields.name.value)
+    $('clarify').hidden=!clarify
+    fields.clarifyFocus.disabled=!clarify
+    fields.clarifyFocus.required=clarify
+    fields.clarifyFocus.value=''
     const [a,b,c]=Stride.match(fields.name.value)
     if(a!==fields.primary.value)fields.distance.value=''
     fields.primary.value=a
     fields.secondary.value=b||''
     fields.third.value=c||''
-    $('matchHint').textContent=a==='general'?'Choose a focus or try AI matching at review.':'Suggested focus · '+[a,b,c].filter(Boolean).join(' + ')+'. You can edit this at review.'
+    $('matchHint').textContent=clarify?'This could describe something outside fitness. Reword your goal or choose a physical focus below.':
+      a==='general'?'Choose a focus or try AI matching at review.':'Suggested focus · '+[a,b,c].filter(Boolean).join(' + ')+'. You can edit this at review.'
   }
   show(0)
   $('suggest').onclick=async event=>{
@@ -1141,6 +1155,7 @@ function newGoal(){
     data.variant=draft.variant
     data.coverage=draft.coverage
 
+    delete data.clarifyFocus
     delete data.confirmGeneral
     data.logs=[]
     return data

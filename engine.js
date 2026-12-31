@@ -49,7 +49,36 @@ const Stride = (() => {
     balance:/balance|stabil|surf|skating|handstand/, power:/jump|\bleap(?:s|ing)?\b|power|explos|volleyball/, walking:/walk|steps|stamina/,
     strength:/strength|strong|muscl|lift|carry|suitcase|bulk|squat|powerlift/
   }
+  // A sport mentioned as media, an event to organize or a figurative
+  // "run" isn't enough to pick a workout. Keep this check ahead of both
+  // the keyword matcher and model suggestions.
+  function needsClarification(text){
+    const t=text.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+    const media=/\b(?:films?|movies?|series|episodes?|tv|documentar(?:y|ies)|netflix|anime|reading|gaming|coding|streaming)\b/
+    const sport=/\b(?:tennis|soccer|football|basketball|badminton|cycling|golf|swimming|running|marathon|racing)\b/
+    const physical=/\b(?:real world|on court|at the gym|in person|physical training|running pace|run(?:ning)? (?:a )?\d+\s*(?:km?|miles?|metres?))\b/
+    const training=/\b(?:workouts?|training for|train for|prepare for|practice my)\b/
+    if(physical.test(t))return false
+
+    // Distinguish managing an activity from training for one. A running
+    // club is also a group of runners, so don't treat that noun as a verb.
+    const object=t.match(/\b(?:run|running) (?!club\b)(?:(?:an?|the|my|our|this|their) )?(.+)/)?.[1]
+    if(object&&!training.test(t)){
+      if(/^(?:\w+ ){0,3}(?:scripts?|code|programs?|software|meetings?|business|clubs?|society|campaign|office|server|tests?|channel|website|school|startup|errands)\b/.test(object))return true
+      const athletic=/\b(?:races?|marathons?|ultramarathon|miles?|km|kilomet\w+|laps?|sprint|trail|track|distance|pace|relay|ultra|park\s?run|runs?|jog|triathlon|\d+\s*k(?:m)?|faster|further|longer|minutes?|hours?|daily|week)\b/
+      if(/\b(?:run|running) (?:an?|the|my|our)\b/.test(t)&&!athletic.test(object))return true
+    }
+    if(!sport.test(t))return false
+    if(/\b(?:organize|organise|host|manage|stream|watch|watching|broadcast|commentate on|write about)\b/.test(t)&&!training.test(t))return true
+    return (/\bmarathon\b/.test(t)&&media.test(t))||
+      /\b(?:video games?|videogames?|console|playstation|xbox|esports?|virtual|gaming|online|simulator|fantasy league)\b/.test(t)
+  }
+  function clarification(){
+    return {clarify:true,areas:['general'],coverage:'foundation',exercises:[],foods:[],evidence:[],
+      question:'What physical activity do you want to train for?'}
+  }
   function match(text) {
+    if(needsClarification(text))return ['general']
     const lower=text.toLowerCase()
     if(/triathlon|ironman/.test(lower))return ['swimming','cycling','running']
     if(/duathlon/.test(lower))return ['running','cycling']
@@ -62,6 +91,7 @@ const Stride = (() => {
     return [...new Set([...hits,...(support[hits[0]]||[])])].slice(0,3)
   }
   function reconcile(text,suggestions){
+    if(needsClarification(text))return ['general']
     const matched=match(text)
     const narrow=['arms','glutes','calves','shoulders','core','legs','pushing','pulling','grip','posture']
     if(matched.length===1 && narrow.includes(matched[0]))return matched
@@ -267,6 +297,6 @@ const Stride = (() => {
     }
     return rows
   }
-  return {library,match,reconcile,related,plan,mealPlan,mealOptions,dateString}
+  return {library,needsClarification,clarification,match,reconcile,related,plan,mealPlan,mealOptions,dateString}
 })()
 if(typeof module!=='undefined') module.exports=Stride

@@ -48,8 +48,9 @@ export function study(){
     assert.deepEqual(data.settings,initial.settings)
     assert.deepEqual(data.rows.map(r=>r.id),cases.map(([id])=>id))
     const rows=data.rows.map((row,i)=>{
-      const [id,text,expected]=cases[i]
-      const offline=Stride.match(text)[0]
+      // Day 6 is a historical comparison. Later intent rules must not rescore it.
+      const [id,,expected]=cases[i]
+      const offline=initial.rows[i].offline
       assert.equal(row.offline,offline,id)
       const pick=name==='offline'?offline:name==='minilm'?row.hybrid:row.pick
       const ms=name==='offline'?row.offlineMs:row.ms

@@ -15,9 +15,11 @@ import Guidance from '../guidance.js'
 
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8')
 const holdout=process.argv.includes('--holdout')
-const day6=process.argv.includes('--day6')
+const day7=process.argv.includes('--day7')
+const day6=process.argv.includes('--day6')||day7
 const cases=JSON.parse(await read(holdout||day6?'evaluation/day3/goals.json':'evaluation/goals.json'))
 if(day6)cases.push(...JSON.parse(await read('evaluation/day6/goals.json')))
+if(day7)cases.push(...JSON.parse(await read('evaluation/day7/goals.json')))
 const code=await read('semantic-worker.js')
 const coach=runInNewContext((await read('browser-coach.js'))+';BrowserCoach',{Stride,Training,Nutrition,Knowledge,Guidance})
 const url=code.match(/import\('([^']+)'\)/)[1]
@@ -68,6 +70,12 @@ try{
       rows.push({id,expected,offline:Stride.match(name)[0],hybrid:null,rawTop:null,valid:false,
         ms:Math.round(performance.now()-start),exercises:[],foods:[],evidence:[]})
       console.error(id,'unavailable')
+      continue
+    }
+    if(day7&&result.clarify){
+      if(raw||result.areas[0]!=='general')throw Error('Clarification should precede ranking')
+      rows.push({id,expected,offline:Stride.match(name)[0],hybrid:'general',rawTop:null,coverage:'clarify',valid:true,
+        exercises:[],foods:[],evidence:[],ms:Math.round(performance.now()-start)})
       continue
     }
     const best=Math.max(...raw)

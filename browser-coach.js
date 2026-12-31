@@ -16,6 +16,7 @@ const BrowserCoach=(()=>{
     strength:'build muscle gain strength lifting weights'
   }
   async function interpret(name,profile,similarity){
+    if(Stride.needsClarification(name))return Stride.clarification()
     const keys=Object.keys(Stride.library)
     const scores=await similarity([name,...keys.map(k=>k+' '+Stride.library[k][0]+' '+(intents[k]||''))])
     const best=scores.indexOf(Math.max(...scores))
@@ -87,6 +88,7 @@ const BrowserCoach=(()=>{
     finally{worker.terminate()}
   }
   function generate(name,profile,signal){
+    if(Stride.needsClarification(name))return Promise.resolve(Stride.clarification())
     return runWorker(similarity=>interpret(name,profile,similarity),signal)
   }
   function foodMatches(query,names,signal){
