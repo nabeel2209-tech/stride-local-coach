@@ -1,0 +1,8 @@
+{
+  "S12": {
+    "state": "Verified",
+    "title": "Compare coding models and requested reasoning effort on identical tasks",
+    "evidence": "Four fresh submissions on a frozen two-function task. Each passed 224 checks. A separate exploratory boundary probe exposed numerical differences. Raw submissions, grader, configured settings and limits are recorded. Token accounting and prices were unavailable.",
+    "link": "../docs/DAY6.md"
+  }
+}

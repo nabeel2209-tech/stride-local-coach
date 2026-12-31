@@ -1,5 +1,7 @@
 # Stride bug register
 
+**Day 6 update** · [S14](../evaluation/day6/issues.json) records false fitness matches for unrelated prompts, with [case-level results](DAY6.md#failure-analysis).
+
 **Day 5 update** · [Five independent review findings, causes, changes and retests](REVIEW.md) · [Paired browser replay](DAY5.md). The counts below preserve the earlier snapshot.
 
 **Through Day 3** · [Code under review](https://github.com/nabeel2209-tech/stride-local-coach/tree/df8dd893d840f43aae26648e61b9b4c861e8a05a) · [CSV](../evaluation/day3/bug-register.csv) · [Issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#issues) · [Evidence pack](../EVIDENCE.md)

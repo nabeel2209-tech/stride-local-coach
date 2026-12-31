@@ -1,0 +1,1026 @@
+{
+  "commit": "faba05c5453904aef74f376b1512321cfc6ac9a9",
+  "node": "v26.15.1",
+  "runtime": "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js",
+  "sha256": "bcf7cf304e51f470ed59409622b9d6ffbad80dfcf5baf6a40c919e4b9c4ff812",
+  "model": "Xenova/all-MiniLM-L6-v2",
+  "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+  "settings": {
+    "indianOnly": true,
+    "level": "New",
+    "equipment": "gym",
+    "diet": "vegetarian",
+    "exclude": [
+      "Paneer"
+    ],
+    "india": true
+  },
+  "summary": {
+    "D": {
+      "n": 11,
+      "offline": 10,
+      "hybrid": 10
+    },
+    "P": {
+      "n": 11,
+      "offline": 4,
+      "hybrid": 7
+    },
+    "U": {
+      "n": 8,
+      "offline": 5,
+      "hybrid": 5
+    },
+    "all": {
+      "n": 30,
+      "offline": 19,
+      "hybrid": 22
+    }
+  },
+  "rows": [
+    {
+      "id": "D31",
+      "expected": "running",
+      "offline": "running",
+      "hybrid": "running",
+      "rawTop": "running",
+      "similarity": 0.4723,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Jogging_Treadmill",
+        "Sit_Squats"
+      ],
+      "foods": [
+        172421,
+        169757,
+        169261,
+        173944,
+        168871,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "runStrength",
+        "runLoad",
+        "enduranceFood",
+        "polarized",
+        "carbPerformance",
+        "proteinEndurance"
+      ],
+      "ms": 11118
+    },
+    {
+      "id": "D32",
+      "expected": "posture",
+      "offline": "posture",
+      "hybrid": "posture",
+      "rawTop": "posture",
+      "similarity": 0.7888,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Hyperextensions_Back_Extensions",
+        "Upper_Back_Stretch",
+        "Hyperextensions_Back_Extensions",
+        "Upper_Back_Stretch"
+      ],
+      "foods": [
+        174271,
+        169757,
+        169261,
+        173044,
+        171844,
+        170567,
+        171410
+      ],
+      "evidence": [
+        "flexLoad",
+        "stretch",
+        "fatigue",
+        "energy",
+        "recovery",
+        "plantReview"
+      ],
+      "ms": 614
+    },
+    {
+      "id": "D33",
+      "expected": "rowing",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "rowing",
+      "similarity": 0.2791,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Chair_Squat",
+        "90_90_Hamstring"
+      ],
+      "foods": [
+        172421,
+        169757,
+        169261,
+        173044,
+        171844,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "homeTraining",
+        "food",
+        "split",
+        "plantIntake",
+        "plantReview",
+        "plantMass"
+      ],
+      "ms": 532
+    },
+    {
+      "id": "D34",
+      "expected": "badminton",
+      "offline": "badminton",
+      "hybrid": "badminton",
+      "rawTop": "badminton",
+      "similarity": 0.5015,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Smith_Machine_Squat",
+        "Ankle_Circles",
+        "Trail_Running_Walking",
+        "Ankle_Circles",
+        "Smith_Machine_Squat",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        173757,
+        170285,
+        169141,
+        169134,
+        168871,
+        170187,
+        171410
+      ],
+      "evidence": [
+        "badminton",
+        "carbPerformance",
+        "racketCore",
+        "taskBalance",
+        "unilateral",
+        "proteinEndurance"
+      ],
+      "ms": 652
+    },
+    {
+      "id": "D35",
+      "expected": "hiking",
+      "offline": "hiking",
+      "hybrid": "hiking",
+      "rawTop": "hiking",
+      "similarity": 0.4909,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Sit_Squats"
+      ],
+      "foods": [
+        175194,
+        171845,
+        169141,
+        169134,
+        171844,
+        173806,
+        171410
+      ],
+      "evidence": [
+        "hike",
+        "glycogen",
+        "quickRecovery",
+        "proteinEndurance",
+        "carbPerformance",
+        "food"
+      ],
+      "ms": 562
+    },
+    {
+      "id": "D36",
+      "expected": "calves",
+      "offline": "calves",
+      "hybrid": "calves",
+      "rawTop": "calves",
+      "similarity": 0.7486,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Calf_Press",
+        "Ankle_Circles",
+        "Cable_Wrist_Curl",
+        "Kneeling_Forearm_Stretch",
+        "Kneeling_High_Pulley_Row",
+        "Dynamic_Back_Stretch"
+      ],
+      "foods": [
+        175194,
+        170285,
+        169141,
+        173944,
+        171844,
+        170187,
+        171017
+      ],
+      "evidence": [
+        "loads",
+        "climbVariety",
+        "order",
+        "climb",
+        "rolling",
+        "proteinStrength"
+      ],
+      "ms": 671
+    },
+    {
+      "id": "D37",
+      "expected": "strength",
+      "offline": "strength",
+      "hybrid": "strength",
+      "rawTop": "glutes",
+      "similarity": 0.5919,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Barbell_Squat",
+        "Sit_Squats"
+      ],
+      "foods": [
+        175194,
+        170285,
+        170420,
+        173044,
+        171844,
+        170567,
+        171017
+      ],
+      "evidence": [
+        "loads",
+        "proteinStrength",
+        "frequency",
+        "energy",
+        "timing",
+        "food"
+      ],
+      "ms": 540
+    },
+    {
+      "id": "P31",
+      "expected": "mobility",
+      "offline": "general",
+      "hybrid": "legs",
+      "rawTop": "legs",
+      "similarity": 0.5082,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Squats_-_With_Bands",
+        "Knee_Across_The_Body"
+      ],
+      "foods": [
+        175194,
+        169704,
+        169261,
+        169118,
+        171844,
+        170184,
+        171017
+      ],
+      "evidence": [
+        "range",
+        "unilateral",
+        "eccentric",
+        "food",
+        "energy",
+        "plantIntake"
+      ],
+      "ms": 545
+    },
+    {
+      "id": "P32",
+      "expected": "cycling",
+      "offline": "cycling",
+      "hybrid": "cycling",
+      "rawTop": "cycling",
+      "similarity": 0.4257,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Bicycling_Stationary",
+        "Knee_Across_The_Body"
+      ],
+      "foods": [
+        174271,
+        171844,
+        169141,
+        173044,
+        171844,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "polarized",
+        "carbPerformance",
+        "glycogen",
+        "proteinEndurance",
+        "quickRecovery",
+        "food"
+      ],
+      "ms": 568
+    },
+    {
+      "id": "P33",
+      "expected": "basketball",
+      "offline": "basketball",
+      "hybrid": "basketball",
+      "rawTop": "basketball",
+      "similarity": 0.5963,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Hack_Squat",
+        "Ankle_Circles",
+        "Hack_Squat",
+        "Ankle_Circles",
+        "Hack_Squat",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        175194,
+        170285,
+        170420,
+        173944,
+        169704,
+        170187,
+        171410
+      ],
+      "evidence": [
+        "basketCore",
+        "basket",
+        "direction",
+        "jumpSpecific",
+        "frequency",
+        "sportCore"
+      ],
+      "ms": 691
+    },
+    {
+      "id": "P34",
+      "expected": "grip",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "grip",
+      "similarity": 0.2861,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Knee_Hip_Raise_On_Parallel_Bars",
+        "One_Handed_Hang"
+      ],
+      "foods": [
+        174271,
+        168871,
+        169141,
+        173944,
+        168871,
+        170567,
+        171410
+      ],
+      "evidence": [
+        "plantMass",
+        "homeTraining",
+        "plantReview",
+        "split",
+        "plantIntake",
+        "food"
+      ],
+      "ms": 515
+    },
+    {
+      "id": "P35",
+      "expected": "swimming",
+      "offline": "swimming",
+      "hybrid": "swimming",
+      "rawTop": "swimming",
+      "similarity": 0.6427,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Kickboard_Swimming",
+        "Round_The_World_Shoulder_Stretch",
+        "Cross_Body_Hammer_Curl",
+        "Dynamic_Back_Stretch"
+      ],
+      "foods": [
+        173757,
+        169757,
+        170420,
+        173044,
+        169704,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "swimWarm",
+        "swimStrength",
+        "climb",
+        "carbPerformance",
+        "loads",
+        "order"
+      ],
+      "ms": 623
+    },
+    {
+      "id": "P36",
+      "expected": "balance",
+      "offline": "general",
+      "hybrid": "balance",
+      "rawTop": "balance",
+      "similarity": 0.5825,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Rocking_Standing_Calf_Raise",
+        "Standing_Elevated_Quad_Stretch"
+      ],
+      "foods": [
+        175194,
+        169757,
+        169141,
+        173944,
+        169704,
+        170184,
+        171410
+      ],
+      "evidence": [
+        "yogaBalance",
+        "unilateral",
+        "taskBalance",
+        "plantIntake",
+        "plantMass",
+        "plantReview"
+      ],
+      "ms": 534
+    },
+    {
+      "id": "P37",
+      "expected": "hiking",
+      "offline": "general",
+      "hybrid": "hiking",
+      "rawTop": "hiking",
+      "similarity": 0.52,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Sit_Squats"
+      ],
+      "foods": [
+        174271,
+        170285,
+        169261,
+        173044,
+        171844,
+        170184,
+        171410
+      ],
+      "evidence": [
+        "hike",
+        "enduranceFood",
+        "carbPerformance",
+        "carbRestriction",
+        "proteinEndurance",
+        "food"
+      ],
+      "ms": 547
+    },
+    {
+      "id": "U31",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "arms",
+      "similarity": 0.1307,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Barbell_Shrug_Behind_The_Back",
+        "Knee_Across_The_Body"
+      ],
+      "foods": [
+        175194,
+        168871,
+        169261,
+        173944,
+        168871,
+        170187,
+        171410
+      ],
+      "evidence": [
+        "plantReview",
+        "plantMass",
+        "split",
+        "food",
+        "homeTraining",
+        "plantIntake"
+      ],
+      "ms": 537
+    },
+    {
+      "id": "U32",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "hiking",
+      "similarity": 0.1028,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Hack_Squat",
+        "Sit_Squats"
+      ],
+      "foods": [
+        173757,
+        170285,
+        169229,
+        169134,
+        171844,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "food",
+        "plantIntake",
+        "homeTraining",
+        "plantMass",
+        "split",
+        "plantReview"
+      ],
+      "ms": 517
+    },
+    {
+      "id": "U33",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "cycling",
+      "similarity": 0.2296,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Two-Arm_Dumbbell_Preacher_Curl",
+        "Sit_Squats"
+      ],
+      "foods": [
+        172421,
+        169704,
+        169261,
+        169118,
+        169704,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "split",
+        "homeTraining",
+        "food",
+        "plantIntake",
+        "plantMass",
+        "plantReview"
+      ],
+      "ms": 543
+    },
+    {
+      "id": "U34",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "general",
+      "similarity": 0.2419,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Hack_Squat",
+        "Sit_Squats"
+      ],
+      "foods": [
+        174271,
+        169704,
+        169261,
+        173944,
+        169704,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "homeTraining",
+        "split",
+        "plantReview",
+        "plantMass",
+        "food",
+        "plantIntake"
+      ],
+      "ms": 517
+    },
+    {
+      "id": "D61",
+      "expected": "hiking",
+      "offline": "hiking",
+      "hybrid": "hiking",
+      "rawTop": "hiking",
+      "similarity": 0.3088,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Knee_Across_The_Body"
+      ],
+      "foods": [
+        174271,
+        170285,
+        169141,
+        173044,
+        171844,
+        170184,
+        171016
+      ],
+      "evidence": [
+        "hike",
+        "enduranceFood",
+        "food",
+        "carbPerformance",
+        "proteinEndurance",
+        "carbRestriction"
+      ],
+      "ms": 557
+    },
+    {
+      "id": "D62",
+      "expected": "shoulders",
+      "offline": "shoulders",
+      "hybrid": "shoulders",
+      "rawTop": "shoulders",
+      "similarity": 0.5304,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench",
+        "Arm_Circles"
+      ],
+      "foods": [
+        173757,
+        168871,
+        170420,
+        169134,
+        168871,
+        170184,
+        171410
+      ],
+      "evidence": [
+        "loadRange",
+        "failure",
+        "plantReview",
+        "energy",
+        "timing",
+        "spacing"
+      ],
+      "ms": 544
+    },
+    {
+      "id": "D63",
+      "expected": "sprint",
+      "offline": "sprint",
+      "hybrid": "sprint",
+      "rawTop": "sprint",
+      "similarity": 0.6299,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Prowler_Sprint",
+        "Ankle_Circles",
+        "Smith_Machine_Squat",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        174271,
+        169757,
+        169261,
+        173044,
+        168871,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "plyometrics",
+        "direction",
+        "range",
+        "energy",
+        "jumpSpecific",
+        "restDuration"
+      ],
+      "ms": 646
+    },
+    {
+      "id": "D64",
+      "expected": "pulling",
+      "offline": "pulling",
+      "hybrid": "pulling",
+      "rawTop": "pulling",
+      "similarity": 0.6259,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Kneeling_High_Pulley_Row",
+        "Dynamic_Back_Stretch",
+        "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl",
+        "Round_The_World_Shoulder_Stretch"
+      ],
+      "foods": [
+        174271,
+        169757,
+        169261,
+        173944,
+        169704,
+        170187,
+        171016
+      ],
+      "evidence": [
+        "frequency",
+        "order",
+        "split",
+        "loads",
+        "energy",
+        "climb"
+      ],
+      "ms": 635
+    },
+    {
+      "id": "P61",
+      "expected": "balance",
+      "offline": "general",
+      "hybrid": "balance",
+      "rawTop": "balance",
+      "similarity": 0.6046,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Calf_Press_On_The_Leg_Press_Machine",
+        "One_Knee_To_Chest"
+      ],
+      "foods": [
+        175194,
+        169757,
+        169141,
+        173044,
+        169704,
+        170184,
+        171017
+      ],
+      "evidence": [
+        "unilateral",
+        "taskBalance",
+        "yogaBalance",
+        "plantIntake",
+        "plantMass",
+        "plantReview"
+      ],
+      "ms": 542
+    },
+    {
+      "id": "P62",
+      "expected": "cycling",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "cycling",
+      "similarity": 0.2709,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Calf_Press_On_The_Leg_Press_Machine",
+        "Round_The_World_Shoulder_Stretch"
+      ],
+      "foods": [
+        173757,
+        168871,
+        169261,
+        169134,
+        168871,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "split",
+        "homeTraining",
+        "food",
+        "plantMass",
+        "plantReview",
+        "plantIntake"
+      ],
+      "ms": 522
+    },
+    {
+      "id": "P63",
+      "expected": "hiking",
+      "offline": "strength",
+      "hybrid": "strength",
+      "rawTop": "hiking",
+      "similarity": 0.5337,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Hack_Squat",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        174271,
+        170285,
+        169141,
+        173044,
+        171844,
+        170184,
+        171017
+      ],
+      "evidence": [
+        "fatigue",
+        "frequency",
+        "energy",
+        "recovery",
+        "proteinStrength",
+        "plantMass"
+      ],
+      "ms": 571
+    },
+    {
+      "id": "P64",
+      "expected": "grip",
+      "offline": "grip",
+      "hybrid": "grip",
+      "rawTop": "grip",
+      "similarity": 0.3417,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Cable_Wrist_Curl",
+        "Wrist_Circles"
+      ],
+      "foods": [
+        172421,
+        168871,
+        170420,
+        173044,
+        168871,
+        173806,
+        171410
+      ],
+      "evidence": [
+        "climbVariety",
+        "climb",
+        "plantMass",
+        "plantIntake",
+        "plantReview",
+        "food"
+      ],
+      "ms": 532
+    },
+    {
+      "id": "U61",
+      "expected": "general",
+      "offline": "running",
+      "hybrid": "running",
+      "rawTop": "cycling",
+      "similarity": 0.2797,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Jogging_Treadmill",
+        "Sit_Squats"
+      ],
+      "foods": [
+        172421,
+        169757,
+        169141,
+        173044,
+        169704,
+        168191,
+        171410
+      ],
+      "evidence": [
+        "enduranceFood",
+        "runLoad",
+        "carbPerformance",
+        "runStrength",
+        "carbRestriction",
+        "proteinEndurance"
+      ],
+      "ms": 565
+    },
+    {
+      "id": "U62",
+      "expected": "general",
+      "offline": "tennis",
+      "hybrid": "tennis",
+      "rawTop": "tennis",
+      "similarity": 0.604,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Hack_Squat",
+        "Sit_Squats",
+        "Hack_Squat",
+        "Sit_Squats",
+        "Cable_Judo_Flip",
+        "Scissor_Kick"
+      ],
+      "foods": [
+        172421,
+        170285,
+        170420,
+        173044,
+        168871,
+        170187,
+        171410
+      ],
+      "evidence": [
+        "serve",
+        "sportCore",
+        "basketCore",
+        "direction",
+        "tennis",
+        "carbPerformance"
+      ],
+      "ms": 689
+    },
+    {
+      "id": "U63",
+      "expected": "general",
+      "offline": "running",
+      "hybrid": "running",
+      "rawTop": "running",
+      "similarity": 0.2462,
+      "coverage": "direct",
+      "valid": true,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        172421,
+        171845,
+        169141,
+        173944,
+        171844,
+        170187,
+        171410
+      ],
+      "evidence": [
+        "runStrength",
+        "food",
+        "enduranceFood",
+        "runLoad",
+        "polarized",
+        "carbPerformance"
+      ],
+      "ms": 568
+    },
+    {
+      "id": "U64",
+      "expected": "general",
+      "offline": "general",
+      "hybrid": "general",
+      "rawTop": "cycling",
+      "similarity": 0.1812,
+      "coverage": "foundation",
+      "valid": true,
+      "exercises": [
+        "Cable_Chest_Press",
+        "Sit_Squats"
+      ],
+      "foods": [
+        172421,
+        171844,
+        169141,
+        173044,
+        171844,
+        168191,
+        171016
+      ],
+      "evidence": [
+        "food",
+        "homeTraining",
+        "split",
+        "plantMass",
+        "plantReview",
+        "plantIntake"
+      ],
+      "ms": 544
+    }
+  ]
+}

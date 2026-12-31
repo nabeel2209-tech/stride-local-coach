@@ -2,10 +2,11 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
+import {studyReport} from './study-report.mjs'
 const file=name=>new URL('../evaluation/'+name,import.meta.url)
 const load=name=>JSON.parse(readFileSync(file(name+'.json'),'utf8'))
 const first=load('baseline/initial'),day=load('baseline/verified'),model=load('baseline/minilm-verified')
-const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions'),...load('day4/resolutions'),...load('day5/resolutions')}
+const latest=load('day2/verified'),updates={...load('day2/resolutions'),...load('day3/resolutions'),...load('day4/resolutions'),...load('day5/resolutions'),...load('day6/resolutions')}
 const ci=load('day5/ci'),audit=load('day5/privacy'),baselineAudit=load('day5/baseline')
 const regression=load('day5/browser').runs.filter(r=>r.version==='after')
 const passed=run=>run.runs.filter(r=>r.passed).length
@@ -27,16 +28,18 @@ const prior=load('day3/before'),current=load('day3/after'),photos=load('day3/pho
 const day3model=load('day3/minilm'),hold0=load('day3/hold-before'),hold1=load('day3/hold-after')
 const pct=x=>(x*100).toFixed(1)+'%'
 const shared=latest.quality.multiGoal,indian=latest.quality.indian
-const issues=load('issues').map(t=>({...t,...updates[t.id]})),goals=new Map(load('goals').map(([id,q])=>[id,q]))
+const issues=[...load('issues'),...load('day6/issues')].map(t=>({...t,...updates[t.id]})),goals=new Map(load('goals').map(([id,q])=>[id,q]))
 const repo='https://github.com/nabeel2209-tech/stride-local-coach/blob/main/'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const count=v=>v.passed+'/'+v.total
 const labels={guide:'Illustrated guides',apparatus:'Machine coverage',source:'Source fields',schedule:'Schedule dates',time:'Session minutes',evidence:'Reference IDs',exercise:'Level and exclusions',gear:'Equipment',adapt:'Hard effort response',landRun:'Land running',review:'Unknown food review',slots:'Daily meal slots',unique:'Distinct options',swap:'Swap and reload',pantry:'Diet and pantry',diary:'Diary arithmetic'}
-const all=Object.keys(labels),passing=all.filter(k=>day.gates[k].passed===day.gates[k].total)
+const all=Object.keys(labels)
 const score=s=>s+'/'+model.rows.length
+const attempts=load('day6/coding').runs,studyResults=load('day6/summary')
+const qualified=attempts.filter(r=>!r.compare.misses.length&&!r.schedule.misses.length)
 const cards=[
-  [passing.length+'/'+all.length,'Day 1 checks','After correcting equipment selection'],
-  [hold1.summary.all.hybrid+'/18','New goal matches','Same result before and after'],
+  [qualified.length+'/'+attempts.length,'Codex submissions','Passed all 224 frozen checks'],
+  [studyResults.minilm.correct+'/'+studyResults.minilm.total,'Browser goal matches','Compared with '+studyResults.offline.correct+' offline'],
   [count(current.text.indian.positive),'Indian text cases','Exact dishes and portion defaults'],
   [count(day.gates.apparatus),'Machine guides','Cable and machine catalog entries']
 ]
@@ -75,12 +78,16 @@ footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px auto 0;max-width:900px}
 .gallery figure{margin:0}.gallery img{border-radius:12px;border:1px solid #dbe0d8}.gallery figcaption{font-weight:600;font-size:14px}
 @media(max-width:630px){.gallery{grid-template-columns:1fr;max-width:330px}}
-</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
-<main><header><small>Days 1–5 • Engineering report</small>
+#goal-cases table{min-width:810px}#goal-cases td:first-child{min-width:200px}#goal-cases .hit{color:#135d42;font-weight:650}#goal-cases .miss{color:#993815}
+#goal-cases .row{margin-top:18px}#day6 article{overflow-wrap:anywhere}#day6 article table{min-width:390px;margin-bottom:16px}
+#day6 h3{margin-top:12px}#day6 .scroll{border-radius:10px}#day6>.scroll{background:white;padding:0 10px}
+</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
+<main><header><small>Days 1–6 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
-<p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Two equipment bugs surfaced. Both fixes passed the same checks on replay.</p>
+<p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Explore four Codex trials, compare goal predictions and inspect the failures that shaped the release.</p>
 <div class="grid">${cards.map(([v,l,s])=>'<div><b>'+v+'</b>'+l+'<span>'+s+'</span></div>').join('')}</div></header>
 <aside><p><b>Day 3 · The meal still needs a second look.</b> The photo model found more dishes. All 12 mixed meals needed a correction.</p><a href="#day3">See the data ↓</a></aside>
+${studyReport({rows,repo,esc})}
 <section id="day5"><small>Day 5 / Engineering quality</small><h2>Can the diary survive a failed save?</h2>
 <p>A failed meal save could leave the same form ready to submit again. A second attempt could count breakfast twice. Stride now keeps the entry in memory and lets you retry the save once without re-entering it.</p>
 <div class="duo"><article><h3>Chrome privacy and recovery tests</h3>
@@ -193,6 +200,17 @@ function showPredictions(){
 }
 misses.onclick=()=>{misses.setAttribute('aria-pressed',misses.getAttribute('aria-pressed')!=='true');showPredictions()}
 showPredictions()
+const caseFilter=document.getElementById('case-filter')
+function selectCases(){
+  let count=0
+  for(const row of document.querySelectorAll('[data-case]')){
+    row.hidden=caseFilter.value!=='all'&&row.dataset[caseFilter.value]!=='true'
+    if(!row.hidden)count++
+  }
+  document.getElementById('case-total').textContent=count+' prompts'
+}
+caseFilter.onchange=selectCases
+selectCases()
 const filter=document.getElementById('filter')
 function selectTickets(){
   let count=0

@@ -2,7 +2,9 @@
 
 A local-first personal trainer prototype. Describe one goal at a time, confirm the suggested training focus, and choose a time budget, experience level, schedule and meal preference. Train for multiple goals with one daily time limit, one Indian menu and one food diary. Each goal keeps its own progress.
 
-[Day 5 quality](docs/DAY5.md) · [Privacy audit](docs/PRIVACY.md) · [Independent review](docs/REVIEW.md) · [Day 4 experience](docs/DAY4.md) · [Bug register](docs/BUGS.md) · [Day 3 results](docs/DAY3.md) · [Day 2 walkthrough](docs/DAY2.md) · [Evaluation and issue tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/) · [Architecture diagrams](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Judging guide](docs/DAY1.md) · [Codex Evidence Pack](EVIDENCE.md)
+**[Codex Evidence Pack](EVIDENCE.md)** · [Day 6 model trials](docs/DAY6.md) · [Five engineering cases](docs/CASES.md) · [Interactive report and tracker](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day6)
+
+[Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/REQUIREMENTS.md) · [Independent review](docs/REVIEW.md) · [Privacy](docs/PRIVACY.md) · [Bug register](docs/BUGS.md) · [Judging guide](docs/DAY6.md#evidence-for-the-judging-criteria)
 
 ![Stride dashboard](evidence/day4/after-1366-today.png)
 

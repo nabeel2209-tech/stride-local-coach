@@ -6,7 +6,9 @@ import assert from 'node:assert/strict'
 const root='https://nabeel2209-tech.github.io/stride-local-coach/'
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 const home=readFileSync('index.html','utf8')
-const files=new Set(['index.html','evaluation/index.html','ridge.svg','vision-worker.js?v=day3',
+const files=new Set(['index.html','evaluation/index.html',
+  ...['coding','summary','effort','boundary','goals','minilm','qwen-default','qwen-cpu','issues','resolutions'].map(name=>'evaluation/day6/'+name+'.json'),
+  'ridge.svg','vision-worker.js?v=day3',
   'semantic-worker.js','photo-index.json?v=day3','food-vectors.json',
   ...Array.from(home.matchAll(/(?:src|href)="([\w.-]+(?:\?v=[\w.-]+)?)"/g),m=>m[1])])
 async function verify(path){

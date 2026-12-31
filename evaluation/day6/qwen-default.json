@@ -1,0 +1,350 @@
+{
+  "commit": "faba05c5453904aef74f376b1512321cfc6ac9a9",
+  "node": "v26.15.1",
+  "version": "0.32.15",
+  "model": "qwen2.5:7b",
+  "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "quantization": "Q4_K_M",
+  "settings": {
+    "indianOnly": true,
+    "level": "New",
+    "equipment": "gym",
+    "diet": "vegetarian",
+    "exclude": [
+      "Paneer"
+    ],
+    "india": true
+  },
+  "rows": [
+    {
+      "id": "D31",
+      "offline": "running",
+      "offlineMs": 0.3493,
+      "rawTop": null,
+      "pick": null,
+      "ms": 363,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D32",
+      "offline": "posture",
+      "offlineMs": 0.2875,
+      "rawTop": null,
+      "pick": null,
+      "ms": 330,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D33",
+      "offline": "general",
+      "offlineMs": 0.2462,
+      "rawTop": null,
+      "pick": null,
+      "ms": 335,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D34",
+      "offline": "badminton",
+      "offlineMs": 0.0255,
+      "rawTop": null,
+      "pick": null,
+      "ms": 514,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D35",
+      "offline": "hiking",
+      "offlineMs": 0.0235,
+      "rawTop": null,
+      "pick": null,
+      "ms": 315,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D36",
+      "offline": "calves",
+      "offlineMs": 0.0225,
+      "rawTop": null,
+      "pick": null,
+      "ms": 317,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D37",
+      "offline": "strength",
+      "offlineMs": 0.0205,
+      "rawTop": null,
+      "pick": null,
+      "ms": 309,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P31",
+      "offline": "general",
+      "offlineMs": 0.1632,
+      "rawTop": null,
+      "pick": null,
+      "ms": 309,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P32",
+      "offline": "cycling",
+      "offlineMs": 0.0287,
+      "rawTop": null,
+      "pick": null,
+      "ms": 310,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P33",
+      "offline": "basketball",
+      "offlineMs": 0.0285,
+      "rawTop": null,
+      "pick": null,
+      "ms": 309,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P34",
+      "offline": "general",
+      "offlineMs": 0.1177,
+      "rawTop": null,
+      "pick": null,
+      "ms": 305,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P35",
+      "offline": "swimming",
+      "offlineMs": 0.0202,
+      "rawTop": null,
+      "pick": null,
+      "ms": 305,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P36",
+      "offline": "general",
+      "offlineMs": 0.0978,
+      "rawTop": null,
+      "pick": null,
+      "ms": 308,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P37",
+      "offline": "general",
+      "offlineMs": 0.1255,
+      "rawTop": null,
+      "pick": null,
+      "ms": 310,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U31",
+      "offline": "general",
+      "offlineMs": 0.0741,
+      "rawTop": null,
+      "pick": null,
+      "ms": 310,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U32",
+      "offline": "general",
+      "offlineMs": 0.0756,
+      "rawTop": null,
+      "pick": null,
+      "ms": 307,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U33",
+      "offline": "general",
+      "offlineMs": 0.0876,
+      "rawTop": null,
+      "pick": null,
+      "ms": 315,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U34",
+      "offline": "general",
+      "offlineMs": 0.0864,
+      "rawTop": null,
+      "pick": null,
+      "ms": 308,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D61",
+      "offline": "hiking",
+      "offlineMs": 0.0183,
+      "rawTop": null,
+      "pick": null,
+      "ms": 305,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D62",
+      "offline": "shoulders",
+      "offlineMs": 0.0192,
+      "rawTop": null,
+      "pick": null,
+      "ms": 310,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D63",
+      "offline": "sprint",
+      "offlineMs": 0.0149,
+      "rawTop": null,
+      "pick": null,
+      "ms": 310,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "D64",
+      "offline": "pulling",
+      "offlineMs": 0.0177,
+      "rawTop": null,
+      "pick": null,
+      "ms": 305,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P61",
+      "offline": "general",
+      "offlineMs": 0.103,
+      "rawTop": null,
+      "pick": null,
+      "ms": 308,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P62",
+      "offline": "general",
+      "offlineMs": 0.0847,
+      "rawTop": null,
+      "pick": null,
+      "ms": 310,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P63",
+      "offline": "strength",
+      "offlineMs": 0.0176,
+      "rawTop": null,
+      "pick": null,
+      "ms": 306,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "P64",
+      "offline": "grip",
+      "offlineMs": 0.0159,
+      "rawTop": null,
+      "pick": null,
+      "ms": 311,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U61",
+      "offline": "running",
+      "offlineMs": 0.0163,
+      "rawTop": null,
+      "pick": null,
+      "ms": 311,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U62",
+      "offline": "tennis",
+      "offlineMs": 0.0161,
+      "rawTop": null,
+      "pick": null,
+      "ms": 309,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U63",
+      "offline": "running",
+      "offlineMs": 0.0156,
+      "rawTop": null,
+      "pick": null,
+      "ms": 309,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    },
+    {
+      "id": "U64",
+      "offline": "general",
+      "offlineMs": 0.0849,
+      "rawTop": null,
+      "pick": null,
+      "ms": 310,
+      "exercises": [],
+      "foods": [],
+      "evidence": []
+    }
+  ]
+}

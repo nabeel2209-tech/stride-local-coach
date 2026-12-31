@@ -1,0 +1,10 @@
+[
+  {
+    "id":"S14","day":6,"req":"R01","priority":"P1","state":"Open",
+    "title":"Avoid confident fitness matches for unrelated activities",
+    "repro":"In the 30-prompt replay, U61, U62 and U63 contain words from sport or running. The offline and browser paths assign specific training areas to all three.",
+    "accept":"Preserve relevant sport matches and show an uncertainty check for non-training uses. Verify on a fresh independent set as well as the original prompts.",
+    "evidence":"3 of 8 controls falsely specialized on both hosted paths. A focus can still be edited before creating a plan.",
+    "link":"day6/goals.json"
+  }
+]

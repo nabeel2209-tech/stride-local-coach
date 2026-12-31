@@ -1,0 +1,130 @@
+{
+  "offline": {
+    "total": 30,
+    "correct": 19,
+    "gains": 0,
+    "losses": 0,
+    "unsafe": 0,
+    "failed": 0,
+    "firstMs": 0.3493,
+    "warmN": 29,
+    "warmMedian": 0.0285,
+    "warmP95": 0.2462,
+    "controls": 8,
+    "falseSpecializations": 3,
+    "supported": 22,
+    "supportedCorrect": 14,
+    "rawCorrect": 0,
+    "rawReturned": 0,
+    "byGroup": {
+      "D": {
+        "correct": 10,
+        "total": 11
+      },
+      "P": {
+        "correct": 4,
+        "total": 11
+      },
+      "U": {
+        "correct": 5,
+        "total": 8
+      }
+    }
+  },
+  "minilm": {
+    "total": 30,
+    "correct": 22,
+    "gains": 3,
+    "losses": 0,
+    "unsafe": 0,
+    "failed": 0,
+    "firstMs": 11118,
+    "warmN": 29,
+    "warmMedian": 547,
+    "warmP95": 689,
+    "controls": 8,
+    "falseSpecializations": 3,
+    "supported": 22,
+    "supportedCorrect": 17,
+    "rawCorrect": 21,
+    "rawReturned": 30,
+    "byGroup": {
+      "D": {
+        "correct": 10,
+        "total": 11
+      },
+      "P": {
+        "correct": 7,
+        "total": 11
+      },
+      "U": {
+        "correct": 5,
+        "total": 8
+      }
+    }
+  },
+  "qwen-default": {
+    "total": 30,
+    "correct": 0,
+    "gains": 0,
+    "losses": 19,
+    "unsafe": 0,
+    "failed": 30,
+    "firstMs": 363,
+    "warmN": 0,
+    "warmMedian": null,
+    "warmP95": null,
+    "controls": 8,
+    "falseSpecializations": 0,
+    "supported": 22,
+    "supportedCorrect": 0,
+    "rawCorrect": 0,
+    "rawReturned": 0,
+    "byGroup": {
+      "D": {
+        "correct": 0,
+        "total": 11
+      },
+      "P": {
+        "correct": 0,
+        "total": 11
+      },
+      "U": {
+        "correct": 0,
+        "total": 8
+      }
+    }
+  },
+  "qwen-cpu": {
+    "total": 30,
+    "correct": 23,
+    "gains": 4,
+    "losses": 0,
+    "unsafe": 0,
+    "failed": 0,
+    "firstMs": 76334,
+    "warmN": 29,
+    "warmMedian": 62654,
+    "warmP95": 70931,
+    "controls": 8,
+    "falseSpecializations": 3,
+    "supported": 22,
+    "supportedCorrect": 18,
+    "rawCorrect": 19,
+    "rawReturned": 30,
+    "byGroup": {
+      "D": {
+        "correct": 11,
+        "total": 11
+      },
+      "P": {
+        "correct": 7,
+        "total": 11
+      },
+      "U": {
+        "correct": 5,
+        "total": 8
+      }
+    }
+  }
+}

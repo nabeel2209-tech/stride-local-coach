@@ -1,5 +1,6 @@
 {
   "protocolRevision": "faba05c5453904aef74f376b1512321cfc6ac9a9",
+  "candidateRevision": "6c0b7d9fc77a466e52379f4c31dbb0af698fc6b8",
   "appRevision": "3d83227d3eb7722663c74ff56e4a457b074345bf",
   "interface": "Codex spawn_agent",
   "evidence": "Requested model and effort arguments, observed completion, reviewed and transcribed module text. No independent provider attestation.",

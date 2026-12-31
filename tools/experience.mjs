@@ -247,7 +247,33 @@ async function run(dir,width,height,version){
     await shot('failure')
   }finally{save();await page.close()}
 }
+async function checkEvidence(width){
+  const page=await browser.newPage({viewport:{width,height:844}})
+  page.setDefaultTimeout(5000)
+  page.on('pageerror',e=>errors.push('report '+e.message))
+  try{
+    await page.goto(pathToFileURL(resolve('evaluation/index.html')).href+'#day6')
+    await page.locator('#goal-cases summary').click()
+    for(const [value,count] of [['missed',8],['gained',3],['control',8],['all',30]]){
+      await page.selectOption('#case-filter',value)
+      assert.equal(await page.locator('[data-case]:visible').count(),count)
+      assert.equal(await page.textContent('#case-total'),count+' prompts')
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false)
+    await page.selectOption('#filter','Open')
+    assert.equal(await page.isVisible('#S12'),false)
+    assert.equal(await page.isVisible('#S14'),true)
+    await page.selectOption('#filter','Verified')
+    assert.equal(await page.isVisible('#S12'),true)
+    assert.equal(await page.isVisible('#S14'),false)
+    await page.locator('#goal-cases summary').click()
+    await page.locator('#day6').screenshot({path:join(out,'trials-'+width+'.png')})
+    results.evidenceWidths??=[]
+    results.evidenceWidths.push(width)
+  }finally{await page.close()}
+}
 try{
+  for(const width of [320,1366])await checkEvidence(width)
   const files=execFileSync('git',['ls-tree','--name-only',base],{encoding:'utf8'}).split('\n')
   for(const file of files.filter(f=>/^[a-z-]+\.(js|css|html)$/.test(f))){
     writeFileSync(join(prev,file),execFileSync('git',['show',base+':'+file],{maxBuffer:8e6}))

@@ -116,3 +116,41 @@ The [privacy driver](../tools/privacy.mjs) reads the earlier app with Git at rev
 [Recorded run](day5/ci.json) contains the run and job IDs with the test and audit counts from the logs. The [Node 22](day5/offline-22.json), [Node 24](day5/offline-24.json), [journey](day5/browser.json), [baseline](day5/baseline.json), [privacy](day5/privacy.json) and [review](day5/review.json) JSON files are the selected CI outputs. The [initial static scan](day5/initial-review.json) used `node tools/review.mjs PATH_TO_6b8db37_CHECKOUT`. The [follow-up scan](day5/follow-up.json) was checked against the later CI output. Earlier snapshots and issue definitions are kept unchanged. The report applies [S11](day5/resolutions.json) after the previous resolutions.
 
 After publishing a clean checkout, run `node tools/verify-release.mjs`. This separate network check compares public Pages responses with the local app, workers, model indexes and evaluation report. It sends only asset requests with the checkout revision. A mismatch fails the check. It does not run model inference.
+
+## Day 6 model and effort trials
+
+### Recompute without downloading models
+
+From the repository root with Node 22 or 24, run the commands below. All outputs use synthetic prompts and archived predictions. The grader executes the four reviewed project modules.
+
+```sh
+node tools/grade-trials.mjs
+node tools/effort-probe.mjs
+node tools/model-study.mjs
+node --test day6.test.mjs
+node tools/report.mjs
+git diff --exit-code -- evaluation/index.html
+```
+
+Compare the outputs with [coding scores](day6/coding.json), [the separate post-hoc probe](day6/boundary.json) and [runtime results](day6/summary.json). Tests recompute all three, including running the four candidate summaries against the actual experiment data. The [protocol](day6/protocol.md) was committed first. To repeat code generation, use the same one-shot instruction, fresh contexts and the [dispatch settings](day6/effort.json). Save new answers separately and inspect them before execution. Identical settings do not guarantee identical generations.
+
+### Optional live inference
+
+Run the commands from a clean Git checkout. The first uses the existing MiniLM harness, fetches the pinned browser runtime and model, checks the runtime hash and uses a worker bridge. The second requires a running local Ollama with the same qwen2.5:7b model. Use OLLAMA_PORT to point at another local port. The scripts run the same 30 prompts without any user history. Local inference can take many minutes.
+
+```sh
+node tools/goal-benchmark.mjs --day6 > /tmp/stride-mini.json
+node tools/day6-local.mjs > /tmp/stride-local.json
+```
+
+In the recorded environment the default local backend could not initialize Metal. For the CPU replay, start a separate instance on a free loopback port with an installed model, then use the same local harness from another terminal.
+
+```sh
+OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:12576 LLAMA_ARG_DEVICE=none LLAMA_ARG_FIT=off ollama serve
+```
+
+```sh
+OLLAMA_PORT=12576 node tools/day6-local.mjs > /tmp/stride-cpu.json
+```
+
+The original local and MiniLM runs recorded HEAD at completion. The CPU replay spanned the commit adding coding answers. The [app revision](day6/effort.json) was unchanged across all three. Compare fresh outputs separately by case ID. Keep the recorded snapshots immutable. Provider availability, hardware and caching can affect timings and predictions.

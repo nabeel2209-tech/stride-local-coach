@@ -1,3 +1,36 @@
+# Stride · Codex Evidence Pack
+
+[Live app](https://nabeel2209-tech.github.io/stride-local-coach/) · [Interactive model trials](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day6) · [Engineering cases](docs/CASES.md) · [Verification commands](evaluation/README.md#day-6-model-and-effort-trials) · [CI runs](https://github.com/nabeel2209-tech/stride-local-coach/actions/workflows/experience.yml)
+
+Stride helps someone preparing for a trek and building stronger shoulders fit both goals into one day, with one Indian food diary. The project uses models for recognition and ranking. Deterministic logic protects the time budget, food exclusions and logged measurements.
+
+## Day 6 · What to inspect first
+
+| Question | Evidence and decision |
+|---|---|
+| Did a different coding model or higher effort help? | Four separately dispatched Codex submissions passed [224 frozen checks each](evaluation/day6/coding.json). There was no accuracy winner. Both high-effort versions handled a [later integer boundary probe](evaluation/day6/boundary.json) that both low-effort versions missed. That observation remains separate from the original score. |
+| Did browser AI help? | [30 prompts](docs/DAY6.md#experiment-b--matching-the-users-goal) produced 19 correct offline predictions, 22 with MiniLM and 23 with local Qwen on CPU. The warm medians for MiniLM and Qwen were 547 ms and 62.7 s respectively. Three unrelated requests were incorrectly specialized by both paths. Keep the editable focus and inspect [S14](evaluation/day6/issues.json). |
+| Can someone reproduce the result? | Run `node --test day6.test.mjs` in a checkout with Node 22+. This regrades the checked-in submissions, recalculates the archived predictions and checks all four summaries against real experiment outputs. No model service is needed. |
+| Which decisions were consequential? | [Five engineering cases](docs/CASES.md) connect failures to changes, verification and limits. They include an overloaded calendar, uncertain Indian meal recognition, duplicate meals, ambiguous goals and a tied model comparison. |
+
+## Day 6 · Experiment record
+
+| Stage | Tool or model | Record |
+|---|---|---|
+| Specify | Implementing Codex agent, Git and Node | [Protocol, task, fixtures and grading oracles](https://github.com/nabeel2209-tech/stride-local-coach/commit/faba05c) committed before dispatch. |
+| Generate | GPT-6.2 Sol and GPT-6.2 Astra, each with low and high effort requested | [Dispatch order and metadata](evaluation/day6/effort.json) · [Four reviewed answers](evaluation/day6/trials/) · [Frozen prompt](evaluation/day6/task.md) |
+| Grade | Node, seeded data and independent reference algorithms | [Grader](tools/grade-trials.mjs) · [Answer hashes and results](evaluation/day6/coding.json) · [Exploratory precision test](tools/effort-probe.mjs) |
+| Replay real inference | Offline matcher, quantized MiniLM and Qwen 2.5 7B | [MiniLM](evaluation/day6/minilm.json) · [Failed local backend](evaluation/day6/qwen-default.json) · [CPU replay](evaluation/day6/qwen-cpu.json) · [Summary](evaluation/day6/summary.json) |
+| Integrate and verify | Node tests, Playwright with Chrome, GitHub Actions and Pages | [Report generator](tools/study-report.mjs), [case filters and phone layout](tools/experience.mjs), [release checks](tools/verify-release.mjs) and [R13 / S12](evaluation/day6/resolutions.json). |
+
+**Scope of the records.** The implementing agent is OpenAI Codex GPT-6. Its precise variant and effort were unavailable. The four requested settings are explicit invocation arguments. No historical settings were inferred. Codex usage was authorized. Per-trial tokens, billable amounts and comparable generation times were unavailable. No paid inference endpoint or additional credits were used. [Selection rationale, limitations and rubric map](docs/DAY6.md)
+
+## Earlier stages
+
+[Day 1 · baseline](docs/DAY1.md) · [Day 2 · shared plans](docs/DAY2.md) · [Day 3 · recognition](docs/DAY3.md) · [Day 4 · user experience](docs/DAY4.md) · [Day 5 · quality and privacy](docs/DAY5.md)
+
+The stage records below preserve what was known at each release. New results and limitations are recorded above.
+
 # Codex Evidence Pack · Day 5
 
 [Judging guide](docs/DAY5.md) · [Paired CI run](https://github.com/nabeel2209-tech/stride-local-coach/actions/runs/52810760533) · [Independent code review](docs/REVIEW.md) · [Privacy audit](docs/PRIVACY.md) · [Reproduce](evaluation/README.md#day-5-engineering-checks)

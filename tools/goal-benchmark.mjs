@@ -15,7 +15,9 @@ import Guidance from '../guidance.js'
 
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8')
 const holdout=process.argv.includes('--holdout')
-const cases=JSON.parse(await read(holdout?'evaluation/day3/goals.json':'evaluation/goals.json'))
+const day6=process.argv.includes('--day6')
+const cases=JSON.parse(await read(holdout||day6?'evaluation/day3/goals.json':'evaluation/goals.json'))
+if(day6)cases.push(...JSON.parse(await read('evaluation/day6/goals.json')))
 const code=await read('semantic-worker.js')
 const coach=runInNewContext((await read('browser-coach.js'))+';BrowserCoach',{Stride,Training,Nutrition,Knowledge,Guidance})
 const url=code.match(/import\('([^']+)'\)/)[1]
@@ -56,17 +58,25 @@ try{
   for(const [id,name,expected] of cases){
     const start=performance.now()
     let raw
-    const result=await coach.interpret(name,settings,async texts=>{
+    let result
+    try{result=await coach.interpret(name,settings,async texts=>{
       const scores=await encode(texts)
       raw??=scores
       return scores
-    })
+    })}catch(error){
+      if(!day6)throw error
+      rows.push({id,expected,offline:Stride.match(name)[0],hybrid:null,rawTop:null,valid:false,
+        ms:Math.round(performance.now()-start),exercises:[],foods:[],evidence:[]})
+      console.error(id,'unavailable')
+      continue
+    }
     const best=Math.max(...raw)
     const valid=result.exercises.every(key=>Training.byId.get(key)?.level==='beginner')&&
       result.foods.every(key=>Nutrition.byId.has(key)&&Nutrition.allowed(Nutrition.byId.get(key),settings))&&
       result.evidence.every(key=>Object.hasOwn(Knowledge.references,key))
     rows.push({id,expected,offline:Stride.match(name)[0],hybrid:result.areas[0],rawTop:Object.keys(Stride.library)[raw.indexOf(best)],
-      similarity:Number(best.toFixed(4)),coverage:result.coverage,valid,ms:Math.round(performance.now()-start)})
+      similarity:Number(best.toFixed(4)),coverage:result.coverage,valid,
+      ...(day6?{exercises:result.exercises,foods:result.foods,evidence:result.evidence}:{}),ms:Math.round(performance.now()-start)})
     console.error(id,rows.at(-1).hybrid,expected)
   }
   const summary={}

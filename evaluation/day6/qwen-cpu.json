@@ -1,0 +1,911 @@
+{
+  "commit": "6c0b7d9fc77a466e52379f4c31dbb0af698fc6b8",
+  "node": "v26.15.1",
+  "version": "0.32.15",
+  "model": "qwen2.5:7b",
+  "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "quantization": "Q4_K_M",
+  "settings": {
+    "indianOnly": true,
+    "level": "New",
+    "equipment": "gym",
+    "diet": "vegetarian",
+    "exclude": [
+      "Paneer"
+    ],
+    "india": true
+  },
+  "rows": [
+    {
+      "id": "D31",
+      "offline": "running",
+      "offlineMs": 0.3861,
+      "rawTop": "running",
+      "pick": "running",
+      "ms": 76334,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Cable_Chest_Press",
+        "Cable_Seated_Lateral_Raise",
+        "Bosu_Ball_Cable_Crunch_With_Side_Bends",
+        "Overhead_Stretch"
+      ],
+      "foods": [
+        171844,
+        169704,
+        170420,
+        173944,
+        169141
+      ],
+      "evidence": [
+        "run",
+        "strength",
+        "sportCore"
+      ]
+    },
+    {
+      "id": "D32",
+      "offline": "posture",
+      "offlineMs": 0.1306,
+      "rawTop": "shoulders",
+      "pick": "posture",
+      "ms": 66988,
+      "exercises": [
+        "Smith_Machine_Behind_the_Back_Shrug",
+        "Seated_Cable_Rows",
+        "Upper_Back_Stretch",
+        "Middle_Back_Stretch",
+        "Back_Flyes_-_With_Bands"
+      ],
+      "foods": [
+        174271,
+        173757,
+        169229,
+        169252,
+        170397,
+        173044,
+        169134,
+        169097,
+        171844,
+        170184
+      ],
+      "evidence": [
+        "strength",
+        "flex",
+        "plantReview",
+        "protein",
+        "food"
+      ]
+    },
+    {
+      "id": "D33",
+      "offline": "general",
+      "offlineMs": 0.2591,
+      "rawTop": "rowing",
+      "pick": "rowing",
+      "ms": 65257,
+      "exercises": [
+        "Chair_Lower_Back_Stretch",
+        "Cable_Russian_Twists",
+        "Cable_Chest_Press",
+        "Incline_Cable_Chest_Press",
+        "Leg_Press"
+      ],
+      "foods": [
+        171844,
+        169704,
+        169229,
+        169134,
+        173944
+      ],
+      "evidence": [
+        "carbPerformance",
+        "food",
+        "proteinStrength",
+        "timingReview",
+        "glycogen"
+      ]
+    },
+    {
+      "id": "D34",
+      "offline": "badminton",
+      "offlineMs": 0.0231,
+      "rawTop": "running",
+      "pick": "badminton",
+      "ms": 51264,
+      "exercises": [
+        "Smith_Machine_Squat",
+        "Walking_Treadmill",
+        "Butt_Lift_Bridge",
+        "90_90_Hamstring",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        171844,
+        169704,
+        170420,
+        169141,
+        169134
+      ],
+      "evidence": [
+        "badminton",
+        "walkingReview",
+        "taskBalance",
+        "food",
+        "carbPerformance"
+      ]
+    },
+    {
+      "id": "D35",
+      "offline": "hiking",
+      "offlineMs": 0.0302,
+      "rawTop": "legs",
+      "pick": "hiking",
+      "ms": 69504,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Split_Squat_with_Dumbbells",
+        "Calf_Raises_-_With_Bands",
+        "Hip_Extension_with_Bands",
+        "Step-up_with_Knee_Raise"
+      ],
+      "foods": [
+        171844,
+        169704,
+        168871,
+        170420,
+        169229,
+        173944,
+        171688,
+        173044,
+        169134,
+        174271
+      ],
+      "evidence": [
+        "hike",
+        "strength",
+        "muscle",
+        "orderCardio",
+        "timing"
+      ]
+    },
+    {
+      "id": "D36",
+      "offline": "calves",
+      "offlineMs": 0.0282,
+      "rawTop": "calves",
+      "pick": "calves",
+      "ms": 65084,
+      "exercises": [
+        "Calf_Press_On_The_Leg_Press_Machine",
+        "Smith_Machine_Calf_Raise",
+        "Seated_Calf_Raise",
+        "Standing_Calf_Raises",
+        "Calf_Stretch_Hands_Against_Wall"
+      ],
+      "foods": [
+        173757,
+        169757,
+        170420,
+        169141,
+        173044
+      ],
+      "evidence": [
+        "strength",
+        "climbVariety",
+        "loads",
+        "order",
+        "recovery"
+      ]
+    },
+    {
+      "id": "D37",
+      "offline": "strength",
+      "offlineMs": 0.024,
+      "rawTop": "legs",
+      "pick": "strength",
+      "ms": 61308,
+      "exercises": [
+        "Smith_Machine_Squat",
+        "Barbell_Squat",
+        "Goblet_Squat",
+        "Dumbbell_Squat",
+        "Plie_Dumbbell_Squat"
+      ],
+      "foods": [
+        173757,
+        169704,
+        171844
+      ],
+      "evidence": [
+        "strength",
+        "range",
+        "unilateral",
+        "order",
+        "periods"
+      ]
+    },
+    {
+      "id": "P31",
+      "offline": "general",
+      "offlineMs": 0.1988,
+      "rawTop": "core",
+      "pick": "core",
+      "ms": 68713,
+      "exercises": [
+        "Cable_Russian_Twists",
+        "Oblique_Crunches_-_On_The_Floor",
+        "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists",
+        "Cable_Crunch",
+        "Round_The_World_Shoulder_Stretch"
+      ],
+      "foods": [
+        169229,
+        169261,
+        170397,
+        171844,
+        170184
+      ],
+      "evidence": [
+        "flex",
+        "strength",
+        "stretch"
+      ]
+    },
+    {
+      "id": "P32",
+      "offline": "cycling",
+      "offlineMs": 0.0194,
+      "rawTop": "cycling",
+      "pick": "cycling",
+      "ms": 69344,
+      "exercises": [
+        "Bicycling_Stationary",
+        "The_Straddle",
+        "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists",
+        "Round_The_World_Shoulder_Stretch",
+        "Oblique_Crunches_-_On_The_Floor"
+      ],
+      "foods": [
+        169704,
+        169229,
+        169141,
+        173944,
+        171844
+      ],
+      "evidence": [
+        "pace",
+        "strength",
+        "basketCore",
+        "timing",
+        "food"
+      ]
+    },
+    {
+      "id": "P33",
+      "offline": "basketball",
+      "offlineMs": 0.0293,
+      "rawTop": "arms",
+      "pick": "basketball",
+      "ms": 56174,
+      "exercises": [
+        "Barbell_Squat",
+        "Smith_Machine_Squat",
+        "Chair_Squat",
+        "Butt_Lift_Bridge",
+        "90_90_Hamstring"
+      ],
+      "foods": [
+        171844,
+        169704,
+        169229,
+        169141,
+        173944
+      ],
+      "evidence": [
+        "basket",
+        "jumpSpecific",
+        "food",
+        "carbPerformance",
+        "dynamic"
+      ]
+    },
+    {
+      "id": "P34",
+      "offline": "general",
+      "offlineMs": 0.1838,
+      "rawTop": "strength",
+      "pick": "strength",
+      "ms": 70622,
+      "exercises": [
+        "Close-Grip_Front_Lat_Pulldown",
+        "Knee_Hip_Raise_On_Parallel_Bars",
+        "Chair_Squat",
+        "Cable_Crunch",
+        "Cable_Russian_Twists"
+      ],
+      "foods": [
+        173757,
+        172421,
+        170420,
+        169229,
+        171844
+      ],
+      "evidence": [
+        "strength",
+        "climb",
+        "climbVariety",
+        "basketCore",
+        "food"
+      ]
+    },
+    {
+      "id": "P35",
+      "offline": "swimming",
+      "offlineMs": 0.0251,
+      "rawTop": "swimming",
+      "pick": "swimming",
+      "ms": 58507,
+      "exercises": [
+        "Kickboard_Swimming",
+        "Seated_Cable_Rows",
+        "Kneeling_High_Pulley_Row",
+        "Kneeling_Single-Arm_High_Pulley_Row",
+        "Latissimus_Dorsi-SMR"
+      ],
+      "foods": [
+        171844,
+        169704,
+        170420,
+        173944,
+        170184
+      ],
+      "evidence": [
+        "swimStrength",
+        "loads",
+        "strength",
+        "carbPerformance",
+        "food"
+      ]
+    },
+    {
+      "id": "P36",
+      "offline": "general",
+      "offlineMs": 0.159,
+      "rawTop": "balance",
+      "pick": "balance",
+      "ms": 62654,
+      "exercises": [
+        "One_Half_Locust",
+        "One_Knee_To_Chest",
+        "Standing_Cable_Lift",
+        "Standing_Cable_Wood_Chop",
+        "Standing_Rope_Crunch"
+      ],
+      "foods": [
+        173757,
+        169704,
+        170420,
+        173044,
+        171844
+      ],
+      "evidence": [
+        "taskBalance",
+        "sportCore",
+        "strength",
+        "flex",
+        "food"
+      ]
+    },
+    {
+      "id": "P37",
+      "offline": "general",
+      "offlineMs": 0.1887,
+      "rawTop": "legs",
+      "pick": "legs",
+      "ms": 70470,
+      "exercises": [
+        "Barbell_Squat",
+        "Smith_Machine_Squat",
+        "Goblet_Squat",
+        "Cable_Crunch",
+        "Cable_Russian_Twists"
+      ],
+      "foods": [
+        172421,
+        169704,
+        170420,
+        173044,
+        171016
+      ],
+      "evidence": [
+        "strength",
+        "muscle",
+        "sportCore",
+        "basketCore",
+        "food"
+      ]
+    },
+    {
+      "id": "U31",
+      "offline": "general",
+      "offlineMs": 0.1852,
+      "rawTop": "general",
+      "pick": "general",
+      "ms": 55988,
+      "exercises": [
+        "Cable_Chest_Press",
+        "Cable_Seated_Lateral_Raise",
+        "Close-Grip_Front_Lat_Pulldown",
+        "Chair_Squat",
+        "Round_The_World_Shoulder_Stretch"
+      ],
+      "foods": [
+        170285,
+        169757,
+        169229,
+        169261,
+        170397,
+        173044,
+        169134,
+        169118,
+        169926
+      ],
+      "evidence": [
+        "climbVariety",
+        "flex",
+        "sportCore",
+        "dynamic",
+        "food"
+      ]
+    },
+    {
+      "id": "U32",
+      "offline": "general",
+      "offlineMs": 0.2213,
+      "rawTop": "general",
+      "pick": "general",
+      "ms": 41544,
+      "exercises": [
+        "Cable_Chest_Press",
+        "Incline_Cable_Chest_Press",
+        "Leverage_Chest_Press",
+        "Leverage_Decline_Chest_Press",
+        "90_90_Hamstring"
+      ],
+      "foods": [
+        171844,
+        169229,
+        169252,
+        173044,
+        170184
+      ],
+      "evidence": [
+        "split",
+        "homeTraining",
+        "flex",
+        "food",
+        "plantMass",
+        "plantReview"
+      ]
+    },
+    {
+      "id": "U33",
+      "offline": "general",
+      "offlineMs": 0.14,
+      "rawTop": "general",
+      "pick": "general",
+      "ms": 43707,
+      "exercises": [
+        "Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl",
+        "Bent_Over_Two-Dumbbell_Row_With_Palms_In",
+        "Front_Two-Dumbbell_Raise",
+        "Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension",
+        "Cable_Chest_Press"
+      ],
+      "foods": [
+        171844,
+        169704,
+        169229,
+        170420,
+        173044
+      ],
+      "evidence": [
+        "split",
+        "homeTraining",
+        "flex",
+        "food",
+        "plantMass",
+        "plantReview"
+      ]
+    },
+    {
+      "id": "U34",
+      "offline": "general",
+      "offlineMs": 0.2095,
+      "rawTop": "general",
+      "pick": "general",
+      "ms": 60485,
+      "exercises": [
+        "Cable_Chest_Press",
+        "Close-Grip_Front_Lat_Pulldown",
+        "Hack_Squat",
+        "Leverage_Chest_Press",
+        "Overhead_Stretch"
+      ],
+      "foods": [
+        172421,
+        169704,
+        169229,
+        173044,
+        171016
+      ],
+      "evidence": [
+        "strength",
+        "muscle",
+        "sportCore",
+        "basketCore",
+        "food"
+      ]
+    },
+    {
+      "id": "D61",
+      "offline": "hiking",
+      "offlineMs": 0.0235,
+      "rawTop": "legs",
+      "pick": "hiking",
+      "ms": 69531,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Cable_Crunch",
+        "Cable_Russian_Twists",
+        "Dead_Bug",
+        "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists"
+      ],
+      "foods": [
+        171844,
+        169704,
+        169229,
+        169141,
+        173944,
+        170420,
+        170397,
+        170184,
+        170169,
+        171016
+      ],
+      "evidence": [
+        "hike",
+        "strength",
+        "sportCore",
+        "food",
+        "carbPerformance",
+        "timingReview"
+      ]
+    },
+    {
+      "id": "D62",
+      "offline": "shoulders",
+      "offlineMs": 0.0278,
+      "rawTop": "shoulders",
+      "pick": "shoulders",
+      "ms": 53411,
+      "exercises": [
+        "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench",
+        "Lateral_Raise_-_With_Bands",
+        "Cable_Seated_Lateral_Raise",
+        "Alternating_Cable_Shoulder_Press",
+        "Arm_Circles"
+      ],
+      "foods": [
+        173757,
+        169704,
+        170420,
+        169229,
+        171688
+      ],
+      "evidence": [
+        "strength",
+        "muscle",
+        "plantIntake",
+        "food",
+        "energy"
+      ]
+    },
+    {
+      "id": "D63",
+      "offline": "sprint",
+      "offlineMs": 0.0275,
+      "rawTop": "sprint",
+      "pick": "sprint",
+      "ms": 66431,
+      "exercises": [
+        "Prowler_Sprint",
+        "Smith_Machine_Squat",
+        "Calf_Press_On_The_Leg_Press_Machine",
+        "Leg_Press",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        171844,
+        169704,
+        169229,
+        173944,
+        170567
+      ],
+      "evidence": [
+        "plyometrics",
+        "jumpSpecific",
+        "strength",
+        "range",
+        "unilateral"
+      ]
+    },
+    {
+      "id": "D64",
+      "offline": "pulling",
+      "offlineMs": 0.0535,
+      "rawTop": "pulling",
+      "pick": "pulling",
+      "ms": 70931,
+      "exercises": [
+        "Seated_Cable_Rows",
+        "Close-Grip_Front_Lat_Pulldown",
+        "One_Arm_Lat_Pulldown",
+        "Wide-Grip_Lat_Pulldown",
+        "Chair_Lower_Back_Stretch"
+      ],
+      "foods": [
+        172421,
+        173757,
+        169757,
+        169229,
+        169252,
+        170285,
+        171844,
+        173044,
+        169134,
+        169118
+      ],
+      "evidence": [
+        "order",
+        "strength",
+        "food",
+        "proteinStrength",
+        "protein"
+      ]
+    },
+    {
+      "id": "P61",
+      "offline": "general",
+      "offlineMs": 0.2575,
+      "rawTop": "balance",
+      "pick": "balance",
+      "ms": 63428,
+      "exercises": [
+        "Single-Leg_Leg_Extension",
+        "Smith_Single-Leg_Split_Squat",
+        "Single_Leg_Glute_Bridge",
+        "One_Knee_To_Chest",
+        "Kneeling_Forearm_Stretch"
+      ],
+      "foods": [
+        173757,
+        169757,
+        170420,
+        173044,
+        171016
+      ],
+      "evidence": [
+        "taskBalance",
+        "strength",
+        "flex",
+        "basketCore",
+        "food"
+      ]
+    },
+    {
+      "id": "P62",
+      "offline": "general",
+      "offlineMs": 0.1798,
+      "rawTop": "cycling",
+      "pick": "cycling",
+      "ms": 71196,
+      "exercises": [
+        "Bicycling_Stationary",
+        "Squats_-_With_Bands",
+        "Split_Squat_with_Dumbbells",
+        "Hack_Squat",
+        "Calf_Raises_-_With_Bands"
+      ],
+      "foods": [
+        171844,
+        169229,
+        170397,
+        173944,
+        174683
+      ],
+      "evidence": [
+        "carbPerformance",
+        "food",
+        "energy",
+        "carbRestriction",
+        "plantIntake"
+      ]
+    },
+    {
+      "id": "P63",
+      "offline": "strength",
+      "offlineMs": 0.0504,
+      "rawTop": "legs",
+      "pick": "strength",
+      "ms": 67816,
+      "exercises": [
+        "Smith_Machine_Squat",
+        "Leg_Press",
+        "Cable_Chest_Press",
+        "Close-Grip_Front_Lat_Pulldown",
+        "Bosu_Ball_Cable_Crunch_With_Side_Bends"
+      ],
+      "foods": [
+        171844,
+        169704,
+        173757,
+        169229,
+        169141
+      ],
+      "evidence": [
+        "strength",
+        "range",
+        "unilateral",
+        "orderCardio",
+        "basketCore"
+      ]
+    },
+    {
+      "id": "P64",
+      "offline": "grip",
+      "offlineMs": 0.0747,
+      "rawTop": "grip",
+      "pick": "grip",
+      "ms": 46281,
+      "exercises": [
+        "Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl",
+        "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench",
+        "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench",
+        "Seated_Dumbbell_Palms-Up_Wrist_Curl",
+        "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl"
+      ],
+      "foods": [
+        173757,
+        169757,
+        171844,
+        170420,
+        169141
+      ],
+      "evidence": [
+        "climbVariety",
+        "plantMass",
+        "plantReview",
+        "food"
+      ]
+    },
+    {
+      "id": "U61",
+      "offline": "running",
+      "offlineMs": 0.0285,
+      "rawTop": "general",
+      "pick": "running",
+      "ms": 52599,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Ankle_Circles",
+        "Calf_Stretch_Hands_Against_Wall",
+        "Arm_Circles",
+        "Cat_Stretch"
+      ],
+      "foods": [
+        171844,
+        169229,
+        169141,
+        169134,
+        170184
+      ],
+      "evidence": [
+        "run",
+        "flex",
+        "stretch",
+        "rolling",
+        "food"
+      ]
+    },
+    {
+      "id": "U62",
+      "offline": "tennis",
+      "offlineMs": 0.065,
+      "rawTop": "coordination",
+      "pick": "tennis",
+      "ms": 59136,
+      "exercises": [
+        "Smith_Single-Leg_Split_Squat",
+        "Cable_Judo_Flip",
+        "Cable_Russian_Twists",
+        "Cable_Crunch",
+        "Overhead_Stretch"
+      ],
+      "foods": [
+        171844,
+        169229,
+        169252,
+        169134,
+        171016
+      ],
+      "evidence": [
+        "tennis",
+        "dynamic",
+        "basketCore",
+        "sportCore",
+        "flex"
+      ]
+    },
+    {
+      "id": "U63",
+      "offline": "running",
+      "offlineMs": 0.0153,
+      "rawTop": "general",
+      "pick": "running",
+      "ms": 16742,
+      "exercises": [
+        "Trail_Running_Walking",
+        "Ankle_Circles",
+        "Calf_Stretch_Hands_Against_Wall",
+        "Arm_Circles",
+        "Cat_Stretch"
+      ],
+      "foods": [
+        171844,
+        169704,
+        169229,
+        169141,
+        170420
+      ],
+      "evidence": [
+        "run",
+        "flex",
+        "stretch",
+        "rolling",
+        "food"
+      ]
+    },
+    {
+      "id": "U64",
+      "offline": "general",
+      "offlineMs": 0.2262,
+      "rawTop": "general",
+      "pick": "general",
+      "ms": 40527,
+      "exercises": [
+        "Chair_Squat",
+        "90_90_Hamstring",
+        "Incline_Cable_Chest_Press",
+        "Leverage_Chest_Press",
+        "Ankle_Circles"
+      ],
+      "foods": [
+        171844,
+        169704,
+        169229,
+        170420,
+        173044
+      ],
+      "evidence": [
+        "split",
+        "homeTraining",
+        "flex",
+        "food",
+        "plantMass",
+        "plantReview"
+      ]
+    }
+  ]
+}
