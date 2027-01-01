@@ -19,6 +19,13 @@ export async function checkDashboard(browser,out,width){
     await shot('overview')
     assert.equal(await page.locator('section:visible').count(),1)
     await fits('overview')
+    if(width<=1080){
+      await page.focus('#menu')
+      await page.keyboard.press('Enter')
+      assert.equal(await page.locator('nav a:focus').getAttribute('href'),'#overview')
+      await page.keyboard.press('Escape')
+      assert.equal(await page.locator('#menu:focus').count(),1)
+    }
     await page.click('.plot a[href="#goals"]')
     await page.click('#prompts summary')
     await page.selectOption('#prompts select','Missed')

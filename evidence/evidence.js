@@ -16,7 +16,11 @@ function setMenu(show){
   toggle.setAttribute('aria-expanded',String(show))
   nav.classList.toggle('show',show)
 }
-toggle.onclick=()=>setMenu(!nav.classList.contains('show'))
+toggle.onclick=()=>{
+  const opening=!nav.classList.contains('show')
+  setMenu(opening)
+  if(opening)nav.querySelector('[aria-current]')?.focus()
+}
 document.addEventListener('click',e=>{
   if(!nav.contains(e.target)&&!toggle.contains(e.target))setMenu(false)
 })
