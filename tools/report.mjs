@@ -94,7 +94,7 @@ footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary
   #day6 td[data-label]:not(:first-child):before{content:attr(data-label);text-align:left;color:#44594e;font-size:13px;font-weight:400}
   #day6 select{max-width:100%}
 }
-</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day7">Release</a><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
+</style></head><body><nav><strong>Stride</strong><div class="row"><a href="../evidence/index.html">Codex dashboard</a><a href="#day7">Release</a><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
 <main><header><small>Days 1–7 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
 <p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Explore four Codex trials, compare goal predictions and inspect the failures that shaped the release.</p>

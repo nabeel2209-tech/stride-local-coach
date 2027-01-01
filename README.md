@@ -1,6 +1,6 @@
 # Stride
 
-**[Open the app](https://nabeel2209-tech.github.io/stride-local-coach/) · [Watch the 72-second demo](https://nabeel2209-tech.github.io/stride-local-coach/demo/) · [Download v1.0.0](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/tags/v1.0.0.zip) · [Codex Evidence Pack](EVIDENCE.md)**
+**[Open the app](https://nabeel2209-tech.github.io/stride-local-coach/) · [Codex Evidence Dashboard](https://nabeel2209-tech.github.io/stride-local-coach/evidence/) · [Watch the 72-second demo](https://nabeel2209-tech.github.io/stride-local-coach/demo/) · [Download v1.0.0](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/tags/v1.0.0.zip) · [Codex Evidence Pack](EVIDENCE.md)**
 
 You have 40 minutes a day. A five-day trek is coming up, and you want broader shoulders. Stride fits both goals into one calendar, keeps their progress separate and adjusts one Indian menu around what you actually eat.
 
@@ -48,6 +48,7 @@ node tools/day2-probes.mjs /tmp/stride-evaluation.json
 
 | Question | Evidence |
 | --- | --- |
+| Where should I start? | [Explore the seven stages](https://nabeel2209-tech.github.io/stride-local-coach/evidence/#timeline) · [Trace a bug and its fix](https://nabeel2209-tech.github.io/stride-local-coach/evidence/#S04) · [Open issues](https://nabeel2209-tech.github.io/stride-local-coach/evidence/#limits) |
 | Did goal matching improve? | [Paired replay](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day7) · 34 → 49 correct decisions on the same 54 prompts. All 20 unrelated controls avoided a sport assignment. |
 | Why use these models? | [Four Codex trials](docs/DAY6.md) · [Reasoning-effort record](evaluation/day6/effort.json) · [Five engineering cases](docs/CASES.md) |
 | Can I reproduce it? | [Release checks](docs/DAY7.md) · [Commands](evaluation/README.md) · [CI runs](https://github.com/nabeel2209-tech/stride-local-coach/actions/workflows/experience.yml) |

@@ -1,8 +1,16 @@
 # Stride · Codex Evidence Pack
 
+**[Explore the Codex Evidence Dashboard](https://nabeel2209-tech.github.io/stride-local-coach/evidence/)** · [Trial comparison](https://nabeel2209-tech.github.io/stride-local-coach/evidence/#models) · [Independent AI review](https://nabeel2209-tech.github.io/stride-local-coach/evidence/#review) · [Remaining limitations](https://nabeel2209-tech.github.io/stride-local-coach/evidence/#limits)
+
 [Live app](https://nabeel2209-tech.github.io/stride-local-coach/) · [Interactive model trials](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#day6) · [Engineering cases](docs/CASES.md) · [Verification commands](evaluation/README.md#day-6-model-and-effort-trials) · [CI runs](https://github.com/nabeel2209-tech/stride-local-coach/actions/workflows/experience.yml)
 
 Stride helps someone preparing for a trek and building stronger shoulders fit both goals into one day, with one Indian food diary. The project uses models for recognition and ranking. Deterministic logic protects the time budget, food exclusions and logged measurements.
+
+## Dashboard for the v1.0.0 evidence
+
+After the release, OpenAI Codex GPT-6 built a [static dashboard](evidence/index.html) from the saved evaluations, the historical defect register, the Day 5 review and [34 Git commit records](evaluation/day7/commits.json). The [generator](tools/evidence.mjs) runs in Node. The [Chrome checks](tools/evidence-browser.mjs) cover section navigation, filtering, keyboard search, direct links and offline requests. The implementing variant and reasoning effort were unavailable. There were no new coding trials or independent reviews.
+
+The dashboard covers the tagged version. Use the live link or a current checkout to view it. The original v1.0.0 archive predates the dashboard. Stage numbers follow the work plan and can share a Git date. The paired metrics retain their original datasets and limitations. See the [rebuild instructions](evaluation/README.md#codex-evidence-dashboard).
 
 ## Day 7 · Release evidence
 

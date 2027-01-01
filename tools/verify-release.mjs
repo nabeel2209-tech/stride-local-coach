@@ -7,6 +7,7 @@ const root='https://nabeel2209-tech.github.io/stride-local-coach/'
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 const home=readFileSync('index.html','utf8')
 const files=new Set(['index.html','evaluation/index.html',
+  'evidence/index.html','evidence/evidence.css','evidence/evidence.js',
   'demo/index.html','demo/poster.jpg','demo/stride.mp4',
   ...['evidence/day7','evaluation/day7'].flatMap(dir=>readdirSync(dir).filter(f=>/\.(png|json)$/.test(f)).map(f=>dir+'/'+f)),
   ...['coding','summary','effort','boundary','goals','minilm','qwen-default','qwen-cpu','issues','resolutions'].map(name=>'evaluation/day6/'+name+'.json'),
