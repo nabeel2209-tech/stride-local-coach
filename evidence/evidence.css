@@ -101,11 +101,11 @@ main [id]{scroll-margin-top:calc(var(--head) + 18px)}
 .timeline ol{margin-top:15px;list-style:none;padding:0}
 .timeline li{position:relative}
 .timeline li:not(:last-child):before{content:"";position:absolute;left:7px;top:50%;height:100%;border-left:2px solid #dce8e1}
-.timeline a{position:relative;display:flex;min-height:42px;gap:13px;font-size:14px}
-.timeline a:before{content:"";width:10px;height:10px;background:var(--new);border:3px solid white;box-shadow:0 0 0 1px #d0e4d9;border-radius:50%;flex:none}
+.timeline li a{position:relative;display:flex;min-height:42px;gap:13px;font-size:14px}
+.timeline li a:before{content:"";width:10px;height:10px;background:var(--new);border:3px solid white;box-shadow:0 0 0 1px #d0e4d9;border-radius:50%;flex:none}
 .timeline li:last-child a:before{background:#ed7237;box-shadow:0 0 0 1px #f8dacb}
-.timeline span{font-weight:500;color:var(--muted);font-size:13px;flex:none}
-.timeline svg,.criteria svg{margin-left:auto;color:#7b8d84;width:16px}
+.timeline li span{font-weight:500;color:var(--muted);font-size:13px;flex:none}
+.timeline li svg,.criteria svg{margin-left:auto;color:#7b8d84;width:16px}
 .criteria h2{margin-bottom:15px}
 .criteria a{display:grid;grid-template-columns:1fr 1.35fr auto auto;gap:15px;border-top:1px solid #eef0eb;min-height:54px;padding:8px 0;font-size:14px}
 .criteria a>span:not(.flag){font-weight:400;color:var(--muted)}
@@ -131,7 +131,6 @@ summary{display:flex;align-items:center;gap:14px;cursor:pointer;padding:17px 18p
 summary::-webkit-details-marker{display:none}
 summary:hover{color:var(--teal)}
 summary svg{margin-left:auto}
-[data-meta] strong:after{content:" · " attr(data-meta);color:var(--muted);font-weight:400}
 details[open]>summary svg{transform:rotate(90deg)}
 details[open]{border-color:#9dc1b0}
 .body{padding:0 18px 20px}
@@ -182,7 +181,7 @@ dialog p{font-size:14px;padding:14px 18px 5px}
   .columns{grid-template-columns:minmax(0,1.2fr) minmax(310px,1fr);gap:12px}
   .columns article{padding:19px 17px}
   .plot a{font-size:12px}
-  .timeline a{gap:10px}
+  .timeline li a{gap:10px}
   .bars{gap:9px}
   .bars b{font-size:11px}
 }
@@ -206,7 +205,7 @@ dialog p{font-size:14px;padding:14px 18px 5px}
   .criteria a>span:not(.flag){display:none}
   .flow{display:flex;flex-direction:column}
   .flow li:not(:last-child):after{content:"↓";top:auto;bottom:-23px;right:calc(50% - 10px);transform:none}
-  .timeline a{min-height:44px}
+  .timeline li a{min-height:44px}
   .columns .chart{padding:22px}
   .plot{min-height:222px}
   .bars b{font-size:12px}
@@ -229,7 +228,7 @@ dialog p{font-size:14px;padding:14px 18px 5px}
   .stats b{font-size:23px}
   .tile{width:34px;height:34px;border-radius:10px}
   .tile svg{width:19px}
-  .hero{padding:24px 20px;background:linear-gradient(90deg,#10382f 4%,#10382fe8 25%,#10382f00 88%),linear-gradient(0deg,#0c302b 0%,transparent 67%),url(../ridge.svg) 77% 50% / cover no-repeat}
+  .hero{padding:24px 20px;background:linear-gradient(90deg,#10382f 4%,#10382fe8 32%,#10382f9c 56%,#10382f00 86%),linear-gradient(0deg,#0c302b 0%,transparent 67%),url(../ridge.svg) 77% 50% / cover no-repeat}
   .hero h1{font-size:clamp(27px,7vw,34px);max-width:69%;margin-bottom:25px}
   .hero .eyebrow{font-size:10px}
   .hero .links{gap:12px;font-size:13px}
@@ -260,12 +259,12 @@ dialog p{font-size:14px;padding:14px 18px 5px}
   main{padding-inline:10px}
   .hero{padding-inline:16px}
   .stats a{font-size:11px;padding:13px 9px}
-  .bars{gap:8px}
+  .bars{gap:10px}
   .bars>div{width:32%}
-  .bars b{font-size:9px}
+  .bars b{font-size:10px}
   .plot a>span{max-width:58px;margin-inline:auto}
-  .timeline a{gap:8px;font-size:13px}
-  .timeline span{font-size:12px}
+  .timeline li a{gap:8px;font-size:13px}
+  .timeline li span{font-size:12px}
   .columns article h2{font-size:17px}
   .timeline .row{gap:4px}
 }

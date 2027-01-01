@@ -114,7 +114,7 @@ function models(){
       ${map(trials,r=>{
         const extra=boundary.results.find(b=>b.model===r.model&&b.effort===r.effort)
         const passed=extra.chosen.join(',')===boundary.expected.join(',')
-        return entry(r.model+'-'+r.effort,r.model+' · '+r.effort+' effort',flag((r.compare.passed+r.schedule.passed)+'/224'),
+        return entry(r.model+'-'+r.effort,r.model.replace('gpt-6.2-sol','GPT-6.2 Sol').replace('gpt-6.2-astra','GPT-6.2 Astra')+' · '+r.effort+' effort',flag((r.compare.passed+r.schedule.passed)+'/224'),
           label('Frozen grader',r.compare.passed+'/112 summary checks and '+r.schedule.passed+'/112 scheduling checks passed.')+
           label('Later boundary probe', (passed?'Passed. ':'Missed. ')+'Expected '+boundary.expected.join(' + ')+'. Selected '+extra.chosen.join(' + ')+'.')+
           group(source('evaluation/day6/trials/'+r.model+'-'+r.effort+'.mjs','Submitted code')),'data-filter="'+r.effort+'"')
@@ -125,16 +125,23 @@ function models(){
     </article>
     <article class="card stage" id="matching" data-name="Goal matcher comparison">
       <h2>Which matcher should Stride use?</h2><p>The original replay used 30 prompts, including eight controls. Each row shows correct decisions and median warm latency.</p>
-      ${map(Object.entries(matchers),([key,m])=>entry('matcher-'+key,names[key],flag(m.correct+'/'+m.total,m.failed?'warn':''),label('Warm median',ms(m.warmMedian))+
+      ${map(Object.entries(matchers),([key,m])=>entry('matcher-'+key,names[key]+' · '+ms(m.warmMedian),flag(m.correct+'/'+m.total,m.failed?'warn':''),label('Warm median',ms(m.warmMedian))+
         label('Observed result',m.failed?'All 30 requests failed when the local runner could not initialize Metal. The CPU replay is recorded separately.':
-          m.supportedCorrect+' of '+m.supported+' fitness requests matched. '+m.falseSpecializations+' of '+m.controls+' controls received an incorrect workout assignment.'),
-        'data-meta="'+ms(m.warmMedian)+'"'))}
+          m.supportedCorrect+' of '+m.supported+' fitness requests matched. '+m.falseSpecializations+' of '+m.controls+' controls received an incorrect workout assignment.')))}
       <p>Stride offers offline matching immediately. MiniLM recovered three paraphrases and works in the browser. Qwen on CPU matched one additional prompt overall but required a local service. The offline timer covers only focus selection. AI timings include ranking.</p>
       ${group(source('evaluation/day6/summary.json','Saved comparison')+source('docs/DAY6.md','Experiment notes')+internal('goals','Day 7 replay'))}
     </article>`)
 }
 function performance(){
   const gates=Object.entries(benchmark.gates)
+  const labels={
+    guide:'Illustrated guides',apparatus:'Machine coverage',source:'Source fields',schedule:'Schedule dates',
+    time:'Session minutes',evidence:'Reference IDs',exercise:'Level and exclusions',gear:'Equipment',
+    adapt:'Hard effort response',landRun:'Land running',review:'Unknown food review',slots:'Daily meal slots',
+    unique:'Distinct options',swap:'Swap and reload',pantry:'Diet and pantry',diary:'Diary arithmetic',
+    sharedCalendar:'Shared calendar',sharedDiary:'Shared diary',indianCoverage:'Indian pantry coverage',
+    indianMenu:'Indian menus',indianSwap:'Indian meal swaps'
+  }
   return page('performance','Before and after','Each comparison uses paired inputs. A passing check tells you about the tested behavior. It cannot establish real-world coaching outcomes.',
     map(metrics,m=>`<article class="card stage" id="${m.id}" data-name="${m.label}">
       <h2>${m.label}</h2><p>${m.scope}</p>
@@ -144,7 +151,7 @@ function performance(){
 ${m.id==='goals'?promptCases():''}
     </article>`)+`<article class="card stage" id="checks" data-name="Structural checks">
       <h2>Structural checks</h2><p>${benchmark.counts.plans} plans and ${benchmark.counts.sessions.toLocaleString('en-US')} sessions contributed repeated checks across ${gates.length} groups. These counts exclude recognition quality.</p>
-      <dl class="checks">${map(gates,([name,g])=>`<div><dt>${escape(name)}</dt><dd>${g.passed}/${g.total}</dd></div>`)}</dl>
+      <dl class="checks">${map(gates,([name,g])=>`<div><dt>${escape(labels[name]||name)}</dt><dd>${g.passed}/${g.total}</dd></div>`)}</dl>
       ${group(source('evaluation/day7/benchmark.json','Full benchmark')+source('tools/benchmark.mjs','Test code'))}</article>`)
 }
 function promptCases(){
