@@ -10,7 +10,7 @@ export default [
   {files:['*.js'],languageOptions:{sourceType:'script',globals:{...globals.browser,...globals.commonjs,...bindings}}},
   {files:['dashboard.js'],languageOptions:{globals:{sessionLink:'readonly',today:'readonly',dateLabel:'readonly',dayName:'readonly',escapeText:'readonly',card:'readonly'}}},
   {files:['**/*.cjs','**/*.mjs'],languageOptions:{globals:globals.node}},
-  {files:['tools/experience.mjs','tools/privacy.mjs','tools/capture-demo.mjs'],languageOptions:{globals:{...globals.browser,...globals.node,SharedCoach:'readonly',today:'readonly'}}},
+  {files:['tools/experience.mjs','tools/privacy.mjs','tools/capture-demo.mjs','tools/evidence-browser.mjs','evidence/evidence.js'],languageOptions:{globals:{...globals.browser,...globals.node,SharedCoach:'readonly',today:'readonly'}}},
   {rules:{'no-unused-vars':['error',{ignoreRestSiblings:true}]}},
   {files:['*.js'],rules:{'no-redeclare':['error',{builtinGlobals:false}]}}
 ]

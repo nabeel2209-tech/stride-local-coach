@@ -1,4 +1,5 @@
 // Optional UI replay. Use a fresh browser context and only fictional entries.
+import {checkDashboard} from './evidence-browser.mjs'
 import {chromium} from 'playwright-core'
 import {execFileSync} from 'node:child_process'
 import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs'
@@ -287,6 +288,8 @@ async function checkEvidence(width){
   }finally{await page.close()}
 }
 try{
+  const dashboard=await Promise.allSettled([320,390,768,1100,1366].map(width=>checkDashboard(browser,out,width)))
+  for(const result of dashboard)if(result.status==='rejected')throw result.reason
   for(const width of [320,1366])await checkEvidence(width)
   const files=execFileSync('git',['ls-tree','--name-only',base],{encoding:'utf8'}).split('\n')
   for(const file of files.filter(f=>/^[a-z-]+\.(js|css|html)$/.test(f))){
