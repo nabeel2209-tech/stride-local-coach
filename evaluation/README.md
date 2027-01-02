@@ -1,13 +1,5 @@
 # How to reproduce the coaching evaluations
 
-## Codex Evidence Dashboard
-
-[Open the dashboard](https://nabeel2209-tech.github.io/stride-local-coach/evidence/) or open `evidence/index.html` in a current checkout. Press **/** to search by case ID, prompt, decision or short commit hash. The built page contains its own evidence records. Code and document links point to GitHub. The dashboard was added after v1.0.0 and preserves that release as the subject of the evaluation.
-
-Run `node tools/evidence.mjs` to rebuild the page from versioned files. Run `node --test evidence.test.mjs` to verify the generated output, local routes and data relationships. The Chrome coverage runs in `npm run test:journey`. To check the original revision list in a full clone, run `git log --reverse --format="%H %cs %s" 9feb1e9^..v1.0.0`. Keep the stage assignments when comparing those records.
-
-## Coaching evaluations
-
 The [bug register](../docs/BUGS.md) and [Day 3 CSV](day3/bug-register.csv) connect symptoms to causes, changes, commits and evidence. Run `node tools/meal-history.mjs` from a full clone to check H03–H06 against the original versions and the current checkout.
 
 Use Node 22 or newer in the repository root. The offline evaluation reads source files and synthetic fixtures. It never reads browser history or account data. Output goes to stdout so a new run leaves the committed results intact.

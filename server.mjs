@@ -7,10 +7,6 @@ import SharedCoach from './coach.js'
 
 const types={'.svg':'image/svg+xml','.json':'application/json','.js':'text/javascript','.css':'text/css','.html':'text/html'}
 const files = {
-  '/evidence/':'evidence/index.html',
-  '/evidence/index.html':'evidence/index.html',
-  '/evidence/evidence.css':'evidence/evidence.css',
-  '/evidence/evidence.js':'evidence/evidence.js',
   '/storage.js':'storage.js',
   '/ridge.svg':'ridge.svg',
   '/dashboard.js':'dashboard.js',

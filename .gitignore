@@ -5,3 +5,8 @@ node_modules/
 *.zip
 *.bundle
 browser-results/
+# Keep standalone judging materials outside the Pages tree.
+evidence/index.html
+evidence/evidence.css
+evidence/evidence.js
+Stride-Codex-Evidence.html
