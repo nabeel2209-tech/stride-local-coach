@@ -1,0 +1,547 @@
+[
+  {
+    "id": "E01",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_and_chutney.JPG",
+    "author": "Kiranrad",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Idli_and_chutney.JPG/960px-Idli_and_chutney.JPG",
+    "sha256": "3eadeb388c8239925a3988dbd70aa541e62cafaef194c0925b2f0e1c26e11b12",
+    "expected": [
+      "idli",
+      "sambar",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "E02",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_chutney_on_banana_leaf.jpg",
+    "author": "Ganesh Mohan T",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Idli_chutney_on_banana_leaf.jpg/500px-Idli_chutney_on_banana_leaf.jpg",
+    "sha256": "741856428431c08dbd6593be661d6e4bbf9d2f29696c51e8477eee4a110caedd",
+    "expected": [
+      "idli",
+      "chutney"
+    ]
+  },
+  {
+    "id": "E03",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_Sambhar_with_Coconut_Chatni.jpg",
+    "author": "Shreya.Bhopal",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Idli_Sambhar_with_Coconut_Chatni.jpg/500px-Idli_Sambhar_with_Coconut_Chatni.jpg",
+    "sha256": "6cb6fb76fc817b016ebee4dc42dcf6d76cd9155ff940d6e9fccfdccc4ddb7a6c",
+    "expected": [
+      "idli",
+      "sambar",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "E04",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_with_a_bowl_of_chutney.jpg",
+    "author": "Belrien12",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Idli_with_a_bowl_of_chutney.jpg/960px-Idli_with_a_bowl_of_chutney.jpg",
+    "sha256": "c2239a6fe7b69b26feb01423bff4c072b3e735468b45fcd21e3e49012d6f243c",
+    "expected": [
+      "idli",
+      "chutney"
+    ]
+  },
+  {
+    "id": "E05",
+    "page": "https://commons.wikimedia.org/wiki/File:Idly_sambar_vada.JPG",
+    "author": "Photographed & marked by Pratheepps",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Idly_sambar_vada.JPG/960px-Idly_sambar_vada.JPG",
+    "sha256": "90cd17c9fd39dc6337ab28b30ecb22d5b5e5534aa1a7f893ed39d6c189c309a1",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "E06",
+    "page": "https://commons.wikimedia.org/wiki/File:Brahmin%27s_Coffee_Bar_Idli_Vada.jpg",
+    "author": "Maharana7573",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Brahmin%27s_Coffee_Bar_Idli_Vada.jpg/500px-Brahmin%27s_Coffee_Bar_Idli_Vada.jpg",
+    "sha256": "dc5c04871ce702ed76fdd2986bed7816292fb66fd294c7a002b9bc672c6d3316",
+    "expected": [
+      "idli",
+      "vada",
+      "chutney"
+    ]
+  },
+  {
+    "id": "E07",
+    "page": "https://commons.wikimedia.org/wiki/File:Ondu_Plate_Idli_Vada.jpg",
+    "author": "Harsha K R from Bangalore, India",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Ondu_Plate_Idli_Vada.jpg/960px-Ondu_Plate_Idli_Vada.jpg",
+    "sha256": "4e13cc9295fc2e8c223e705704ff5b33bedad1f67dd50876928242564e660763",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "E08",
+    "page": "https://commons.wikimedia.org/wiki/File:Idly_with_Pumpkin_Sambar.JPG",
+    "author": "Nundhaa",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Idly_with_Pumpkin_Sambar.JPG/960px-Idly_with_Pumpkin_Sambar.JPG",
+    "sha256": "f24ebd1b2a1ee2de3c34006b79966d0658b968d0f3fee5e0e067b36a0673c20f",
+    "expected": [
+      "idli",
+      "sambar"
+    ]
+  },
+  {
+    "id": "E09",
+    "page": "https://commons.wikimedia.org/wiki/File:Sambar_Idli_2.jpg",
+    "author": "Maharana7573",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Sambar_Idli_2.jpg/960px-Sambar_Idli_2.jpg",
+    "sha256": "d0a806c2e11d9178fed83527f5987275caa9c682d2ecf7e121231e77fb7a1e9e",
+    "expected": [
+      "idli",
+      "sambar"
+    ]
+  },
+  {
+    "id": "E10",
+    "page": "https://commons.wikimedia.org/wiki/File:Idly_with_Mutton_Curry_and_Coconut_Chutney.jpg",
+    "author": "Nundhaa",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Idly_with_Mutton_Curry_and_Coconut_Chutney.jpg/960px-Idly_with_Mutton_Curry_and_Coconut_Chutney.jpg",
+    "sha256": "e7d8918304f108b62b4d36ee5b9d356bf0f7114a448bbbbc1d75c75e16d44783",
+    "expected": [
+      "idli",
+      "mutton curry",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "E11",
+    "page": "https://commons.wikimedia.org/wiki/File:Sambhar_Dosa.jpg",
+    "author": "Nami Verma",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Sambhar_Dosa.jpg/960px-Sambhar_Dosa.jpg",
+    "sha256": "7e490c14724b163b221175b166208120dcdeae9c24c04279c1af141b122f93db",
+    "expected": [
+      "dosa",
+      "sambar"
+    ]
+  },
+  {
+    "id": "E12",
+    "page": "https://commons.wikimedia.org/wiki/File:Dosa_with_Red_Coconut_Chutney_(Savory_Fermented_Rice_and_Lentil_Crepe).jpg",
+    "author": "Sannidhishetty",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Dosa_with_Red_Coconut_Chutney_%28Savory_Fermented_Rice_and_Lentil_Crepe%29.jpg",
+    "sha256": "7df01fa1cbde213da9457762eddd56cb5fb5460f25735aad810af3f4f97239e6",
+    "expected": [
+      "dosa",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "E13",
+    "page": "https://commons.wikimedia.org/wiki/File:A_Crispy_Dosa.jpg",
+    "author": "Smart Specky",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/A_Crispy_Dosa.jpg/500px-A_Crispy_Dosa.jpg",
+    "sha256": "ed43c9d1e2496b273210ba45c1b1d55a486b07398c556d09f2a0baccf99da232",
+    "expected": [
+      "dosa",
+      "sambar"
+    ]
+  },
+  {
+    "id": "E14",
+    "page": "https://commons.wikimedia.org/wiki/File:Sada-Dosa.jpg",
+    "author": "Shrads.m",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Sada-Dosa.jpg/960px-Sada-Dosa.jpg",
+    "sha256": "1fb071c842fd220ec472319e425a631a7f28ea4f9e6cefb3d47e8e6e142cfa23",
+    "expected": [
+      "dosa",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "E15",
+    "page": "https://commons.wikimedia.org/wiki/File:Tomato_Dosa_chutney.jpg",
+    "author": "Apoorva lakshmi",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Tomato_Dosa_chutney.jpg/960px-Tomato_Dosa_chutney.jpg",
+    "sha256": "0f139e0c3664e648ad478b3b465ecaf8075f6bcb717702a7e64a9282bd92c36d",
+    "expected": [
+      "dosa",
+      "chutney"
+    ]
+  },
+  {
+    "id": "E16",
+    "page": "https://commons.wikimedia.org/wiki/File:South_Indian_Dosai.JPG",
+    "author": "Deviselvam",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/South_Indian_Dosai.JPG/960px-South_Indian_Dosai.JPG",
+    "sha256": "1c3f1efcc0c61626982050c0a11d8ed747fc6f022d5f86f161f7b37bfd40f861",
+    "expected": [
+      "dosa"
+    ]
+  },
+  {
+    "id": "E17",
+    "page": "https://commons.wikimedia.org/wiki/File:Egg_Curry_Thali.jpg",
+    "author": "Amol Sinha",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Egg_Curry_Thali.jpg/960px-Egg_Curry_Thali.jpg",
+    "sha256": "f9940d8e5395aa2749a3bb8525537b6bd28014ea78b99c4b64695bdddbd15707",
+    "expected": [
+      "egg curry",
+      "roti",
+      "dal",
+      "curd",
+      "sabzi",
+      "salad",
+      "papad"
+    ]
+  },
+  {
+    "id": "E18",
+    "page": "https://commons.wikimedia.org/wiki/File:Mutton_Curry_with_Rice_-_Rich_Maha,_Melbourne_(268884344).jpg",
+    "author": "Alpha from Melbourne, Australia",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Mutton_Curry_with_Rice_-_Rich_Maha%2C_Melbourne_%28268884344%29.jpg",
+    "sha256": "8ce6d44dce85146583a4c7a10d3b11e85b4f808f4a26c486f3022d542ffa684c",
+    "expected": [
+      "mutton curry",
+      "rice",
+      "dal",
+      "sabzi",
+      "papad"
+    ]
+  },
+  {
+    "id": "E19",
+    "page": "https://commons.wikimedia.org/wiki/File:Bharlel_vang_with_masala_rice_and_chapatis.jpg",
+    "author": "Mayurshinde5656",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Bharlel_vang_with_masala_rice_and_chapatis.jpg/500px-Bharlel_vang_with_masala_rice_and_chapatis.jpg",
+    "sha256": "38ca603db6f68be40b91f4ed794a2d4583d8ece1c3b04ae423715c289aaea613",
+    "expected": [
+      "baingan",
+      "rice",
+      "roti"
+    ]
+  },
+  {
+    "id": "E20",
+    "page": "https://commons.wikimedia.org/wiki/File:Homemade_egg_curry_with_chapati.jpg",
+    "author": "ప్రశాంతి",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Homemade_egg_curry_with_chapati.jpg/500px-Homemade_egg_curry_with_chapati.jpg",
+    "sha256": "876d2c8c64f4a2420918e0c4ae0bd4e1eb2eae928a226582ee577555a96c41b8",
+    "expected": [
+      "egg curry",
+      "roti"
+    ]
+  },
+  {
+    "id": "E21",
+    "page": "https://commons.wikimedia.org/wiki/File:Home-cooked-Indian-food.jpg",
+    "author": "Ashujauhari",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Home-cooked-Indian-food.jpg",
+    "sha256": "dad8ec7f5a9e3108bbfc5bbafbed84a97c6c2acb0b5f61abcfaf950e156ba05c",
+    "expected": [
+      "rice",
+      "roti",
+      "chole",
+      "raita",
+      "sabzi",
+      "halwa",
+      "pickle"
+    ]
+  },
+  {
+    "id": "E22",
+    "page": "https://commons.wikimedia.org/wiki/File:Basic_indian_thali.jpg",
+    "author": "Anushka10patel",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Basic_indian_thali.jpg/500px-Basic_indian_thali.jpg",
+    "sha256": "011b264282658130e2cfa4495f6c9d4b945632e986a000f48256a9f19cc23ca8",
+    "expected": [
+      "roti",
+      "dal",
+      "sabzi",
+      "papad"
+    ]
+  },
+  {
+    "id": "E23",
+    "page": "https://commons.wikimedia.org/wiki/File:My_Veg_thali.jpg",
+    "author": "Foody1989",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/My_Veg_thali.jpg/960px-My_Veg_thali.jpg",
+    "sha256": "6e1b33ba9864ec819d98ef83a465ecf0481f887909d191f5dc13b782dd275466",
+    "expected": [
+      "roti",
+      "sabzi",
+      "dal",
+      "buttermilk",
+      "pickle"
+    ]
+  },
+  {
+    "id": "E24",
+    "page": "https://commons.wikimedia.org/wiki/File:Rice_%26_Curries.jpg",
+    "author": "Bandana Karmakar",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Rice_%26_Curries.jpg/330px-Rice_%26_Curries.jpg",
+    "sha256": "ade13441ff08eeedf14958793f7056f66a3e1fa4deb64093604ee4b4c7c194fb",
+    "expected": [
+      "rice",
+      "kheer",
+      "dal",
+      "halwa",
+      "fish fry",
+      "paneer curry",
+      "palak"
+    ]
+  },
+  {
+    "id": "E25",
+    "page": "https://commons.wikimedia.org/wiki/File:CholePuri.jpg",
+    "author": "Varun Joshi",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/CholePuri.jpg",
+    "sha256": "db677d57cbd22c6ea3bdaf4f07b841caab346975571653860781fa4f395dede0",
+    "expected": [
+      "bhatura"
+    ]
+  },
+  {
+    "id": "E26",
+    "page": "https://commons.wikimedia.org/wiki/File:Puri_with_masala_alu.jpg",
+    "author": "Camellia singha roy",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Puri_with_masala_alu.jpg/500px-Puri_with_masala_alu.jpg",
+    "sha256": "0d0672fb3854d1583624175b7da1de811b442d48897fa40cba55e4f5b547aff7",
+    "expected": [
+      "poori",
+      "aloo"
+    ]
+  },
+  {
+    "id": "E27",
+    "page": "https://commons.wikimedia.org/wiki/File:A_Plate_of_Chole_Bhature.JPG",
+    "author": "Lady adi",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/A_Plate_of_Chole_Bhature.JPG/960px-A_Plate_of_Chole_Bhature.JPG",
+    "sha256": "54dfa7bb4e3f57a2732d12de3e7049e204f498ae72963e538d2f1969332ce301",
+    "expected": [
+      "chole",
+      "bhatura",
+      "pickle"
+    ]
+  },
+  {
+    "id": "E28",
+    "page": "https://commons.wikimedia.org/wiki/File:Chhole_and_Bhature.jpg",
+    "author": "Neha Sonal",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Chhole_and_Bhature.jpg/500px-Chhole_and_Bhature.jpg",
+    "sha256": "14e96fe63add8d41da40b108b80d9a3dfb41efab7aa6a7fbbf8f1503493edbc0",
+    "expected": [
+      "chole",
+      "bhatura"
+    ]
+  },
+  {
+    "id": "E29",
+    "page": "https://commons.wikimedia.org/wiki/File:Bhatura_with_Chickpea_Curry.jpg",
+    "author": "Vanshiikaa",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Bhatura_with_Chickpea_Curry.jpg/960px-Bhatura_with_Chickpea_Curry.jpg",
+    "sha256": "9f9fb0b79214cc6e9b0359634f8600eda0750d0b33f0bbb352103cc414603330",
+    "expected": [
+      "chole",
+      "bhatura",
+      "pickle"
+    ]
+  },
+  {
+    "id": "E30",
+    "page": "https://commons.wikimedia.org/wiki/File:Chai_and_Poha_(49790581431).jpg",
+    "author": "Ajay Suresh from New York, NY, USA",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Chai_and_Poha_%2849790581431%29.jpg/960px-Chai_and_Poha_%2849790581431%29.jpg",
+    "sha256": "eee58a98328119ab3debbd32efb00ee7507eb5a85e6fbe7f42d954ed5c3a0635",
+    "expected": [
+      "chai",
+      "poha"
+    ]
+  },
+  {
+    "id": "E31",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_breakfast-_Poha.jpg",
+    "author": "Medhi jyoti",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Indian_breakfast-_Poha.jpg/500px-Indian_breakfast-_Poha.jpg",
+    "sha256": "206389dd0969dd5d9d6712f8ac389a5c8128e0e4c2d858461cb9ab0ceac446a7",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "E32",
+    "page": "https://commons.wikimedia.org/wiki/File:Colourful_Poha.jpg",
+    "author": "Rachna23Nov",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Colourful_Poha.jpg/500px-Colourful_Poha.jpg",
+    "sha256": "3071cc9284d88c90119c7425930eb0bf488c36ef7810c137f526e0984d517da0",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "E33",
+    "page": "https://commons.wikimedia.org/wiki/File:Aloo_Poha_with_Sing.jpg",
+    "author": "Kumawat10",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Aloo_Poha_with_Sing.jpg/960px-Aloo_Poha_with_Sing.jpg",
+    "sha256": "26e6a4d2c7e724c8a10fc04fd1d9c1627327e9b44fc1bb8573704b620b18b8b6",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "E34",
+    "page": "https://commons.wikimedia.org/wiki/File:SemolinaUpma.jpg",
+    "author": "Nami Verma",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/SemolinaUpma.jpg/500px-SemolinaUpma.jpg",
+    "sha256": "cd71b97fc50d0623bd43d52e304535baf0f104e6f7b9e41538a4d3199cd97073",
+    "expected": [
+      "upma",
+      "pickle"
+    ]
+  },
+  {
+    "id": "E35",
+    "page": "https://commons.wikimedia.org/wiki/File:South_Indian_Upma,_New_Delhi.jpg",
+    "author": "Kxnyshk",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/South_Indian_Upma%2C_New_Delhi.jpg/960px-South_Indian_Upma%2C_New_Delhi.jpg",
+    "sha256": "0edbce11f69bbaba391599342d05b9fa2c10500bc8ee7b58c1ddfaba22799d44",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "E36",
+    "page": "https://commons.wikimedia.org/wiki/File:Upma_India.jpg",
+    "author": "Divya Kudua",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Upma_India.jpg/500px-Upma_India.jpg",
+    "sha256": "d226d8b8cf884206adba676dc4b9260a761895051d47cb8d94ccf1d5a726ac93",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "E37",
+    "page": "https://commons.wikimedia.org/wiki/File:Samosa_(Home_Made)_or_Singara.jpg",
+    "author": "Rafiur Islam Bangladesh",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Samosa_%28Home_Made%29_or_Singara.jpg/500px-Samosa_%28Home_Made%29_or_Singara.jpg",
+    "sha256": "d052fab29feebd3e1ac6943def5243ef6a8d99f1b369fb5a1d0c6e586fb76415",
+    "expected": [
+      "samosa"
+    ]
+  },
+  {
+    "id": "E38",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_Samosa_by_clumsy_home_chef.jpg",
+    "author": "ClumsyHomeChef",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Indian_Samosa_by_clumsy_home_chef.jpg/960px-Indian_Samosa_by_clumsy_home_chef.jpg",
+    "sha256": "6d756456fd612074aee979f86f05da581390d61ff9605d0e5ce1e3fb44b22e21",
+    "expected": [
+      "samosa",
+      "green chutney"
+    ]
+  },
+  {
+    "id": "E39",
+    "page": "https://commons.wikimedia.org/wiki/File:Dal_Samosa.jpg",
+    "author": "Ravi Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Dal_Samosa.jpg/960px-Dal_Samosa.jpg",
+    "sha256": "bf6aea93b391fc6217cac18d6b98ab440d5a3bc960f07346f1982ab8b3e88738",
+    "expected": [
+      "samosa"
+    ]
+  },
+  {
+    "id": "E40",
+    "page": "https://commons.wikimedia.org/wiki/File:2_Chapati_warm_and_ready_to_be_eaten.jpg",
+    "author": "KittyKaht from Hong Kong, Hong Kong",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/2_Chapati_warm_and_ready_to_be_eaten.jpg/960px-2_Chapati_warm_and_ready_to_be_eaten.jpg",
+    "sha256": "120257b91f22f3f890308e6ded8952c988bd19ea760c5aff304a105244194f94",
+    "expected": [
+      "roti"
+    ]
+  }
+]
