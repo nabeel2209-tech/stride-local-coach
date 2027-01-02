@@ -35,7 +35,7 @@ const MealPhoto=(()=>{
     return {selected,options,serving}
   }
   const family=name=>({'masala dosa':'dosa','peanut chutney':'chutney','coconut chutney':'chutney','dal tadka':'dal'}[name]||name)
-  function review({scores,neighbors}){
+  function baseReview({scores,neighbors}){
     if(!scores?.[0]?.length||!neighbors?.length)throw Error('Missing image results')
     const [whole,...tiles]=scores
     const [top,similarity]=whole[0]
@@ -95,6 +95,83 @@ const MealPhoto=(()=>{
     if(first.key==='dosa'){options.add('dosa');options.add('masala dosa')}
     if(['poha','upma'].includes(first.name)){options.add('poha');options.add('upma')}
     return {selected,options:[...options],uncertain:!clear||first.rank-(mains[1]?.rank||0)<.012}
+  }
+  // Text/image cosine scores only rank alternatives. A section of the
+  // plate can support a dish even when the whole frame favours another one.
+  function evidence({scores,context,matches}){
+    const value=(row,key)=>row.find(([name])=>family(name)===family(key))?.[1]??-1
+    const gap=(key,row=context[0])=>row[0][1]-value(row,key)
+    const votes=key=>context.slice(1).filter(row=>gap(key,row)<.006&&value(row,key)>.245).length
+    const local=key=>scores.slice(1).some(row=>gap(key,row)<.013&&value(row,key)>.23)||votes(key)>0
+    const close=matches.slice(0,5).filter(r=>r.score>=.69)
+    const support=(key,n=5)=>close.slice(0,n).filter(r=>r.labels.some(k=>family(k)===key)).length
+    const winners=key=>context.slice(1).filter(row=>row[0][0]===key&&row[0][1]>.245).length
+    return {gap,votes,winners,local,support,close,whole:key=>gap(key,scores[0])}
+  }
+  const lunch=['rice','roti','dal','paneer curry','chole','poori','curd','rajma curry']
+  function lunchDraft({gap,winners,whole,support,local}){
+    // Guard against rows of chutney bowls being mistaken for a lunch tray.
+    if(gap('thali')>.018||gap('dosa')<.008||support('roti',3)<2)return null
+    const mains=lunch.filter(k=>whole(k)<.013&&local(k)||winners(k)>=2&&gap(k)<.025||winners(k)&&support(k,3)||
+      support(k,3)>=2&&(whole(k)<.025||gap(k)<.02))
+    if(!mains.length)return null
+    return mains.sort((a,b)=>whole(a)-whole(b)).slice(0,4)
+  }
+  function breakfastDraft(main,base,{support,gap,local,whole,votes}){
+    const names=[main],key=family(main)
+    const combo=key==='idli'||key==='dosa'||key==='vada'
+    const mixed=gap('tiffin')<.025||votes('tiffin')>=2
+    if(combo&&mixed&&key!=='dosa'){
+      for(const k of ['idli','vada']){
+        if(k!==key&&(base.some(n=>family(n)===k)||support(k,3)>=2&&whole(k)<.024&&local(k)))names.push(k)
+      }
+    }
+    // Do not assume every breakfast comes with sides. Require visual support
+    // plus a compatible plate or neighbouring reference, including for upma.
+    const paired=combo&&mixed&&(key!=='vada'||names.includes('idli')||support('sambar',3)>=2)
+    if((paired&&support('sambar')&&local('sambar'))||votes('sambar')>=3&&whole('sambar')<.025)names.push('sambar')
+    if(paired&&support('chutney')&&(local('chutney')||gap('chutney')<.015)||
+       votes('chutney')>=2&&support('chutney')>=2&&gap('chutney')<.012){
+      names.push(whole('peanut chutney')<.008&&base.includes('peanut chutney')?'peanut chutney':'coconut chutney')
+    }
+    return names.slice(0,4)
+  }
+  function compose(data,base){
+    const cues=evidence(data)
+    const {close,support,gap,votes,whole}=cues
+    const tray=lunchDraft(cues)
+    if(tray)return {selected:tray,choices:lunch}
+    let main=base.selected[0]
+    const top=data.scores[0][0][0]
+    if(top==='idli'&&gap('tiffin')<.012&&support('idli'))main='idli'
+    if(gap('dosa')<.009&&support('dosa',3)&&whole('dosa')<.026&&top!=='idli'){
+      main=top==='masala dosa'?'masala dosa':'dosa'
+    }else if(gap('samosa')<.005&&top==='samosa'&&votes('samosa')>=2)main='samosa'
+    if(['upma','poha',undefined].includes(main)){
+      if(support('poha',3)>=2&&close[0]?.labels.includes('poha')&&votes('poha')>votes('upma'))main='poha'
+      else if(votes('upma')>=3&&support('upma')&&whole('upma')<.012)main='upma'
+    }
+    if(!main||!south.includes(main)){
+      return {selected:main===base.selected[0]?base.selected:[main],choices:[]}
+    }
+    return {selected:breakfastDraft(main,base.selected,cues),choices:['idli','vada',...sides]}
+  }
+  function pieceEstimate(name,counts){
+    const candidates=counts.filter(([k])=>k.startsWith(name+'#'))
+    if(!candidates.length)return null
+    const [key,score]=candidates[0],one=candidates.find(([k])=>k===name+'#1')
+    // Avoid multiplying a serving when several count prompts nearly tie.
+    if(!one||score<.24||score-one[1]<.003)return 1
+    return Number(key.split('#')[1])
+  }
+  function review(data){
+    const base=baseReview(data)
+    if(base.background||!data.context)return base
+    const {selected,choices}=compose(data,base)
+    const options=[...new Set([...selected,...choices,...base.options])]
+    const counts=Object.fromEntries(selected.map(k=>[k,pieceEstimate(k,data.counts)]).filter(([,n])=>n))
+    const draft=selected.map(name=>counts[name]?counts[name]+' '+name:name).join(', ')
+    return {selected,options,counts,draft,uncertain:base.uncertain||selected.length>1}
   }
   function crops(image){
     const canvas=document.createElement('canvas')

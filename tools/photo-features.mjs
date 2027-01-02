@@ -15,6 +15,9 @@ const jpeg=createRequire(join(dir,'reader.cjs'))('jpeg-js')
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 const sources=JSON.parse(read('evaluation/day3/photos.json'))
+if(process.argv.includes('--plates'))for(const name of ['references','fresh']){
+  sources.push(...JSON.parse(read('evaluation/vision/'+name+'.json')))
+}
 const script=read('vision-worker.js')
 const url=script.match(/import\('([^']+)'\)/)[1]
 const runtime=await fetch(url)

@@ -5,7 +5,7 @@ import globals from 'globals'
 const scripts='Apparatus BrowserCoach Catalog SharedCoach Dashboard Demonstrations Stride Equipment ExerciseFrames FoodText GoalManager Guidance Guides Knowledge Machines MealRotation Motion Nutrition MealPhoto Progress IndianRecipes Routine Targets Training StrideStorage'
 const bindings=Object.fromEntries(scripts.split(' ').map(key=>[key,'readonly']))
 export default [
-  {ignores:['catalog.js','knowledge.js','exercise-frames.js','browser-results/**']},
+  {ignores:['catalog.js','knowledge.js','exercise-frames.js','browser-results/**','evaluation/day3/original/**']},
   js.configs.recommended,
   {files:['*.js'],languageOptions:{sourceType:'script',globals:{...globals.browser,...globals.commonjs,...bindings}}},
   {files:['dashboard.js'],languageOptions:{globals:{sessionLink:'readonly',today:'readonly',dateLabel:'readonly',dayName:'readonly',escapeText:'readonly',card:'readonly'}}},

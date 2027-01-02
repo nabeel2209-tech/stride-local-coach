@@ -2,8 +2,8 @@
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
-import photo from '../photo.js'
-import worker from '../vision-worker.js'
+import photo from '../evaluation/day3/original/photo.js'
+import worker from '../evaluation/day3/original/vision-worker.js'
 import text from '../food-text.js'
 const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)))
 const meta=read('evaluation/day3/photos.json'),index=read('photo-index.json'),labels=read('food-vectors.json')
@@ -46,6 +46,6 @@ for(const {id,expected} of rows){
 }
 const mixed=predictions.filter(r=>r.expected.length>1)
 const summary=(group,fn)=>({before:score(group,'before',fn),after:score(group,'after',fn)})
-const digest=file=>createHash('sha256').update(readFileSync(new URL('../'+file,import.meta.url))).digest('hex')
+const digest=file=>createHash('sha256').update(readFileSync(new URL((file.endsWith('.js')?'../evaluation/day3/original/':'../')+file,import.meta.url))).digest('hex')
 console.log(JSON.stringify({split:held?'held-out':'leave-one-out development',code:['photo.js','vision-worker.js','photo-index.json','evaluation/day3/photos.json'].map(f=>[f,digest(f)]),
  all:summary(predictions),mixed:summary(mixed),strict:summary(predictions,list=>[...new Set(list)].sort()),weighedPortions:0,portionMAE:null,predictions},null,2))

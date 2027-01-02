@@ -1,0 +1,211 @@
+[
+  {
+    "id": "D01",
+    "page": "https://commons.wikimedia.org/wiki/File:Simple_Dal-_Roti.jpg",
+    "author": "Prettyangel121",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Simple_Dal-_Roti.jpg/960px-Simple_Dal-_Roti.jpg",
+    "sha256": "d57ca71f9b36e1a914cb14e87905e97387ef650654844bad3b6031e725f04629",
+    "expected": [
+      "dal",
+      "roti",
+      "rice"
+    ]
+  },
+  {
+    "id": "D02",
+    "page": "https://commons.wikimedia.org/wiki/File:Thali_Dinner_A_-_Rajma,Kundri,Roti.jpg",
+    "author": "Pankaj1980",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Thali_Dinner_A_-_Rajma%2CKundri%2CRoti.jpg/960px-Thali_Dinner_A_-_Rajma%2CKundri%2CRoti.jpg",
+    "sha256": "79564451ae01cf1fea6a38893206835cb36849058038cdda670451f8167619e1",
+    "expected": [
+      "rajma curry",
+      "roti"
+    ]
+  },
+  {
+    "id": "D03",
+    "page": "https://commons.wikimedia.org/wiki/File:Thalichapati.jpg",
+    "author": "sashafatcat",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Thalichapati.jpg/500px-Thalichapati.jpg",
+    "sha256": "161b4c6a696afddbaec9943969730fa5469307e57bf9e0ec4833c0a08f493b93",
+    "expected": [
+      "roti",
+      "rice"
+    ]
+  },
+  {
+    "id": "D04",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_vegetarian_thali_in_Paris,_France.jpg",
+    "author": "Dev Jadiya",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Indian_vegetarian_thali_in_Paris%2C_France.jpg/960px-Indian_vegetarian_thali_in_Paris%2C_France.jpg",
+    "sha256": "97f2372799cbf05c99ad2343d6f6df4afeb6e31e111b7a3c9bebb1fea61ddea8",
+    "expected": [
+      "roti",
+      "curd",
+      "dal"
+    ]
+  },
+  {
+    "id": "D05",
+    "page": "https://commons.wikimedia.org/wiki/File:Cooked_Poha.jpg",
+    "author": "ampersandyslexia",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Cooked_Poha.jpg/960px-Cooked_Poha.jpg",
+    "sha256": "50e817e606cf5c3494df3c3825563f9cf26a5f0391469a3ee54a45db2974cf5e",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "D06",
+    "page": "https://commons.wikimedia.org/wiki/File:Aloo_Poha.JPG",
+    "author": "Abhishek Rao",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Aloo_Poha.JPG/960px-Aloo_Poha.JPG",
+    "sha256": "e4d6c345f52948fd39f68ac550c848956cc823339db0491eb69c232daa16c6fc",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "D07",
+    "page": "https://commons.wikimedia.org/wiki/File:Homemade_poha.jpg",
+    "author": "Maskaravivek",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Homemade_poha.jpg/500px-Homemade_poha.jpg",
+    "sha256": "1a957b93ddb3508df63c2e78647f834ff00d0e092e1e9bee8baac3f73e16402f",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "D08",
+    "page": "https://commons.wikimedia.org/wiki/File:A_plate_of_Idly_and_Vadai.JPG",
+    "author": "Thamizhpparithi Maari",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/A_plate_of_Idly_and_Vadai.JPG/960px-A_plate_of_Idly_and_Vadai.JPG",
+    "sha256": "7661a4d059355a6f9d80f77ac20cf4908cb4f90e9470093f3a5e0ce0a42b08ce",
+    "expected": [
+      "idli",
+      "vada",
+      "chutney"
+    ]
+  },
+  {
+    "id": "D09",
+    "page": "https://commons.wikimedia.org/wiki/File:Fluffy_Idlies.jpg",
+    "author": "Kaushigha",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Fluffy_Idlies.jpg/960px-Fluffy_Idlies.jpg",
+    "sha256": "84320a30a444a131cb56bed1d9f75bf53a9359adecaad63dc6f10329e2bcd868",
+    "expected": [
+      "idli"
+    ]
+  },
+  {
+    "id": "D10",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_with_sambar.jpg",
+    "author": "Priyaradhakrishnan",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Idli_with_sambar.jpg/960px-Idli_with_sambar.jpg",
+    "sha256": "31b72931e9b4e3fcd58c9618eb3a0fe649f882e5ec9882651914bc340ae02298",
+    "expected": [
+      "idli",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "D11",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli-Sambhar-Coconut_chutney.jpg",
+    "author": "Priyanka Johri",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Idli-Sambhar-Coconut_chutney.jpg/960px-Idli-Sambhar-Coconut_chutney.jpg",
+    "sha256": "c906018aefaabddc0b11bbedd850ab9eb480b1e30c7931de043476d743ed0916",
+    "expected": [
+      "idli",
+      "sambar",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "D14",
+    "page": "https://commons.wikimedia.org/wiki/File:A_set_of_puries.jpg",
+    "author": "Thamizhpparithi Maari",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/A_set_of_puries.jpg/960px-A_set_of_puries.jpg",
+    "sha256": "267bbc370b9144e4686f9150f12d969c6f97337f4318b53d245c1eac11c037fb",
+    "expected": [
+      "poori"
+    ]
+  },
+  {
+    "id": "D15",
+    "page": "https://commons.wikimedia.org/wiki/File:Aesthetic_Poori.jpg",
+    "author": "Thamizhpparithi Maari",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Aesthetic_Poori.jpg/960px-Aesthetic_Poori.jpg",
+    "sha256": "2a6c5c511cfef59508a216200e07128eb6c9efc790eb7ef1fe3e5025aab0781c",
+    "expected": [
+      "poori"
+    ]
+  },
+  {
+    "id": "D16",
+    "page": "https://commons.wikimedia.org/wiki/File:Dosa_with_Coconut_Chutney.jpg",
+    "author": "Sannidhishetty",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Dosa_with_Coconut_Chutney.jpg",
+    "sha256": "bd3c65db213278204024e60693698c56f9b1e5eb38dda74cd62157b33997dd58",
+    "expected": [
+      "dosa",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "D17",
+    "page": "https://commons.wikimedia.org/wiki/File:Dosa_with_sambar_and_chutneys_on_a_banana_leaf,_Kerala.jpg",
+    "author": "ReetiSingh14",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Dosa_with_sambar_and_chutneys_on_a_banana_leaf%2C_Kerala.jpg/500px-Dosa_with_sambar_and_chutneys_on_a_banana_leaf%2C_Kerala.jpg",
+    "sha256": "9847361df515c9c0d37c33b2213dd4bea1b2298e2349496f1e8b073818d3ae40",
+    "expected": [
+      "dosa",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "D18",
+    "page": "https://commons.wikimedia.org/wiki/File:Samber_Dosa_Chutney.JPG",
+    "author": "Skyb1891",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Samber_Dosa_Chutney.JPG",
+    "sha256": "d4c77d26e96ab678e3cca2c363e662cda53e442ae52deddc18be47ed742c794a",
+    "expected": [
+      "dosa",
+      "sambar",
+      "chutney"
+    ]
+  }
+]

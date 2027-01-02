@@ -77,7 +77,7 @@ test('Day 3 paired results retain missed cases, independent image splits and nul
   assert.equal(photos.portionMAE,null)
   assert.equal(photos.weighedPortions,0)
   for(const [name,digest] of photos.code){
-    assert.equal(createHash('sha256').update(read('../'+name)).digest('hex'),digest,name)
+    assert.equal(createHash('sha256').update(read((name.endsWith('.js')?'day3/original/':'../')+name)).digest('hex'),digest,name)
   }
   assert.deepEqual(photos.predictions.map(r=>r.id),manifest.filter(r=>r.id.startsWith('B')).map(r=>r.id))
   assert.ok(photos.predictions.every(r=>r.nearest.startsWith('A')))

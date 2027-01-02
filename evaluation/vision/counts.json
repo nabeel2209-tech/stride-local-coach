@@ -1,0 +1,82 @@
+[
+  [
+    "idli#1",
+    "exactly one white round South Indian idli with accompaniments"
+  ],
+  [
+    "idli#2",
+    "exactly two white round South Indian idlis with accompaniments"
+  ],
+  [
+    "idli#3",
+    "exactly three white round South Indian idlis with accompaniments"
+  ],
+  [
+    "idli#4",
+    "exactly four white round South Indian idlis with accompaniments"
+  ],
+  [
+    "vada#1",
+    "exactly one doughnut shaped medu vada with accompaniments"
+  ],
+  [
+    "vada#2",
+    "exactly two doughnut shaped medu vadas with accompaniments"
+  ],
+  [
+    "vada#3",
+    "exactly three doughnut shaped medu vadas with accompaniments"
+  ],
+  [
+    "vada#4",
+    "exactly four doughnut shaped medu vadas with accompaniments"
+  ],
+  [
+    "roti#1",
+    "exactly one Indian chapati with accompaniments"
+  ],
+  [
+    "roti#2",
+    "exactly two Indian chapatis with accompaniments"
+  ],
+  [
+    "roti#3",
+    "exactly three Indian chapatis with accompaniments"
+  ],
+  [
+    "roti#4",
+    "exactly four Indian chapatis with accompaniments"
+  ],
+  [
+    "poori#1",
+    "exactly one puffed Indian poori with accompaniments"
+  ],
+  [
+    "poori#2",
+    "exactly two puffed Indian pooris with accompaniments"
+  ],
+  [
+    "poori#3",
+    "exactly three puffed Indian pooris with accompaniments"
+  ],
+  [
+    "poori#4",
+    "exactly four puffed Indian pooris with accompaniments"
+  ],
+  [
+    "samosa#1",
+    "exactly one triangular samosa with accompaniments"
+  ],
+  [
+    "samosa#2",
+    "exactly two triangular samosas with accompaniments"
+  ],
+  [
+    "samosa#3",
+    "exactly three triangular samosas with accompaniments"
+  ],
+  [
+    "samosa#4",
+    "exactly four triangular samosas with accompaniments"
+  ]
+]
