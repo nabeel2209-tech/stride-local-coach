@@ -1,0 +1,233 @@
+[
+  {
+    "id": "C01",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_wada_sambar_chutney.jpg",
+    "author": "Foody1989",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Idli_wada_sambar_chutney.jpg/960px-Idli_wada_sambar_chutney.jpg",
+    "sha256": "4a04c7073470011c1164426c7fe10066e0998725c2e4ec9c19de95724db4c6aa",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar",
+      "chutney"
+    ],
+    "pieces": {
+      "idli": 1,
+      "vada": 1
+    }
+  },
+  {
+    "id": "C02",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_with_sambar_and_chutney_05.jpg",
+    "author": "Sudhan Ram",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Idli_with_sambar_and_chutney_05.jpg/960px-Idli_with_sambar_and_chutney_05.jpg",
+    "sha256": "dd7ead162493f4a554167a3b1db3fba7591769d33d2979e369e8ea119aa141e6",
+    "expected": [
+      "idli",
+      "sambar",
+      "chutney"
+    ]
+  },
+  {
+    "id": "C03",
+    "page": "https://commons.wikimedia.org/wiki/File:Coconut_Chutney_with_Idlis.jpg",
+    "author": "Robert Loescher",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Coconut_Chutney_with_Idlis.jpg/960px-Coconut_Chutney_with_Idlis.jpg",
+    "sha256": "9c636bc4f3e9dab54f78a1cb09bfee0cedf8d82d8f2027bf31ba579857a0e7a8",
+    "expected": [
+      "idli",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "C04",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_Vada_Sambar.jpg",
+    "author": "Prajna Prabhu",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Idli_Vada_Sambar.jpg/500px-Idli_Vada_Sambar.jpg",
+    "sha256": "476ffc153a4977408dba41a42d0d4847640c32395f9d842bb758436913f2c84d",
+    "expected": [
+      "idli",
+      "vada",
+      "sambar",
+      "chutney"
+    ],
+    "pieces": {
+      "idli": 3,
+      "vada": 3
+    }
+  },
+  {
+    "id": "C05",
+    "page": "https://commons.wikimedia.org/wiki/File:Idlis_with_Sambar_and_Coconut_Chutney.JPG",
+    "author": "Mdsmds0",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Idlis_with_Sambar_and_Coconut_Chutney.JPG/960px-Idlis_with_Sambar_and_Coconut_Chutney.JPG",
+    "sha256": "beeace52aa73efce72a54be11eae7121417cf18bbfd0a2d1bcb2df1f66b5ab95",
+    "expected": [
+      "idli",
+      "sambar",
+      "coconut chutney"
+    ],
+    "pieces": {
+      "idli": 3
+    }
+  },
+  {
+    "id": "C06",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_and_Green_Coconut_Chutney.JPG",
+    "author": "Nitin Desai",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Idli_and_Green_Coconut_Chutney.JPG/960px-Idli_and_Green_Coconut_Chutney.JPG",
+    "sha256": "e70722e96bede5778c53f0c6d5885ccdf0414b531341d9d2fbd90b18e834c61b",
+    "expected": [
+      "idli",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "C07",
+    "page": "https://commons.wikimedia.org/wiki/File:Paneer_Curry_Rice_Raita_Thali.jpg",
+    "author": "Divya Kudua",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Paneer_Curry_Rice_Raita_Thali.jpg/500px-Paneer_Curry_Rice_Raita_Thali.jpg",
+    "sha256": "0ca8a329610317fdbb7714ee2f6dbe0ce80139113fee679ac2aa698c6a390699",
+    "expected": [
+      "paneer curry",
+      "rice",
+      "raita"
+    ]
+  },
+  {
+    "id": "C08",
+    "page": "https://commons.wikimedia.org/wiki/File:Chole_Puri_%26_Chapati_Bhaji.jpg",
+    "author": "Faisal Shaikh",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Chole_Puri_%26_Chapati_Bhaji.jpg/960px-Chole_Puri_%26_Chapati_Bhaji.jpg",
+    "sha256": "224b4c1c7d71f77c8ef0fa77e9e9681d365537e40d40a3495578d834c0ef875f",
+    "expected": [
+      "chole",
+      "poori",
+      "roti",
+      "bhaji"
+    ]
+  },
+  {
+    "id": "C09",
+    "page": "https://commons.wikimedia.org/wiki/File:Broken_rice_upma_%26_coconut_chutney.jpg",
+    "author": "Raamsanjay",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Broken_rice_upma_%26_coconut_chutney.jpg",
+    "sha256": "439150c9b6a16c56e1dfc18e8bf9536ea7af8509bdfdbdbbbd0e6136badf3c72",
+    "expected": [
+      "upma",
+      "coconut chutney"
+    ]
+  },
+  {
+    "id": "C10",
+    "page": "https://commons.wikimedia.org/wiki/File:Kerala_samosa.jpg",
+    "author": "Vis M",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Kerala_samosa.jpg/960px-Kerala_samosa.jpg",
+    "sha256": "aad025cb681abf6c2c4099d4f981d9967e9bb63fb883af257e1642bedf04283a",
+    "expected": [
+      "samosa"
+    ]
+  },
+  {
+    "id": "C11",
+    "page": "https://commons.wikimedia.org/wiki/File:Poha_made_from_beaten_rice_in_Madhya_Pradesh,_India.jpg",
+    "author": "Manna16",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Poha_made_from_beaten_rice_in_Madhya_Pradesh%2C_India.jpg/960px-Poha_made_from_beaten_rice_in_Madhya_Pradesh%2C_India.jpg",
+    "sha256": "e2571d92e4a0e7d84837c27e1878bcb64fc942a7916c2f204f3eee5d0ec28447",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "C12",
+    "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_delicious_upma_(6005013773).jpg",
+    "author": "Upendra Kanda",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Bowl_of_delicious_upma_%286005013773%29.jpg/960px-Bowl_of_delicious_upma_%286005013773%29.jpg",
+    "sha256": "f85fc1ecab2d65f4bcc0973a89c3cabe4c24b1d875adccb578491566f42e2479",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "C13",
+    "page": "https://commons.wikimedia.org/wiki/File:Dhalia_Upma.jpg",
+    "author": "Sunilkumar.kopparapu",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Dhalia_Upma.jpg/500px-Dhalia_Upma.jpg",
+    "sha256": "05dcf0b500072355491771810741f1fe57ea184231be1694f26a830ad33f5b0e",
+    "expected": [
+      "upma"
+    ]
+  },
+  {
+    "id": "C14",
+    "page": "https://commons.wikimedia.org/wiki/File:Poha_made_from_flattened_rice.JPG",
+    "author": "Jayanta (Talk)",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Poha_made_from_flattened_rice.JPG/960px-Poha_made_from_flattened_rice.JPG",
+    "sha256": "3297037b09ab672e6b189295df84f80e391661370dc097df57cc4d5685f48bc5",
+    "expected": [
+      "poha"
+    ]
+  },
+  {
+    "id": "C15",
+    "page": "https://commons.wikimedia.org/wiki/File:Idli_with_Sambar_and_Chutney_-_Chennai_Banana_Leaf,_Syndal.jpg",
+    "author": "Alpha from Melbourne, Australia ; Uploaded by sridhar1000",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Idli_with_Sambar_and_Chutney_-_Chennai_Banana_Leaf%2C_Syndal.jpg",
+    "sha256": "281dd254cb94a0e2c14952483b98d3014d5bdb4cc1e18ca02e1940030c886cc9",
+    "expected": [
+      "idli",
+      "sambar",
+      "chutney"
+    ],
+    "pieces": {
+      "idli": 3
+    }
+  },
+  {
+    "id": "C16",
+    "page": "https://commons.wikimedia.org/wiki/File:Home_made_Idli_Sambhar.jpg",
+    "author": "Hungerdemon",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Home_made_Idli_Sambhar.jpg/960px-Home_made_Idli_Sambhar.jpg",
+    "sha256": "25198a58c0c7f76d04e821d44b83b0d4ecfb09b63f4a587aba512d120f199f06",
+    "expected": [
+      "idli",
+      "sambar",
+      "chutney"
+    ],
+    "pieces": {
+      "idli": 4
+    }
+  }
+]

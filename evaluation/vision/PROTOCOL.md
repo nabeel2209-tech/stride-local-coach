@@ -1,0 +1,7 @@
+# Plate recognition protocol
+
+Freeze labels before running either classifier on C. Compare the shipped Day 3 pipeline at 71d3571 with the updated automatic draft on identical CLIP image features. No diary, saved servings, user corrections or manual selections. Use the original B split for regression and development diagnostics. Use the new C split for a separate check after freezing the candidate. Keep B and C out of reference indexes. Record every prediction, including abstentions and extra guesses.
+
+Use Day 3 family matching (dosa, chutney and dal variants grouped), exact sets on meals and mixed meals, and micro precision, recall and F1 across all photos. Report literal names separately. Controls are correct only for empty drafts. A partial plate is never an exact match. Count a missing piece dish as zero in end-to-end counts. Compare absolute error and exact counts on the seven marked visible idli/vada groups. Old drafts use one piece per detected dish. Grams have no ground truth.
+
+C is a small purposive Wikimedia Commons sample. Labels use the source titles, descriptions and visible food. They may miss items. C02 uses the idli title and visible round cakes despite a conflicting description. C03 follows the source title. C04 includes a visible chutney. C07 and C08 include named sides even where the parser lacks coverage. Piece labels cover clearly distinguishable groups only, excluding cropped, sauced-over and ambiguous pieces. No estimates of dietary or population accuracy.
