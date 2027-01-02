@@ -56,7 +56,7 @@ function privacy(){
   openModal('Privacy &amp; data',`<h3>In this browser</h3>
     <p>Stride keeps goals, workouts, profile, food preferences, portions, meals and any import backups in this browser. No account or sync. These records are readable by people using this browser profile and scripts on the same origin.</p>
     <h3>Optional AI</h3>
-    <p>Photo and food matching ${hosted?'and goal matching ':''}run in browser workers. They can download software and model files from jsDelivr and Hugging Face. Those services can see connection details. Stride does not save photo files to the diary.</p>
+    <p>Photo and food matching ${hosted?'and goal matching ':''}run in browser workers. They can download software and model files from jsDelivr and Hugging Face. Those services can see connection details. Photos stay out of storage. If you choose to remember a plate when logging, this browser saves its visual signature and corrected dishes and portions. You can clear these examples separately in Nutrition.</p>
     ${!hosted&&location.protocol!=='file:'?'<p>Generate with local AI sends the goal, training settings and food preferences to the local server and Ollama.</p>':''}
     <h3>Erase this copy</h3><p>This removes Stride records and import backups for this site in this browser. Other devices, downloaded models and your original photos are unaffected.</p>
     <button id="eraseData">Erase Stride data</button><p id="eraseStatus" role="status"></p>`)
@@ -524,13 +524,24 @@ function mealEditor(slot='Extra',index=null,suggestion=null){
   fields()
 }
 
+function servingControls(p,i){
+  if(!p.canRemember)return ''
+  const step=['katori','cup','glass','plate','bowl','serving'].includes(p.unit)?.5:1
+  const swap={'coconut chutney':'peanut chutney','peanut chutney':'coconut chutney',dosa:'masala dosa','masala dosa':'dosa',upma:'poha',poha:'upma',roti:'poori',poori:'roti'}[p.name]
+  const change=(delta,label,symbol,disabled)=>`<button type="button" data-step="${delta}" data-part="${i}" aria-label="${label} ${escapeText(p.name)} by ${step} ${p.unit}" ${disabled?'disabled':''}>${symbol}</button>`
+  return `<div class="servingCount">${change(-step,'Decrease','−',p.count<=step)}
+    <strong>${p.count} ${p.unit}</strong>${change(step,'Increase','+',p.grams*(1+step/p.count)>5000)}
+    ${swap?'<button type="button" data-variant="'+swap+'" data-part="'+i+'">Switch to '+swap+'</button>':''}</div>`
+}
 function quickLog(food){
+  const saved=MealPhoto.examples(shared().photoMemory).length
   const taken=new Set(food.eaten.map(r=>r.slot))
   const first=food.remaining?.[0]?.label||'Extra'
   return `<form id="quickLog">
     <label for="ateText">What did you eat?</label>
     <div class="capture"><label>Take photo<input type="file" id="takePhoto" accept="image/*" capture="environment"></label><label>Choose photo<input type="file" id="choosePhoto" accept="image/*"></label></div>
     <p>Use an overhead photo. On-device analysis downloads about 90 MB on first use. Review the dishes and serving weights before logging. Photos stay out of the diary.</p>
+    ${saved?'<button type="button" id="forgetPlates">Forget saved plates ('+saved+')</button>':''}
     <div id="photoStatus" aria-live="polite"></div>
     <input id="ateText" maxlength="300" autocomplete="off" placeholder="3 idlis with sambar and coconut chutney">
     <div id="parsedMeal" aria-live="polite"></div>
@@ -545,7 +556,7 @@ function wireQuickLog(){
   for(const id of ['takePhoto','choosePhoto'])$(id).onchange=event=>{
     const file=event.target.files[0]
     event.target.value=''
-    MealPhoto.run(file)
+    MealPhoto.run(file,shared())
   }
   const input=$('ateText'),slot=$('quickSlot'),output=$('parsedMeal')
   let parsed
@@ -561,6 +572,7 @@ function wireQuickLog(){
     output.innerHTML=parsed.parts.map((p,i)=>`<div class="portionCheck">
       <div class="ingredient"><span><strong>${escapeText(p.name)}</strong> · ${escapeText(p.portion)}</span><b>${p.kcal} kcal</b></div>
       <p>${p.protein} g protein · ${p.carbs} g carbs · ${p.fat} g fat</p>
+      ${servingControls(p,i)}
       <div class="gramsEdit"><label>${p.measured?'Weight':'Est. weight'} <input type="number" step="0.1" min="0.1" max="5000" required data-portion="${i}" aria-label="${escapeText(p.name)} grams" value="${p.grams}"> g</label>
         <button type="button" data-update-portion="${i}">Apply</button><button type="button" data-drop-portion="${i}">Remove</button></div>
       ${p.canRemember?'<label class="check"><input type="checkbox" data-remember="'+i+'"> Remember grams per '+escapeText(p.unit)+' for '+escapeText(p.name)+'</label>':''}
@@ -569,15 +581,42 @@ function wireQuickLog(){
       (ready?'<p class="note">'+macroLine(parsed.total)+'</p><details><summary>Estimated ingredients and portions</summary><p>Grams refer to the full serving you ate. Recipe estimates use dry equivalents for batter. Oil, ghee and preparation vary. Apply weight edits before logging.</p>'+
         parsed.parts.map(p=>'<p><b>'+escapeText(p.name)+'</b> · '+p.items.map(([name,g])=>escapeText(Nutrition.display(name))+' '+g+' g').join(', ')+'</p>').join('')+'</details>':'')
   }
-  input.oninput=update
+  input.oninput=()=>{form.querySelector('.knownPlate')?.remove();update()}
   output.oninput=e=>{
     if(!e.target.matches('[data-portion],[data-remember]'))return
+    form.querySelector('.knownPlate')?.remove()
     form.dataset.pendingPortions='yes'
     form.querySelector('[type=submit]').disabled=true
+    for(const b of output.querySelectorAll('[data-part],[data-reset-portion]'))b.disabled=true
     for(const b of output.querySelectorAll('[data-update-portion]'))b.textContent='Apply edits'
   }
   form.onclick=async e=>{
     const button=e.target
+    if(button.id==='forgetPlates'){
+      delete shared().photoMemory
+      const ok=persist()
+      button.disabled=true
+      button.textContent=ok?'Saved plates cleared. Diary kept.':'Cleared in this tab. Check storage.'
+      const opt=$('learnPlate')
+      if(opt)opt.checked=false
+      return
+    }
+    if(button.dataset.part!==undefined){
+      if(form.dataset.pendingPortions)return
+      const p=parsed.parts[Number(button.dataset.part)]
+      const chunks=parsed.chunks.slice()
+      const count=+(p.count+Number(button.dataset.step||0)).toFixed(3)
+      const name=button.dataset.variant||p.name
+      chunks[p.index]=count+' '+p.unit+' '+name
+      const next=chunks.join(', ')
+      if(FoodText.parse(next,true,shared().servings).parts.length!==parsed.parts.length)return
+      input.value=next
+      input.dispatchEvent(new Event('input',{bubbles:true}))
+      const same=output.querySelector('[data-part="'+button.dataset.part+'"]'+(button.dataset.variant?'[data-variant]':'[data-step="'+button.dataset.step+'"]'))
+      if(same?.disabled)output.querySelector('[data-part="'+button.dataset.part+'"]:enabled')?.focus()
+      else same?.focus()
+      return
+    }
     if(button.dataset.resetPortion!==undefined){
       delete shared().servings[parsed.parts[Number(button.dataset.resetPortion)].portionKey]
       persist()
@@ -637,6 +676,7 @@ function wireQuickLog(){
     if(form.querySelector('[type=submit]').disabled||!parsed?.parts.length||parsed.unknown.length||foodDay>today())return
     const goal=shared()
     goal.intake??=[]
+    MealPhoto.learnOnLog(form,goal,parsed)
     goal.intake.push({date:foodDay,slot:slot.value,name:input.value.trim(),items:parsed.items})
     save()
   }

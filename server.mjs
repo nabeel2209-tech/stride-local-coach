@@ -11,6 +11,7 @@ const files = {
   '/ridge.svg':'ridge.svg',
   '/dashboard.js':'dashboard.js',
   '/progress.js':'progress.js',
+  '/plate-index.json':'plate-index.json',
   '/photo-index.json':'photo-index.json',
   '/coach.js':'coach.js',
   '/demonstrations.js':'demonstrations.js',

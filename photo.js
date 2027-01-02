@@ -189,8 +189,11 @@ const MealPhoto=(()=>{
     const parser=typeof module==='undefined'?FoodText:require('./food-text')
     const row=data.scores[i+1]
     if(!row||row[0][0]==='other'&&row[0][1]-row[1][1]>.02)return []
-    return row.filter(([name,score])=>name!=='other'&&score>.22&&
-      parser.parse(name,true).parts.length>0).slice(0,5).map(([name])=>name)
+    const extra=data.context?.[i+1]||[]
+    const valid=([name,score])=>score>.22&&parser.parse(name,true).parts.length>0
+    const names=[...row.filter(valid).slice(0,4),...extra.filter(valid).slice(0,3)]
+    return [...new Set(names.map(([name])=>name))]
+
   }
   function inspectPlate(img,target,data,options,field,add){
     const controls=document.createElement('div')
@@ -259,13 +262,99 @@ const MealPhoto=(()=>{
     }
     show('Whole plate · possible matches',options)
   }
+  // This is local example retrieval. The worker never receives saved entries.
+  const limit=12
+  const token=signature=>Array.isArray(signature)&&signature.length===512&&
+    signature.every(v=>Number.isInteger(v)&&Math.abs(v)<=512)&&Math.hypot(...signature)>0
+  const parser=()=>typeof module==='undefined'?FoodText:require('./food-text')
+  function validExample(entry){
+    if(!token(entry?.signature)||typeof entry.draft!=='string'||entry.draft.length>300)return false
+    const parsed=parser().parse(entry.draft,true)
+    return !parsed.unknown.length&&parsed.parts.length>0&&parsed.parts.length<=12&&canonicalDraft(parsed)===entry.draft
+  }
+  function examples(memory){
+    return Array.isArray(memory)?memory.slice(0,limit).filter(validExample):[]
+  }
+  function canonicalDraft(parsed){
+    return parsed.parts.map(p=>p.canRemember?p.count+' '+p.unit+' '+p.name:parser().weighed(p,p.grams)).join(', ')
+  }
+  function similarity(a,b){
+    return a.reduce((sum,v,i)=>sum+v*b[i],0)/(Math.hypot(...a)*Math.hypot(...b))
+  }
+  function learn(memory,signature,parsed){
+    if(parsed.unknown.length||!token(signature))return memory
+    const entry={signature:signature.slice(),draft:canonicalDraft(parsed)}
+    if(!validExample(entry))return memory
+    const keep=examples(memory).filter(prev=>similarity(prev.signature,signature)<.96)
+    return [entry,...keep].slice(0,limit)
+  }
+  function recall(memory,signature){
+    if(!token(signature))return
+    const matches=examples(memory).map(r=>({draft:r.draft,score:similarity(r.signature,signature)}))
+      .filter(r=>r.score>=.94).sort((a,b)=>b.score-a.score)
+    const best=matches[0]
+    if(best&&!matches.some(r=>r.draft!==best.draft&&best.score-r.score<.02))return best.draft
+  }
+  const active=new WeakMap()
+  function learnOnLog(form,goal,parsed){
+    const box=form.querySelector('#learnPlate:checked')
+    const signature=active.get(box)
+    if(!signature)return
+    const next=learn(goal.photoMemory,signature,parsed)
+    if(next)goal.photoMemory=next
+  }
+  function showDraft(target,field,result,scores,goal){
+    const auto=!field.value.trim()&&!field.form.dataset.pendingPortions
+    const draft=result.draft??result.selected.join(', ')
+    const saved=auto&&recall(goal.photoMemory,scores.signature)
+    const write=value=>{
+      field.value=value
+      field.dispatchEvent(new Event('input',{bubbles:true}))
+    }
+    const tip=document.createElement('p')
+    tip.textContent='Check the piece counts and portions. Bowl sizes use typical or saved servings. Chutney type, fillings and oil can be hard to see.'
+    target.append(tip)
+    if(auto){
+      write(saved||draft)
+      target.dataset.initial=field.value
+    }
+    else tip.textContent='Your existing draft is unchanged. Tap a suggestion to add it.'
+    if(saved){
+      const box=document.createElement('div'),reset=document.createElement('button')
+      box.className='knownPlate'
+      box.textContent='This looks like a saved meal. We used your last portions. '
+      reset.type='button'
+      reset.textContent='Use fresh estimate'
+      reset.onclick=()=>{write(draft);target.dataset.initial=draft;box.remove()}
+      box.append(reset)
+      target.append(box)
+    }
+    inspectPlate(target.querySelector('img'),target,scores,result.options,field,name=>{
+      write([field.value,name].filter(Boolean).join(', '))
+    })
+    if(auto&&token(scores.signature)){
+      const label=document.createElement('label')
+      label.className='check learnPlate'
+      const box=document.createElement('input')
+      box.type='checkbox'
+      box.id='learnPlate'
+      active.set(box,scores.signature)
+      label.append(box,'Remember this plate when I log it. Save a visual signature, dishes and portions in this browser for similar photos.')
+      target.append(label)
+    }
+  }
   let cancel
-  function run(file){
+  function run(file,goal={}){
     if(!file)return
     cancel?.()
     const get=id=>document.getElementById(id)
     const field=get('ateText')
     const target=get('photoStatus')
+    if(field.value===target.dataset.initial&&!field.form.dataset.pendingPortions){
+      field.value=''
+      field.dispatchEvent(new Event('input',{bubbles:true}))
+    }
+    delete target.dataset.initial
     target.replaceChildren()
     const img=new Image()
     img.alt='Meal preview'
@@ -290,7 +379,7 @@ const MealPhoto=(()=>{
         if(!img.isConnected)return
         note.textContent='Checking the whole plate and nine regions on this device. First use downloads about 90 MB plus the runtime.'
         const pixels=crops(img)
-        worker=new Worker('./vision-worker.js?v=day3',{type:'module'})
+        worker=new Worker('./vision-worker.js?v=plates1',{type:'module'})
         const scores=await new Promise((resolve,reject)=>{
           worker.onmessage=e=>resolve(e.data)
           worker.onerror=reject
@@ -298,29 +387,19 @@ const MealPhoto=(()=>{
           worker.postMessage(pixels,pixels.map(p=>p.buffer))
         })
         if(!img.isConnected)return
-        const {selected,options,uncertain,background}=review(scores)
+        const result=review(scores)
+        const {selected,uncertain,background}=result
         note.className='photoReview'
         note.textContent=background?'No clear meal detected. Try a closer photo or describe what you ate.':
           !selected.length?'Unsure of the dish. Choose a possible match or type the meal.':
           uncertain?'Several dishes look similar. Check the draft below.':'Possible matches. Check the draft below.'
-        const add=name=>{
-          // Crop coverage cannot establish grams or piece counts. Start with
-          // editable household servings and honor prior corrections.
-          field.value=[field.value,name].filter(Boolean).join(', ')
-          field.dispatchEvent(new Event('input',{bubbles:true}))
-        }
-        const auto=!field.value.trim()
-        if(auto)selected.forEach(add)
-        const tip=document.createElement('p')
-        tip.textContent='Portions start from your saved servings or typical amounts. Check the number of pieces, weight and sides. Oil and fillings can be hidden.'
-        target.append(tip)
-        if(!background)inspectPlate(img,target,scores,options,field,add)
+        if(!background)showDraft(target,field,result,scores,goal)
       }catch{
         note.textContent='Photo AI could not load. Check the connection and device memory, or type your meal below.'
       }finally{stop();if(cancel===close.onclick)cancel=null}
     }
     img.src=url
   }
-  return {run,analyse,review,family,regionOptions}
+  return {run,analyse,review,family,regionOptions,learnOnLog,learn,examples,recall}
 })()
 if(typeof module!=='undefined')module.exports=MealPhoto

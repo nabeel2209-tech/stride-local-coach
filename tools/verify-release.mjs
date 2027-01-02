@@ -10,7 +10,7 @@ const files=new Set(['index.html','evaluation/index.html',
   'demo/index.html','demo/poster.jpg','demo/stride.mp4',
   ...['evidence/day7','evaluation/day7'].flatMap(dir=>readdirSync(dir).filter(f=>/\.(png|json)$/.test(f)).map(f=>dir+'/'+f)),
   ...['coding','summary','effort','boundary','goals','minilm','qwen-default','qwen-cpu','issues','resolutions'].map(name=>'evaluation/day6/'+name+'.json'),
-  'ridge.svg','vision-worker.js?v=day3',
+  'ridge.svg','vision-worker.js?v=plates1','plate-index.json?v=1',
   'semantic-worker.js','photo-index.json?v=day3','food-vectors.json',
   ...Array.from(home.matchAll(/(?:src|href)="([\w.-]+(?:\?v=[\w.-]+)?)"/g),m=>m[1])])
 async function verify(path){

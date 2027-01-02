@@ -1,0 +1,891 @@
+{
+  "code": {
+    "photo-index.json": "5cff93c000bb55ff3186f15e799e8543fa9bb865b8faa7d8f8ef2d4cf1af54aa",
+    "food-vectors.json": "2be1fa0544c073e418d750f3a9cf14736e4a760de4705677ba4261488e8e796e",
+    "plate-index.json": "5f98752284fb24d36fe2958d135b72d5c884e3bb26b4a599da4b5158c22b632d",
+    "evaluation/day3/photos.json": "e715839ae8d1afe16ef40cfd824bda305548bcb6ebffab216d6a1afcdd2d07d7",
+    "evaluation/vision/fresh.json": "32c2887a474c5ff26e479c5a88861f57717de0d971b51bb0488faaa535d65169",
+    "evaluation/day3/original/photo.js": "ac34090daa2b2c32997d89df037240eddbe8e8caa1d36c085be63245ec8991a5",
+    "evaluation/day3/original/vision-worker.js": "906a0a5bff349eb192e839ecb025f6aecf7e60b185c614722a00f5fd7e75853f",
+    "photo.js": "64a027e873f9ca4188bdbbc48a7220c0d9bccd0c27073b70d151c8ff0fa14a42",
+    "vision-worker.js": "4788e7fdd3275c2a618af065d381fffa06c69cfb0fd960e2d92af89b65b62006",
+    "food-text.js": "af6dd461395c97a2d61a9c036d7dc9900a8207362f0213589b7a86cd8f276684",
+    "tools/plate-metrics.mjs": "25284db8bbdf9d0cdd44e659209f0a103c73701d73ffb2a3ec2e3e1849b04b3f",
+    "tools/plate-evaluate.mjs": "d973c304914a0c47dd0cab1b9d283f351ec7a0001583fe4dbcaa00a5d6ae16c9"
+  },
+  "weighedPortions": 0,
+  "gramMAE": null,
+  "regression": {
+    "all": {
+      "before": {
+        "exact": 5,
+        "meals": 19,
+        "controls": 4,
+        "rejected": 4,
+        "tp": 19,
+        "fp": 11,
+        "fn": 28,
+        "precision": 0.633,
+        "recall": 0.404,
+        "f1": 0.494
+      },
+      "after": {
+        "exact": 16,
+        "meals": 19,
+        "controls": 4,
+        "rejected": 4,
+        "tp": 44,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.957,
+        "recall": 0.936,
+        "f1": 0.946
+      }
+    },
+    "mixed": {
+      "before": {
+        "exact": 0,
+        "meals": 12,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 14,
+        "fp": 9,
+        "fn": 26,
+        "precision": 0.609,
+        "recall": 0.35,
+        "f1": 0.444
+      },
+      "after": {
+        "exact": 9,
+        "meals": 12,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 37,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.949,
+        "recall": 0.925,
+        "f1": 0.937
+      }
+    },
+    "strict": {
+      "before": {
+        "exact": 5,
+        "meals": 19,
+        "controls": 4,
+        "rejected": 4,
+        "tp": 17,
+        "fp": 13,
+        "fn": 30,
+        "precision": 0.567,
+        "recall": 0.362,
+        "f1": 0.442
+      },
+      "after": {
+        "exact": 8,
+        "meals": 19,
+        "controls": 4,
+        "rejected": 4,
+        "tp": 36,
+        "fp": 10,
+        "fn": 11,
+        "precision": 0.783,
+        "recall": 0.766,
+        "f1": 0.774
+      }
+    },
+    "sides": {
+      "before": {
+        "exact": 0,
+        "meals": 9,
+        "controls": 14,
+        "rejected": 11,
+        "tp": 3,
+        "fp": 4,
+        "fn": 14,
+        "precision": 0.429,
+        "recall": 0.176,
+        "f1": 0.25
+      },
+      "after": {
+        "exact": 8,
+        "meals": 9,
+        "controls": 14,
+        "rejected": 14,
+        "tp": 17,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.944,
+        "recall": 1,
+        "f1": 0.971
+      }
+    },
+    "pieces": {
+      "before": {
+        "groups": 0,
+        "exact": 0,
+        "mae": null
+      },
+      "after": {
+        "groups": 0,
+        "exact": 0,
+        "mae": null
+      }
+    },
+    "predictions": [
+      {
+        "id": "B01",
+        "expected": [
+          "idli",
+          "vada",
+          "sambar",
+          "chutney"
+        ],
+        "before": [
+          "idli",
+          "vada"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B02",
+        "expected": [
+          "masala dosa",
+          "sambar",
+          "coconut chutney"
+        ],
+        "before": [
+          "dosa",
+          "sambar"
+        ],
+        "after": [
+          "dosa",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B03",
+        "expected": [
+          "upma"
+        ],
+        "before": [
+          "upma"
+        ],
+        "after": [
+          "upma"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B04",
+        "expected": [
+          "vada"
+        ],
+        "before": [
+          "vada"
+        ],
+        "after": [
+          "vada"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B05",
+        "expected": [
+          "idli",
+          "vada",
+          "sambar",
+          "chutney"
+        ],
+        "before": [
+          "vada",
+          "idli",
+          "sambar"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B06",
+        "expected": [
+          "masala dosa",
+          "sambar",
+          "coconut chutney"
+        ],
+        "before": [
+          "dosa",
+          "sambar"
+        ],
+        "after": [
+          "dosa",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B07",
+        "expected": [],
+        "before": [],
+        "after": [],
+        "groups": []
+      },
+      {
+        "id": "B08",
+        "expected": [],
+        "before": [],
+        "after": [],
+        "groups": []
+      },
+      {
+        "id": "B09",
+        "expected": [
+          "sambar",
+          "idli",
+          "vada",
+          "chutney"
+        ],
+        "before": [
+          "idli",
+          "vada"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B10",
+        "expected": [
+          "upma"
+        ],
+        "before": [
+          "upma"
+        ],
+        "after": [
+          "upma"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B11",
+        "expected": [
+          "dosa",
+          "chutney",
+          "sambar"
+        ],
+        "before": [
+          "samosa"
+        ],
+        "after": [
+          "dosa",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B12",
+        "expected": [
+          "rice",
+          "roti",
+          "dal",
+          "paneer curry",
+          "samosa"
+        ],
+        "before": [
+          "idli",
+          "peanut chutney",
+          "sambar"
+        ],
+        "after": [
+          "dal",
+          "paneer curry",
+          "roti",
+          "rice"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B13",
+        "expected": [
+          "roti",
+          "chole",
+          "dal"
+        ],
+        "before": [
+          "masala dosa",
+          "sambar"
+        ],
+        "after": [
+          "dal",
+          "chole",
+          "roti"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B14",
+        "expected": [
+          "appam"
+        ],
+        "before": [
+          "appam"
+        ],
+        "after": [
+          "appam"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B15",
+        "expected": [],
+        "before": [],
+        "after": [],
+        "groups": []
+      },
+      {
+        "id": "B16",
+        "expected": [
+          "poori",
+          "rice"
+        ],
+        "before": [
+          "idli",
+          "vada",
+          "sambar"
+        ],
+        "after": [
+          "roti"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B17",
+        "expected": [
+          "idli",
+          "sambar",
+          "vada"
+        ],
+        "before": [
+          "vada",
+          "idli"
+        ],
+        "after": [
+          "vada",
+          "idli",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B18",
+        "expected": [],
+        "before": [],
+        "after": [],
+        "groups": []
+      },
+      {
+        "id": "B19",
+        "expected": [
+          "chicken biryani"
+        ],
+        "before": [
+          "chicken biryani"
+        ],
+        "after": [
+          "chicken biryani"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B20",
+        "expected": [
+          "poha"
+        ],
+        "before": [
+          "upma"
+        ],
+        "after": [
+          "poha"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B21",
+        "expected": [
+          "samosa"
+        ],
+        "before": [
+          "vada"
+        ],
+        "after": [
+          "samosa"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B22",
+        "expected": [
+          "idli",
+          "chutney",
+          "sambar"
+        ],
+        "before": [
+          "idli"
+        ],
+        "after": [
+          "idli",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "B23",
+        "expected": [
+          "idli",
+          "sambar",
+          "chutney"
+        ],
+        "before": [],
+        "after": [
+          "idli",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      }
+    ]
+  },
+  "fresh": {
+    "all": {
+      "before": {
+        "exact": 1,
+        "meals": 16,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 10,
+        "fp": 11,
+        "fn": 28,
+        "precision": 0.476,
+        "recall": 0.263,
+        "f1": 0.339
+      },
+      "after": {
+        "exact": 4,
+        "meals": 16,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 20,
+        "fp": 11,
+        "fn": 18,
+        "precision": 0.645,
+        "recall": 0.526,
+        "f1": 0.58
+      }
+    },
+    "mixed": {
+      "before": {
+        "exact": 0,
+        "meals": 11,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 9,
+        "fp": 8,
+        "fn": 24,
+        "precision": 0.529,
+        "recall": 0.273,
+        "f1": 0.36
+      },
+      "after": {
+        "exact": 3,
+        "meals": 11,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 19,
+        "fp": 9,
+        "fn": 14,
+        "precision": 0.679,
+        "recall": 0.576,
+        "f1": 0.623
+      }
+    },
+    "strict": {
+      "before": {
+        "exact": 1,
+        "meals": 16,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 10,
+        "fp": 11,
+        "fn": 28,
+        "precision": 0.476,
+        "recall": 0.263,
+        "f1": 0.339
+      },
+      "after": {
+        "exact": 2,
+        "meals": 16,
+        "controls": 0,
+        "rejected": 0,
+        "tp": 15,
+        "fp": 16,
+        "fn": 23,
+        "precision": 0.484,
+        "recall": 0.395,
+        "f1": 0.435
+      }
+    },
+    "sides": {
+      "before": {
+        "exact": 0,
+        "meals": 9,
+        "controls": 7,
+        "rejected": 6,
+        "tp": 1,
+        "fp": 2,
+        "fn": 14,
+        "precision": 0.333,
+        "recall": 0.067,
+        "f1": 0.111
+      },
+      "after": {
+        "exact": 5,
+        "meals": 9,
+        "controls": 7,
+        "rejected": 7,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.846,
+        "recall": 0.733,
+        "f1": 0.786
+      }
+    },
+    "pieces": {
+      "before": {
+        "groups": 7,
+        "exact": 2,
+        "mae": 1.714
+      },
+      "after": {
+        "groups": 7,
+        "exact": 4,
+        "mae": 0.857
+      }
+    },
+    "predictions": [
+      {
+        "id": "C01",
+        "expected": [
+          "idli",
+          "vada",
+          "sambar",
+          "chutney"
+        ],
+        "before": [
+          "idli",
+          "vada"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": [
+          {
+            "name": "idli",
+            "expected": 1,
+            "before": 1,
+            "after": 1
+          },
+          {
+            "name": "vada",
+            "expected": 1,
+            "before": 1,
+            "after": 1
+          }
+        ]
+      },
+      {
+        "id": "C02",
+        "expected": [
+          "idli",
+          "sambar",
+          "chutney"
+        ],
+        "before": [
+          "upma"
+        ],
+        "after": [
+          "upma",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C03",
+        "expected": [
+          "idli",
+          "coconut chutney"
+        ],
+        "before": [
+          "sambar"
+        ],
+        "after": [
+          "sambar"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C04",
+        "expected": [
+          "idli",
+          "vada",
+          "sambar",
+          "chutney"
+        ],
+        "before": [
+          "idli",
+          "vada",
+          "sambar"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": [
+          {
+            "name": "idli",
+            "expected": 3,
+            "before": 1,
+            "after": 3
+          },
+          {
+            "name": "vada",
+            "expected": 3,
+            "before": 1,
+            "after": 1
+          }
+        ]
+      },
+      {
+        "id": "C05",
+        "expected": [
+          "idli",
+          "sambar",
+          "coconut chutney"
+        ],
+        "before": [
+          "roti"
+        ],
+        "after": [
+          "roti"
+        ],
+        "groups": [
+          {
+            "name": "idli",
+            "expected": 3,
+            "before": 0,
+            "after": 0
+          }
+        ]
+      },
+      {
+        "id": "C06",
+        "expected": [
+          "idli",
+          "coconut chutney"
+        ],
+        "before": [
+          "idli"
+        ],
+        "after": [
+          "idli",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C07",
+        "expected": [
+          "paneer curry",
+          "rice",
+          "raita"
+        ],
+        "before": [
+          "veg biryani"
+        ],
+        "after": [
+          "veg biryani"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C08",
+        "expected": [
+          "chole",
+          "poori",
+          "roti",
+          "bhaji"
+        ],
+        "before": [
+          "roti"
+        ],
+        "after": [
+          "roti"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C09",
+        "expected": [
+          "upma",
+          "coconut chutney"
+        ],
+        "before": [
+          "idli",
+          "vada"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C10",
+        "expected": [
+          "samosa"
+        ],
+        "before": [
+          "poori"
+        ],
+        "after": [
+          "poori"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C11",
+        "expected": [
+          "poha"
+        ],
+        "before": [],
+        "after": [],
+        "groups": []
+      },
+      {
+        "id": "C12",
+        "expected": [
+          "upma"
+        ],
+        "before": [
+          "upma"
+        ],
+        "after": [
+          "upma"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C13",
+        "expected": [
+          "upma"
+        ],
+        "before": [],
+        "after": [],
+        "groups": []
+      },
+      {
+        "id": "C14",
+        "expected": [
+          "poha"
+        ],
+        "before": [
+          "upma",
+          "coconut chutney"
+        ],
+        "after": [
+          "upma"
+        ],
+        "groups": []
+      },
+      {
+        "id": "C15",
+        "expected": [
+          "idli",
+          "sambar",
+          "chutney"
+        ],
+        "before": [
+          "idli",
+          "vada"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": [
+          {
+            "name": "idli",
+            "expected": 3,
+            "before": 1,
+            "after": 3
+          }
+        ]
+      },
+      {
+        "id": "C16",
+        "expected": [
+          "idli",
+          "sambar",
+          "chutney"
+        ],
+        "before": [
+          "idli",
+          "vada"
+        ],
+        "after": [
+          "idli",
+          "vada",
+          "sambar",
+          "coconut chutney"
+        ],
+        "groups": [
+          {
+            "name": "idli",
+            "expected": 4,
+            "before": 1,
+            "after": 3
+          }
+        ]
+      }
+    ]
+  }
+}

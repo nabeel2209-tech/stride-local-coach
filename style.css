@@ -602,3 +602,14 @@ textarea{font-weight:400}
 }
 #saveStatus{flex:1 1 220px}
 #eraseData{color:#98291c;border-color:#d99f97}
+
+/* Review each photo serving before saving it to the diary. */
+.servingCount{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.servingCount strong{font-size:14px;min-width:66px;text-align:center;font-variant-numeric:tabular-nums}
+.servingCount button,#forgetPlates,.knownPlate{background:#edf3e9;color:#25543c}
+.servingCount button{min-width:44px;min-height:44px;padding:7px 10px;font-size:20px}
+.servingCount [data-variant],#forgetPlates{font-size:13px;border:1px solid #cfdacf}
+#quickLog .learnPlate,.knownPlate{border-radius:12px;padding:12px;margin:12px 0;font-size:14px}
+#quickLog .learnPlate{background:var(--paper);align-items:flex-start;cursor:pointer}
+#quickLog .learnPlate input{margin-top:2px}
+#photoStatus .knownPlate button{background:white}

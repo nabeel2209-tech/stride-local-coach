@@ -22,7 +22,7 @@ const runtimeFixture=`
   })}
 `
 const home=load('index.html').toString()
-const assets=new Map(['index.html','ridge.svg','food-vectors.json','photo-index.json?v=day3','semantic-worker.js','vision-worker.js?v=day3',
+const assets=new Map(['index.html','ridge.svg','food-vectors.json','photo-index.json?v=day3','semantic-worker.js',...(baseline?['vision-worker.js?v=day3']:['vision-worker.js?v=plates1','plate-index.json?v=1']),
   ...Array.from(home.matchAll(/(?:src|href)="([\w.-]+(?:\?v=[\w.-]+)?)"/g),m=>m[1])].map(name=>[site+name,load(name.split('?')[0])]))
 const content={'.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.html':'text/html'}
 const driver=await chromium.launch({channel:'chrome'})
@@ -54,6 +54,11 @@ async function run(test,scenario,init){
       if(assets.has(url)){
         row.gets++
         return route.fulfill({contentType:content[extname(new URL(url).pathname)],body:assets.get(url)})
+      }
+      if(url===runtime&&stage==='fixture plate'){
+        const {vector}=JSON.parse(load('photo-index.json')).references.find(r=>r.id==='A05')
+        const body=runtimeFixture.replace('Array(512).fill(0.01)',JSON.stringify(vector))
+        return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body})
       }
       if(url===runtime&&stage==='fixture runtime'){
         row.simulated=(row.simulated||0)+1
@@ -176,6 +181,55 @@ try{
     await page.waitForSelector('#photoStatus .photoReview')
     check(before===JSON.stringify(await stored(page)),'unconfirmed matches saved')
     check(results.runs.at(-1).simulated===3,'worker imports missing')
+  })
+  if(!baseline)await run('correct-and-recall-a-plate',async(page,at)=>{
+    await page.setViewportSize({width:360,height:800})
+    await plan(page)
+    await create(page)
+    await nutrition(page)
+    at('fixture plate')
+    const read=()=>page.inputValue('#ateText')
+    const submit=()=>page.click('#quickLog [type=submit]')
+    await photo(page)
+    await page.waitForSelector('#learnPlate')
+    check(!await page.isChecked('#learnPlate'),'opt-in must start off')
+    const fresh=await read()
+    check(fresh.includes('idli'),'fixture draft missing')
+    await page.click('[data-variant="peanut chutney"]')
+    check((await read()).includes('peanut chutney'),'chutney switch failed')
+    await page.fill('#ateText','2 idli, sambar, coconut chutney')
+    await page.click('[data-part="0"][data-step="1"]')
+    await page.click('[data-part="1"][data-step="-0.5"]')
+    check(await page.inputValue('[data-portion="0"]')==='150'&&await page.inputValue('[data-portion="1"]')==='75','household portions incorrect')
+    await page.fill('[data-portion="0"]','135')
+    check(await page.isDisabled('#quickLog [type=submit]')&&await page.isDisabled('[data-part="1"][data-step="0.5"]'),'unapplied changes could be lost')
+    await page.click('[data-update-portion="0"]')
+    await page.check('#learnPlate')
+    check(!(await stored(page)).nutrition.photoMemory,'saved before confirmation')
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'photo layout overflow')
+    await submit()
+    const saved=(await stored(page)).nutrition
+    check(saved.photoMemory?.length===1&&saved.intake.length===1,'missing confirmed correction')
+    check(Object.keys(saved.photoMemory[0]).sort().join()==='draft,signature','unexpected data saved')
+    await page.reload()
+    await nutrition(page)
+    await photo(page)
+    await page.waitForSelector('.knownPlate')
+    check((await read()).includes('135 g idli')&&await page.inputValue('[data-portion="1"]')==='75','lost corrections after reload')
+    await page.click('.knownPlate button')
+    check(await read()===fresh,'failed to restore automatic estimate')
+    await page.click('#forgetPlates')
+    check(!(await stored(page)).nutrition.photoMemory&&(await stored(page)).nutrition.intake.length===1,'forget affected diary')
+    await page.fill('#ateText','1 dosa')
+    await photo(page)
+    await page.waitForSelector('#photoStatus .photoReview')
+    check(await read()==='1 dosa'&&!await page.locator('#learnPlate').count(),'photo overwrote typed meal')
+    await page.fill('#ateText','')
+    await photo(page)
+    await page.waitForSelector('#learnPlate')
+    check(await read()===fresh,'forgotten example reappeared')
+    await submit()
+    check(!(await stored(page)).nutrition.photoMemory,'learning without opt-in')
   })
   await run('malformed-nested-record',async(page,at)=>{
     await plan(page)
