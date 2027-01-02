@@ -1,0 +1,89 @@
+{
+  "cropFraction": 0.94,
+  "examples": 16,
+  "recovered": 12,
+  "differentPairs": 240,
+  "otherMatches": 0,
+  "cases": [
+    {
+      "id": "C01",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C02",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C03",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C04",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C05",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C06",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C07",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C08",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C09",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C10",
+      "recovered": false,
+      "otherMatches": []
+    },
+    {
+      "id": "C11",
+      "recovered": false,
+      "otherMatches": []
+    },
+    {
+      "id": "C12",
+      "recovered": false,
+      "otherMatches": []
+    },
+    {
+      "id": "C13",
+      "recovered": false,
+      "otherMatches": []
+    },
+    {
+      "id": "C14",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C15",
+      "recovered": true,
+      "otherMatches": []
+    },
+    {
+      "id": "C16",
+      "recovered": true,
+      "otherMatches": []
+    }
+  ]
+}

@@ -28,11 +28,17 @@ You have 40 minutes a day. A five-day trek is coming up, and you want broader sh
 - **Build the day.** The planner checks availability, time, equipment and exclusions across up to three active goals. It draws on 887 exercises with illustrated guides. The [architecture](docs/ARCHITECTURE.md) explains the boundary between suggestions and planning rules.
 - **Track Indian meals.** Text matching and optional CLIP photo suggestions produce editable dishes and portions. The planner uses a curated Indian pantry, measured recipes, logged intake and workout history. The full nutrient archive also supports older diary entries.
 
-**Limits matter.** Five of 34 fitness prompts still missed their intended focus in the latest replay. In a separate photo test, 14 of 19 plates needed correction. Check dishes, weights and allergens. Exercise diagrams are simplified. This prototype has no clinical or outcome validation. [Read the failure analysis](docs/DAY7.md).
+**Limits matter.** Five of 34 fitness prompts still missed their intended focus in the latest replay. On 16 new photos, 12 plates still needed dish corrections even after grouping variants. Check dishes, weights and allergens. Exercise diagrams are simplified. This prototype has no clinical or outcome validation. [Read the failure analysis](docs/DAY7.md).
+
+## Review a meal photo
+
+In **Nutrition → Choose photo**, start with an empty meal field. Check the proposed dishes, tap an area to find missed sides, swap the chutney type and adjust pieces, katoris or grams. **Remember this plate** saves an optional local example when you log it. [How it works](docs/GUIDE.md#photo-estimates)
+
+On 16 new public photos the automatic draft matched every named dish family on 4 plates, up from 1. It found 11 of 15 named sambar or chutney servings, up from 1. The photos had no measured weights. [See the comparison](https://nabeel2209-tech.github.io/stride-local-coach/evaluation/#photos) · [Replay it](evaluation/README.md#indian-plate-replay)
 
 ## Run it free
 
-The hosted app needs no account, paid API or laptop server. To work offline, extract the [release ZIP](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/tags/v1.0.0.zip) and open **index.html**. Offline matching and planning require no installation. For optional local Qwen or photo scanning, see the [setup and user guide](docs/GUIDE.md).
+The hosted app needs no account, paid API or laptop server. To work offline, extract the [current ZIP](https://github.com/nabeel2209-tech/stride-local-coach/archive/refs/heads/main.zip) and open **index.html**. Offline matching and planning require no installation. For optional local Qwen or photo scanning, see the [setup and user guide](docs/GUIDE.md).
 
 Plans and diaries stay in this browser profile. Separate devices and origins have separate histories. Anyone using that profile can read its data. Hosted model downloads contact third parties. See [Privacy & recovery](docs/PRIVACY.md) before entering personal information.
 

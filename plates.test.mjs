@@ -83,3 +83,13 @@ test('personal examples are bounded, validated, and cannot contain arbitrary pho
   assert.deepEqual(photo.examples([null,{},[] ,{signature:signature(0),draft:'<img>'}]),[])
   assert.equal(photo.recall({},signature(0)),undefined)
 })
+
+test('cropped-copy retrieval totals and distinct-photo comparisons stay separate from recognition',()=>{
+  const run=data('evaluation/vision/recall')
+  assert.deepEqual(run.cases.map(c=>c.id),fresh.map(r=>r.id))
+  assert.equal(run.examples,fresh.length)
+  assert.equal(run.recovered,run.cases.filter(c=>c.recovered).length)
+  assert.equal(run.differentPairs,fresh.length*(fresh.length-1))
+  assert.equal(run.otherMatches,run.cases.flatMap(c=>c.otherMatches).length)
+  assert.equal(run.cropFraction,0.94)
+})

@@ -56,6 +56,38 @@ const metric=(key,label)=>[label,day.quality.gaps[key].medianPercent+'%',day.qua
 const ms=model.rows.slice(1).map(r=>r.ms).sort((a,b)=>a-b)
 const trouble=model.rows.filter(r=>r.hybrid!==r.expected)
 const gateRows=all.map(key=>[labels[key],count(first.gates[key]),'<b>'+count(day.gates[key])+'</b>'])
+const plates=load('vision/results'),freshImages=load('vision/fresh'),repeat=load('vision/recall')
+function plateReport(){
+  const report=plates.fresh
+  const exact=m=>m.exact+'/'+m.meals
+  const pair=(title,fn)=>[title,...['before','after'].map(fn)]
+  const shown=list=>esc(list.join(', ')||'No suggestion')
+  return `<section id="photos"><small>Indian meals / On-device CLIP</small>
+  <h2>Can Stride identify the whole plate?</h2>
+  <p>We compared automatic drafts on 16 new public photos. We recorded labels first, then froze the recognizer before scoring. No personal examples, edits or saved portions contributed. A plate only passes if every named dish is present and there are no extras.</p>
+  ${rows(['New photos','Previous','Current'],[
+    pair('Complete meals by dish family',k=>exact(report.all[k])),
+    pair('Complete mixed plates',k=>exact(report.mixed[k])),
+    pair('Exact names including variants',k=>exact(report.strict[k])),
+    pair('Sambar and chutney found',k=>report.sides[k].tp+'/'+(report.sides[k].tp+report.sides[k].fn)),
+    pair('Dish precision',k=>pct(report.all[k].precision)),
+    pair('Dish recall',k=>pct(report.all[k].recall)),
+    pair('Dish F1',k=>pct(report.all[k].f1)),
+    pair('Correct idli or vada counts',k=>report.pieces[k].exact+'/'+report.pieces[k].groups),
+    pair('Mean absolute error in pieces',k=>report.pieces[k].mae)
+  ])}
+  <p>Chutneys count together, as do dosa and dal variants. A wrong variant can change the nutrition estimate. There were still ${report.all.after.fp} extra guesses and ${report.all.after.fn} missed dishes. We have no weighed portions, so gram, calorie and macro accuracy are unknown.</p>
+  <details><summary>See all new photos, predictions and piece counts</summary>
+  ${rows(['Source','Labels','Previous','Current','Pieces · actual / previous / current'],report.predictions.map(r=>[
+    '<a href="'+esc(freshImages.find(s=>s.id===r.id).page)+'">'+r.id+' ↗</a>',shown(r.expected),shown(r.before),shown(r.after),
+    r.groups.map(g=>esc(g.name)+' '+[g.expected,g.before,g.after].join(' / ')).join('<br>')||'—'
+  ]))}
+  <p>Labels use file descriptions and visual inspection. The sample is small and breakfast-heavy. A missed piece dish counts as zero. Household amounts remain editable.</p></details>
+  <div class="duo"><article><h3>Earlier photos used for development</h3>
+  <p>Complete meals improved from ${exact(plates.regression.all.before)} to ${exact(plates.regression.all.after)}. Mixed plates improved from ${exact(plates.regression.mixed.before)} to ${exact(plates.regression.mixed.after)}. Both versions rejected all four non-food photos. These examples helped tune the rules.</p></article>
+  <article><h3>Remembering a correction</h3><p>In a separate test, the app retrieved ${repeat.recovered} of ${repeat.examples} saved examples after cropping 3% off each edge. It matched ${repeat.otherMatches} of ${repeat.differentPairs} unrelated pairs. We tested copies of the same image. A new photo of the same food may behave differently.</p></article></div>
+  <a href="vision/results.json">Predictions</a> · <a href="vision/fresh.json">Credits</a> · <a href="vision/recall.json">Correction test</a> · <a href="${repo}evaluation/vision/PROTOCOL.md">Scoring rules ↗</a></section>`
+}
 export function render(){
 return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -94,12 +126,13 @@ footer{font-size:14px;margin:35px 0}a:focus-visible,button:focus-visible,summary
   #day6 td[data-label]:not(:first-child):before{content:attr(data-label);text-align:left;color:#44594e;font-size:13px;font-weight:400}
   #day6 select{max-width:100%}
 }
-</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#day7">Release</a><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
+</style></head><body><nav><strong>Stride</strong><div class="row"><a href="#photos">Meal photos</a><a href="#day7">Release</a><a href="#day6">Model trials</a><a href="#day5">Quality</a><a href="#system">Architecture</a><a href="#day4">Experience</a><a href="#day3">Evaluation</a><a href="#issues">Issues</a><a href="../index.html">Open app ↗</a></div></nav>
 <main><header><small>Days 1–7 • Engineering report</small>
 <h1>What the coach gets right.<br>Where it needs work.</h1>
 <p>We tested ${day.counts.plans} training plans, ${day.counts.sessions.toLocaleString('en-US')} sessions and 21 days of meals. Explore four Codex trials, compare goal predictions and inspect the failures that shaped the release.</p>
 <div class="grid">${cards.map(([v,l,s])=>'<div><b>'+v+'</b>'+l+'<span>'+s+'</span></div>').join('')}</div></header>
-<aside><p><b>Day 3 · The meal still needs a second look.</b> The photo model found more dishes. All 12 mixed meals needed a correction.</p><a href="#day3">See the data ↓</a></aside>
+<aside><p><b>New Indian meal test</b> · Stride found ${plates.fresh.sides.after.tp} of 15 named sides. Only ${plates.fresh.all.after.exact} of 16 plates matched fully by dish family.</p><a href="#photos">See the results ↓</a></aside>
+${plateReport()}
 <section id="day7"><small>Day 7 / Release</small><h2>Should “run a book club” start a workout?</h2>
 <p>The old matcher read “run” and picked a sport. Stride now checks for non-training contexts before matching. It asks you to reword the goal or choose a physical focus. <a href="../demo/index.html">Watch the walkthrough ↗</a></p>
 <div class="duo"><article><h3>Same 54 prompts, same MiniLM worker</h3>
@@ -148,7 +181,7 @@ ${rows(['Held-out photos','Before','After'],[
  ['Mixed plate recall',pct(photos.mixed.before.recall),pct(photos.mixed.after.recall)],
  ['Non-food controls rejected',photos.all.before.rejected+'/4',photos.all.after.rejected+'/4']
 ])}
-<p>With exact dish names, precision was ${pct(photos.strict.after.precision)} and recall was ${pct(photos.strict.after.recall)}. We had no weighed photo portions. The app starts with typical or previously corrected servings. People can check individual regions and edit grams before logging.</p>
+<p>With exact dish names, precision was ${pct(photos.strict.after.precision)} and recall was ${pct(photos.strict.after.recall)}. We had no weighed photo portions. The Day 3 version started with typical or previously corrected servings. People can check individual regions and edit grams before logging.</p>
 <details><summary>Inspect the 23 predictions and credited originals</summary>
 ${rows(['Case','Named dishes','Before','After'],photos.predictions.map(r=>{
  const source=sources.find(s=>s.id===r.id)

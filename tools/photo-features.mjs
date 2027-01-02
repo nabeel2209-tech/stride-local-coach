@@ -14,8 +14,9 @@ mkdirSync(dir,{recursive:true})
 const jpeg=createRequire(join(dir,'reader.cjs'))('jpeg-js')
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
-const sources=JSON.parse(read('evaluation/day3/photos.json'))
-if(process.argv.includes('--plates'))for(const name of ['references','fresh']){
+const repeat=process.argv.includes('--repeat')
+const sources=JSON.parse(read(repeat?'evaluation/vision/fresh.json':'evaluation/day3/photos.json'))
+if(!repeat&&process.argv.includes('--plates'))for(const name of ['references','fresh']){
   sources.push(...JSON.parse(read('evaluation/vision/'+name+'.json')))
 }
 const script=read('vision-worker.js')
@@ -38,9 +39,9 @@ writeFileSync(entry,`import {parentPort} from 'node:worker_threads'
   parentPort.on('message',async crops=>parentPort.postMessage(await extract(crops)))`)
 const worker=new Worker(entry)
 function crops(img){
-  return Array.from({length:10},(_,i)=>{
-    const out=new Uint8Array(224*224*4),s=i?0.39:1
-    const left=i?(i-1)%3*(1-s)/2:0,top=i?Math.floor((i-1)/3)*(1-s)/2:0
+  return Array.from({length:repeat?1:10},(_,i)=>{
+    const out=new Uint8Array(224*224*4),s=repeat?0.94:i?0.39:1
+    const left=repeat?0.03:i?(i-1)%3*(1-s)/2:0,top=repeat?0.03:i?Math.floor((i-1)/3)*(1-s)/2:0
     for(let y=0;y<224;y++)for(let x=0;x<224;x++){
       const sx=Math.floor(img.width*(left+s*(x+.5)/224))
       const sy=Math.floor(img.height*(top+s*(y+.5)/224))
@@ -52,7 +53,7 @@ function crops(img){
 }
 try{
   for(const {id,url,sha256} of sources){
-    const file=join(dir,id+'.jpg'),output=join(dir,id+'.features')
+    const file=join(dir,id+'.jpg'),output=join(dir,id+(repeat?'.repeat':'.features'))
     if(existsSync(output))continue
     if(!existsSync(file)){
       if(new URL(url).origin!=='https://upload.wikimedia.org')throw Error('Unexpected source')

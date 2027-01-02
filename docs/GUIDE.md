@@ -102,11 +102,13 @@ Open **Nutrition**, choose a date and tap **Change meal** beside a suggestion. C
 
 ### Photo estimates
 
-In **Nutrition**, use **Take photo** on a phone or **Choose photo** for an existing image. Use an overhead shot with a clear view of the dishes. The first scan downloads about 90 MB of [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) weights plus a browser runtime. Images stay in memory on this device. Only the confirmed food log is stored. If loading fails, type the meal or enter measured amounts.
+In **Nutrition**, start with an empty meal field. Choose **Take photo** or **Choose photo** and use a clear overhead view. The first scan downloads about 90 MB of [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) weights plus a browser runtime. Images stay in memory on your device. You can type the meal if the model download fails.
 
-The scanner compares the full plate and nine regions with dish descriptions and retrieves similar meals from 20 credited public examples. Tap a part of the photo to see nearby matches. Use **Thali**, **Tiffin** or **Sides** for manual additions. Check small accompaniments, similar curries, fillings and oil before logging. All 12 mixed plates in the held-out evaluation needed a correction. [Results and image credits](../docs/DAY3.md#real-photo-replay).
+Stride compares the whole photo and nine regions with dish descriptions and 36 credited public examples, including two non-food controls. Tap an area for local suggestions or use **Thali**, **Tiffin** and **Sides** to add dishes. If you already typed a meal, the photo leaves that draft intact. Check for extra dishes, missing sides, fillings and hidden oil. Confirm the chutney type yourself. On a [new 16-photo test](../evaluation/vision/PROTOCOL.md), 12 drafts still needed a dish correction even when similar variants counted together.
 
-Each serving shows estimated grams, calories and macros. Edit the weight and choose **Apply**. Check **Remember grams per piece** or the corresponding unit to reuse your measured portion for that food in this browser. Explicit gram weights take precedence. Photos cannot establish true weight. Defaults and saved amounts are estimates.
+Use **−** and **+** to change pieces, katoris and spoons. Some pieces start with a visual count estimate. Katoris use typical or saved amounts. Check the estimated calories and macros after each edit. If you weighed a dish, enter its total grams and choose **Apply**. **Remember grams per piece** or the corresponding unit saves that serving size for a food in this browser. Explicit gram weights take precedence.
+
+To reuse an entire meal, check **Remember this plate** before **Log meal**. Stride saves a compact visual signature and confirmed portions locally for up to 12 examples. On a very similar photo the saved meal can appear as a draft. Select **Use fresh estimate** to discard that suggestion. **Forget saved plates** removes the examples and keeps your diary and saved serving sizes. The current draft stays on screen until you clear it or leave Nutrition. No photo is logged automatically.
 
 ### Daily calorie and macro estimates
 

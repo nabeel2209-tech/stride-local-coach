@@ -8,7 +8,7 @@ const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 const home=readFileSync('index.html','utf8')
 const files=new Set(['index.html','evaluation/index.html',
   'demo/index.html','demo/poster.jpg','demo/stride.mp4',
-  ...['evidence/day7','evaluation/day7'].flatMap(dir=>readdirSync(dir).filter(f=>/\.(png|json)$/.test(f)).map(f=>dir+'/'+f)),
+  ...['evidence/day7','evaluation/day7','evaluation/vision'].flatMap(dir=>readdirSync(dir).filter(f=>/\.(png|json)$/.test(f)).map(f=>dir+'/'+f)),
   ...['coding','summary','effort','boundary','goals','minilm','qwen-default','qwen-cpu','issues','resolutions'].map(name=>'evaluation/day6/'+name+'.json'),
   'ridge.svg','vision-worker.js?v=plates1','plate-index.json?v=1',
   'semantic-worker.js','photo-index.json?v=day3','food-vectors.json',

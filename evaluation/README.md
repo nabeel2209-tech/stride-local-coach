@@ -198,3 +198,32 @@ ffprobe -v error -show_streams demo/stride.mp4
 ```
 
 After Pages publishes this revision, run `node tools/verify-release.mjs` from the matching checkout. A later update to main can change the hosted bytes. The [release guide](../docs/DAY7.md) explains the metrics and remaining errors.
+
+## Indian plate replay
+
+[Protocol and limitations](vision/PROTOCOL.md) · [Automatic results](vision/results.json) · [Correction retrieval](vision/recall.json)
+
+Run from the repository root. The normal offline tests recompute the metrics from every prediction and check the source hashes. The optional full replay uses public files, local CLIP inference and an external cache. It requires a connection for initial downloads. Keep the cache on rate limits. The Day 3 implementation is archived under `evaluation/day3/original/` to preserve the original comparison.
+
+```sh
+node --test plates.test.mjs
+cache=$(mktemp -d)
+npm install --prefix "$cache" --ignore-scripts jpeg-js@0.4.4
+node tools/photo-features.mjs "$cache" --plates
+node tools/plate-evaluate.mjs "$cache" > "$cache/results.json"
+diff -u evaluation/vision/results.json "$cache/results.json"
+node tools/photo-features.mjs "$cache" --repeat
+node tools/plate-recall.mjs "$cache" > "$cache/recall.json"
+diff -u evaluation/vision/recall.json "$cache/recall.json"
+```
+
+The first replay scores the B and C photos using each version of the app. The second compares each C image to a 94% centre crop of itself and of all other C images. Each example has a distinct synthetic rice weight for retrieval testing. It is unrelated to the actual dish. Do not add B or C to the index. Only the new D references and the two prompt lists are used to rebuild the supplementary index. To regenerate it after preparing the external cache, run the following from the repo root. This overwrites `plate-index.json`.
+
+```sh
+repo="$PWD"
+(cd "$cache" && node "$repo/tools/build-food-index.mjs" "$cache/runtime.mjs" descriptions)
+(cd "$cache" && node "$repo/tools/build-food-index.mjs" "$cache/runtime.mjs" counts)
+node tools/build-plate-index.mjs "$cache"
+```
+
+The original A and B labels and original image vectors are unchanged. The supplemental vectors are rounded to five decimals. Image resizing, model runtime and hardware differences may affect exact numeric reproduction. The benchmark does not use private photos.
