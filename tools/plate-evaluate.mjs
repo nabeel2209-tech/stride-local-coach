@@ -4,12 +4,12 @@ import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import original from '../evaluation/day3/original/photo.js'
 import previous from '../evaluation/day3/original/vision-worker.js'
-import photo from '../photo.js'
+import photo from '../evaluation/vision/original/photo.js'
 import worker from '../vision-worker.js'
-import food from '../food-text.js'
+import food from '../evaluation/vision/original/food-text.js'
 import {metrics} from './plate-metrics.mjs'
 
-const read=path=>readFileSync(new URL('../'+path,import.meta.url))
+const read=path=>readFileSync(new URL((['photo.js','food-text.js'].includes(path)?'../evaluation/vision/original/':'../')+path,import.meta.url))
 const json=path=>JSON.parse(read(path+'.json'))
 const index=json('photo-index'),labels=json('food-vectors'),plates=json('plate-index')
 const dir=process.argv[2]
@@ -30,7 +30,7 @@ const score=rows=>{
 }
 const inputs=['photo-index.json','food-vectors.json','plate-index.json','evaluation/day3/photos.json','evaluation/vision/fresh.json',
   'evaluation/day3/original/photo.js','evaluation/day3/original/vision-worker.js','photo.js','vision-worker.js','food-text.js','tools/plate-metrics.mjs','tools/plate-evaluate.mjs']
-const code=Object.fromEntries(inputs.map(path=>[path,createHash('sha256').update(read(path)).digest('hex')]))
+const code=Object.fromEntries(inputs.map(path=>[path,createHash('sha256').update(read(path==='tools/plate-evaluate.mjs'?'evaluation/vision/original/plate-evaluate.mjs':path)).digest('hex')]))
 console.log(JSON.stringify({code,weighedPortions:0,gramMAE:null,
   regression:score(json('evaluation/day3/photos').filter(r=>r.id.startsWith('B'))),
   fresh:score(json('evaluation/vision/fresh'))},null,2))

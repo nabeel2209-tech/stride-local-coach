@@ -21,8 +21,20 @@ const runtimeFixture=`
     image_embeds:{data:Array(512).fill(0.01)}
   })}
 `
+const detailRuntime='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js'
+const detailFixture=`
+  export const env={}
+  export class RawImage {constructor(data,w,h){if(data.length!==w*h*3)throw Error('pixels')}}
+  export const AutoProcessor={from_pretrained:async()=>{
+    const processor=async()=>({input_ids:{dims:[1,1]}})
+    processor.apply_chat_template=()=> 'fixture'
+    processor.batch_decode=()=>['idli, coconut chutney, sambar, vada']
+    return processor
+  }}
+  export const Qwen3_5ForConditionalGeneration={from_pretrained:async()=>({generate:async()=>[]})}
+`
 const home=load('index.html').toString()
-const assets=new Map(['index.html','ridge.svg','food-vectors.json','photo-index.json?v=day3','semantic-worker.js',...(baseline?['vision-worker.js?v=day3']:['vision-worker.js?v=plates1','plate-index.json?v=1']),
+const assets=new Map(['index.html','ridge.svg','food-vectors.json','photo-index.json?v=day3','semantic-worker.js',...(baseline?['vision-worker.js?v=day3']:['vision-worker.js?v=plates1','plate-index.json?v=1','plate-examples.json?v=2','detail-worker.js?v=1']),
   ...Array.from(home.matchAll(/(?:src|href)="([\w.-]+(?:\?v=[\w.-]+)?)"/g),m=>m[1])].map(name=>[site+name,load(name.split('?')[0])]))
 const content={'.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.html':'text/html'}
 const driver=await chromium.launch({channel:'chrome'})
@@ -51,11 +63,19 @@ async function run(test,scenario,init){
     const headers=r.headers()
     if([url,r.postData(),JSON.stringify(headers)].some(x=>x?.includes(marker)))row.marked++
     if(r.method()==='GET'&&!r.postData()){
+      if(stage.startsWith('detail ')&&url===site+'detail-worker.js?v=1'){
+        const mock="Object.defineProperty(navigator,'gpu',{value:{requestAdapter:async()=>({})}});"
+        return route.fulfill({contentType:'text/javascript',body:mock+assets.get(url)})
+      }
+      if(url===detailRuntime&&stage.startsWith('detail ')){
+        if(stage==='detail unavailable')return route.abort('failed')
+        return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:detailFixture})
+      }
       if(assets.has(url)){
         row.gets++
         return route.fulfill({contentType:content[extname(new URL(url).pathname)],body:assets.get(url)})
       }
-      if(url===runtime&&stage==='fixture plate'){
+      if(url===runtime&&(stage==='fixture plate'||stage.startsWith('detail '))){
         const {vector}=JSON.parse(load('photo-index.json')).references.find(r=>r.id==='A05')
         const body=runtimeFixture.replace('Array(512).fill(0.01)',JSON.stringify(vector))
         return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body})
@@ -181,6 +201,28 @@ try{
     await page.waitForSelector('#photoStatus .photoReview')
     check(before===JSON.stringify(await stored(page)),'unconfirmed matches saved')
     check(results.runs.at(-1).simulated===3,'worker imports missing')
+  })
+  if(!baseline)await run('detailed-plate-and-fallback',async(page,at)=>{
+    await page.setViewportSize({width:375,height:812})
+    await plan(page)
+    await create(page)
+    await nutrition(page)
+    check(!await page.isChecked('#detailedPhoto'),'large model must be optional')
+    await page.click('.scanMode summary')
+    await page.check('#detailedPhoto')
+    const saved=JSON.stringify(await stored(page))
+    at('detail fixture')
+    await photo(page)
+    await page.waitForSelector('#photoStatus .photoReview')
+    check((await page.locator('.photoReview').innerText()).startsWith('Detailed scan ·'),'detailed result not shown')
+    check(await page.locator('[data-portion]').count()===4,'mixed meal omitted a dish')
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'detailed scan overflow')
+    at('detail unavailable')
+    await photo(page)
+    await page.waitForSelector('#photoStatus .photoReview')
+    check((await page.locator('.photoReview').innerText()).includes('Showing quick scan'),'failure was hidden')
+    check(await page.locator('[data-portion]').count()===3,'quick result lost')
+    check(JSON.stringify(await stored(page))===saved,'photo changed diary without confirmation')
   })
   if(!baseline)await run('correct-and-recall-a-plate',async(page,at)=>{
     await page.setViewportSize({width:360,height:800})

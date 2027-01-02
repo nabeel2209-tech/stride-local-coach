@@ -93,6 +93,24 @@ const FoodText=(()=>{
   add('fish|grilled fish|tilapia',100,'serving',175177)
   add('light rice|little rice|small portion of rice',100,'serving',rice)
   add('avocado',100,'serving','Avocado')
+  // Approximate cooked portions for Indian plate components. Keep aliases
+  // specific so a curry is never silently mapped to an individual ingredient.
+  add('green chutney|mint chutney|coriander chutney|hari chutney|pudina chutney',15,'tbsp',[[169997,7],[173474,4],[170497,1],[167747,3]],2)
+  add('tomato chutney|tomato chatni',15,'tbsp',[['Tomato',12],[170000,2],[171016,1]],2)
+  add('raita|boondi raita|cucumber raita',150,'katori',[[171284,120],[168409,25],[170000,5]])
+  add('buttermilk|chaas|chaach|majjige',200,'glass',[[171284,90],[169997,2]])
+  add('bhatura|bhature|bhatoora|batura|bature',90,'piece',[[168893,55],[171284,10],[171016,13]])
+  add('egg curry|anda curry|anda masala',150,'katori',[['Boiled egg',75],['Tomato',40],[170000,30],[171016,5]])
+  add('mutton curry|goat curry|mutton masala',150,'katori',[[175304,85],['Tomato',35],[170000,25],[171016,5]])
+  add('fish curry|meen curry',150,'katori',[[175177,80],['Tomato',35],[170000,15],[170172,20]])
+  add('fish fry|fried fish',100,'piece',[[175177,88],[169714,5],[171016,7]])
+  add('sabzi|sabji|bhaji|mixed vegetables|mixed veg|mixed veg curry|vegetable curry|veg curry',150,'katori',[
+    [170397,40],[170420,30],[170393,25],[170440,30],[170000,20],[171016,5]])
+  add('papad|papadam|papadum|pappadum|pappadam|appalam',12,'piece',168106)
+  add('salad|kachumber|vegetable salad',100,'katori',[[168409,40],['Tomato',30],[170393,20],[170000,10]])
+  add('pickle|achar|achaar|mango pickle',5,'tsp',[[169910,3],[171016,1.5],[171319,.5]])
+  add('kheer|rice pudding|rice kheer|payasam',150,'katori',[[171265,110],[rice,25],[169655,15]])
+  add('halwa|suji halwa|sheera|sooji halwa|kesari',100,'katori',[[168933,32],[169655,18],[173412,12]])
   const words={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5,quarter:0.25}
   const units={g:1,gm:1,gms:1,gram:1,kg:1000,ml:1,katori:150,bowl:150,tbsp:15,tablespoon:15,tsp:5,teaspoon:5,cup:240,glass:240,plate:300,piece:null,pc:null,slice:null,scoop:null,serving:null}
   const normal=s=>s.toLowerCase().trim().replace(/\s+/g,' ')

@@ -539,8 +539,13 @@ function quickLog(food){
   const first=food.remaining?.[0]?.label||'Extra'
   return `<form id="quickLog">
     <label for="ateText">What did you eat?</label>
+    <details class="scanMode"><summary>Photo options · Quick scan by default</summary>
+      <p>Quick scan uses about 90 MB on first use. Both modes process the photo on this device.</p>
+      <label class="check"><input type="checkbox" id="detailedPhoto"> Detailed scan for mixed plates</label>
+      <p>Optional · About 3.5 GB more on first use. Choose Wi-Fi and a device with WebGPU and enough memory. If unavailable, quick scan stays active.</p>
+    </details>
     <div class="capture"><label>Take photo<input type="file" id="takePhoto" accept="image/*" capture="environment"></label><label>Choose photo<input type="file" id="choosePhoto" accept="image/*"></label></div>
-    <p>Use an overhead photo. On-device analysis downloads about 90 MB on first use. Review the dishes and serving weights before logging. Photos stay out of the diary.</p>
+    <p>Use a clear overhead photo. Check the dishes and portions before logging. Photos stay out of the diary.</p>
     ${saved?'<button type="button" id="forgetPlates">Forget saved plates ('+saved+')</button>':''}
     <div id="photoStatus" aria-live="polite"></div>
     <input id="ateText" maxlength="300" autocomplete="off" placeholder="3 idlis with sambar and coconut chutney">
@@ -553,6 +558,9 @@ function quickLog(food){
 function wireQuickLog(){
   const form=$('quickLog')
   if(!form)return
+  $('detailedPhoto').onchange=e=>{
+    form.querySelector('.scanMode summary').textContent=e.target.checked?'Detailed scan · Extra 3.5 GB on first use':'Photo options · Quick scan by default'
+  }
   for(const id of ['takePhoto','choosePhoto'])$(id).onchange=event=>{
     const file=event.target.files[0]
     event.target.value=''

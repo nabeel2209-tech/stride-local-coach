@@ -15,7 +15,9 @@ const jpeg=createRequire(join(dir,'reader.cjs'))('jpeg-js')
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 const repeat=process.argv.includes('--repeat')
-const sources=JSON.parse(read(repeat?'evaluation/vision/fresh.json':'evaluation/day3/photos.json'))
+const scan=process.argv.includes('--scan')
+const sources=JSON.parse(read(scan?'evaluation/plates/holdout.json':repeat?'evaluation/vision/fresh.json':'evaluation/day3/photos.json'))
+if(process.argv.includes('--examples'))sources.push(...JSON.parse(read('evaluation/plates/examples.json')))
 if(!repeat&&process.argv.includes('--plates'))for(const name of ['references','fresh']){
   sources.push(...JSON.parse(read('evaluation/vision/'+name+'.json')))
 }

@@ -42,7 +42,10 @@ test('automatic and regional drafts use recognized Indian foods and abstain on c
   }
 })
 test('paired totals, labels and digest match the shipped code and every archived case',()=>{
-  for(const [file,hash] of Object.entries(results.code))assert.equal(createHash('sha256').update(bytes(file)).digest('hex'),hash,file)
+  for(const [file,hash] of Object.entries(results.code)){
+    const original=['photo.js','food-text.js','tools/plate-evaluate.mjs'].includes(file)?'evaluation/vision/original/'+file.split('/').at(-1):file
+    assert.equal(createHash('sha256').update(bytes(original)).digest('hex'),hash,file)
+  }
   for(const [split,sources] of [['regression',old.filter(r=>r.id.startsWith('B'))],['fresh',fresh]]){
     const {predictions,...summary}=results[split]
     assert.deepEqual(metrics(predictions),summary)

@@ -613,3 +613,7 @@ textarea{font-weight:400}
 #quickLog .learnPlate{background:var(--paper);align-items:flex-start;cursor:pointer}
 #quickLog .learnPlate input{margin-top:2px}
 #photoStatus .knownPlate button{background:white}
+#quickLog .scanMode{margin:8px 0 12px;padding:10px 12px;background:#f2f5ee;border-radius:12px}
+.scanMode summary{cursor:pointer;color:#244e39;font-size:14px}
+#quickLog .scanMode .check{margin:10px 0 4px;font-weight:600}
+#quickLog .scanMode p{margin:5px 0}

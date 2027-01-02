@@ -249,9 +249,9 @@ const MealPhoto=(()=>{
     }
     const lists=[
       ['Whole plate',options],
-      ['Thali',['rice','roti','dal','chole','rajma curry','paneer curry','curd','cucumber','poori']],
+      ['Thali',['rice','roti','dal','chole','rajma curry','paneer curry','curd','cucumber','poori','bhatura','egg curry','sabzi','papad']],
       ['Tiffin',['idli','vada','dosa','masala dosa','appam','poha','upma','pongal','samosa']],
-      ['Sides',['sambar','rasam','coconut chutney','peanut chutney','curd','ghee']]
+      ['Sides',['sambar','rasam','coconut chutney','peanut chutney','green chutney','tomato chutney','curd','raita','pickle','ghee']]
     ]
     for(const [title,names] of lists){
       const button=document.createElement('button')
@@ -343,6 +343,22 @@ const MealPhoto=(()=>{
       target.append(label)
     }
   }
+  function detailFrame(img){
+    const {naturalWidth:w,naturalHeight:h}=img
+    const scale=Math.min(1,480/Math.max(w,h))
+    const [width,height]=[w,h].map(n=>Math.max(32,32*Math.round(n*scale/32)))
+    const canvas=document.createElement('canvas')
+    canvas.width=width
+    canvas.height=height
+    const ctx=canvas.getContext('2d')
+    ctx.imageSmoothingEnabled=false
+    ctx.drawImage(img,0,0,width,height)
+    const raw=ctx.getImageData(0,0,width,height).data,pixels=new Uint8ClampedArray(width*height*3)
+    for(let i=0;i<width*height;i++){
+      for(let c=0;c<3;c++)pixels[3*i+c]=raw[4*i+c]
+    }
+    return {pixels,width,height}
+  }
   let cancel
   function run(file,goal={}){
     if(!file)return
@@ -364,12 +380,33 @@ const MealPhoto=(()=>{
     close.type='button'
     close.textContent='Clear photo'
     target.append(img,note,close)
-    let worker,timer
+    let worker,timer,finish,stopped=false
     const url=URL.createObjectURL(file)
+    const detailed=get('detailedPhoto')?.checked
     function stop(){
-      clearTimeout(timer)
-      worker?.terminate()
+      if(stopped)return
+      stopped=true
+      finish?.(null)
       URL.revokeObjectURL(url)
+    }
+    function request(src,data,buffers,timeout){
+      return new Promise(resolve=>{
+        worker=new Worker(src,{type:'module'})
+        finish=answer=>{
+          clearTimeout(timer)
+          worker.terminate()
+          finish=null
+          resolve(answer)
+        }
+        worker.onmessage=({data:message})=>{
+          if(message?.loaded!=null)note.textContent='Loading detailed model · '+message.loaded+' MB read of about 3,520 MB'
+          else if(message?.scanning)note.textContent='Looking for dishes and side bowls on this device…'
+          else finish?.(message)
+        }
+        worker.onerror=()=>finish?.(null)
+        timer=setTimeout(()=>finish?.(null),timeout)
+        worker.postMessage(data,buffers)
+      })
     }
     close.onclick=()=>{stop();target.replaceChildren();cancel=null}
     cancel=close.onclick
@@ -377,23 +414,38 @@ const MealPhoto=(()=>{
     img.onload=async()=>{
       try{
         if(!img.isConnected)return
-        note.textContent='Checking the whole plate and nine regions on this device. First use downloads about 90 MB plus the runtime.'
+        note.textContent='Checking the plate and nine regions on this device…'
         const pixels=crops(img)
-        worker=new Worker('./vision-worker.js?v=plates1',{type:'module'})
-        const scores=await new Promise((resolve,reject)=>{
-          worker.onmessage=e=>resolve(e.data)
-          worker.onerror=reject
-          timer=setTimeout(reject,180000)
-          worker.postMessage(pixels,pixels.map(p=>p.buffer))
-        })
+        const [scores,examples]=await Promise.all([
+          request('./vision-worker.js?v=plates1',pixels,pixels.map(p=>p.buffer),180000),
+          fetch('./plate-examples.json?v=2').then(r=>r.json()).catch(()=>[])
+        ])
         if(!img.isConnected)return
-        const result=review(scores)
-        const {selected,uncertain,background}=result
+        const quick=PlateScan.quick(review(scores),scores,examples)
+        let result=quick,mode='Quick scan'
+        if(detailed){
+          const skip=document.createElement('button')
+          skip.type='button'
+          skip.textContent='Use quick scan now'
+          let skipped=false
+          skip.onclick=()=>{skipped=true;finish?.(null)}
+          target.append(skip)
+          note.textContent='Preparing detailed scan. First download is about 3.5 GB.'
+          try{
+            const frame=detailFrame(img)
+            const reply=await request('./detail-worker.js?v=1',frame,[frame.pixels.buffer],1200000)
+            if(!img.isConnected)return
+            const refined=PlateScan.detail(reply?.answer,quick)
+            if(refined){result=refined;mode='Detailed scan'}
+            else if(!skipped)mode='Detailed scan unavailable. Showing quick scan'
+          }catch{mode='Detailed scan unavailable. Showing quick scan'}
+          finally{skip.remove()}
+        }
+        if(!img.isConnected)return
         note.className='photoReview'
-        note.textContent=background?'No clear meal detected. Try a closer photo or describe what you ate.':
-          !selected.length?'Unsure of the dish. Choose a possible match or type the meal.':
-          uncertain?'Several dishes look similar. Check the draft below.':'Possible matches. Check the draft below.'
-        if(!background)showDraft(target,field,result,scores,goal)
+        note.textContent=mode+' · '+(result.background?'No clear meal. Try a closer photo or type your meal.':
+          !result.selected.length?'Choose a match or type the meal.':'Check the draft below before logging.')
+        if(!result.background)showDraft(target,field,result,scores,goal)
       }catch{
         note.textContent='Photo AI could not load. Check the connection and device memory, or type your meal below.'
       }finally{stop();if(cancel===close.onclick)cancel=null}
